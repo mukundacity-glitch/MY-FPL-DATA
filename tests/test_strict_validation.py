@@ -85,3 +85,46 @@ class FullGateTest(unittest.TestCase):
         from finalize_delivery import final_receipt
         with self.assertRaises(FileNotFoundError):
             final_receipt(self.root,self.root/'previous.json',{})
+
+    def mock_receipts(self):
+        import hashlib,json
+        from publish_drive import planned_files
+        stamp=self.now.isoformat()
+        sheet={'spreadsheet_id':'TEST-SHEET','retrieved_at':stamp,'sheets':[{'name':name,'row_count':len(p['rows']),'subtitle':p['subtitle'],'verified_at':stamp} for name,p in self.sheets.items()]}
+        drive=[{'name':path.name,'id':f'TEST-FILE-{i}','md5Checksum':hashlib.md5(path.read_bytes()).hexdigest(),'modifiedTime':stamp,'mimeType':mime} for i,(_,path,mime) in enumerate(planned_files(self.root))]
+        (self.root/'sheet_receipt.json').write_text(json.dumps(sheet))
+        (self.root/'drive_receipt.json').write_text(json.dumps(drive))
+        return sheet,drive
+    def test_two_consecutive_schedule_receipts(self):
+        import json
+        from finalize_delivery import final_receipt
+        sheet,drive=self.mock_receipts()
+        env={'GOOGLE_SHEET_ID':'TEST-SHEET','GITHUB_RUN_ID':'2','GITHUB_RUN_NUMBER':'2','GITHUB_EVENT_NAME':'schedule','GITHUB_REPOSITORY':'test/repo'}
+        old=(self.now-timedelta(minutes=30)).isoformat()
+        previous={'run_number':1,'event':'schedule','retrieved_at':old,'model_forecast_at':old,'run_url':'https://github.com/test/repo/actions/runs/1','sheet':sheet,'drive':[dict(f,modifiedTime=old) for f in drive]}
+        p=self.root/'previous.json';p.write_text(json.dumps(previous))
+        receipt=final_receipt(self.root,p,env)
+        self.assertTrue(receipt['consecutive_schedule_pair_verified'])
+        previous['drive'][0]['id']='DIFFERENT';p.write_text(json.dumps(previous))
+        with self.assertRaisesRegex(ValueError,'same Drive IDs'):final_receipt(self.root,p,env)
+    def test_sheet_api_failure_not_swallowed(self):
+        import os,sys
+        from unittest.mock import patch,MagicMock
+        import publish_sheet
+        svc=MagicMock()
+        svc.spreadsheets.return_value.get.return_value.execute.return_value={'properties':{'title':'FPL Vortex — Player Analytics'},'sheets':[{'properties':{'title':name,'sheetId':i,'gridProperties':{'rowCount':1000,'columnCount':30}}} for i,name in enumerate(self.sheets)]}
+        svc.spreadsheets.return_value.batchUpdate.return_value.execute.side_effect=RuntimeError('simulated Sheet write failure')
+        with patch.dict(os.environ,{'VORTEX_STRICT':'1','GOOGLE_SHEET_ID':'TEST-SHEET'}),patch.object(sys,'argv',['publish_sheet.py',str(self.root/'analytics.json')]),patch('publish_sheet.google_credentials'),patch('publish_sheet.build',return_value=svc):
+            with self.assertRaisesRegex(RuntimeError,'simulated Sheet write failure'):publish_sheet.main()
+        self.assertFalse((self.root/'sheet_receipt.json').exists())
+    def test_drive_api_failure_not_swallowed(self):
+        import os
+        from unittest.mock import patch,MagicMock
+        from publish_drive import sync
+        svc=MagicMock()
+        svc.files.return_value.get.return_value.execute.return_value={'mimeType':'application/vnd.google-apps.folder','parents':['TEST-ROOT']}
+        svc.files.return_value.list.return_value.execute.return_value={'files':[]}
+        svc.files.return_value.create.return_value.execute.side_effect=RuntimeError('simulated Drive write failure')
+        with patch.dict(os.environ,{'VORTEX_STRICT':'1'}):
+            with self.assertRaisesRegex(RuntimeError,'simulated Drive write failure'):sync(svc,self.root,'TEST-ROOT','TEST-GRAPHICS',lambda *a,**k:None)
+        self.assertFalse((self.root/'drive_receipt.json').exists())

@@ -1,9 +1,10 @@
 """Create a run-specific evidence receipt and prove successive scheduled overwrites."""
-import json,os,sys
+import hashlib,json,os,sys
 from datetime import datetime,timezone
 from pathlib import Path
 from validate_delivery import validate,fresh
 from dashboard import WORKBOOK_SHEETS
+from publish_drive import planned_files
 
 def load(path):
     return json.loads(Path(path).read_text())
@@ -28,6 +29,9 @@ def final_receipt(root, previous_path, env=None):
             raise ValueError('Google Sheet readback differs from this run: '+s['name'])
     if len(drive)!=53 or len({f['id'] for f in drive})!=53 or not all(fresh(f['modifiedTime'],now) for f in drive):
         raise ValueError('Google Drive receipt count, ID, or freshness invalid')
+    expected={path.name:path for _,path,_ in planned_files(root)}
+    if {f['name'] for f in drive}!=set(expected) or any(f.get('md5Checksum')!=hashlib.md5(expected[f['name']].read_bytes()).hexdigest() for f in drive):
+        raise ValueError('Google Drive receipt filenames or checksums differ from the verified local outputs')
     if any(dt(f['modifiedTime']) < dt(p['retrieved_at']) for f in drive):
         raise ValueError('Drive modification precedes this run data timestamp')
     receipt={
