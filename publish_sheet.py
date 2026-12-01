@@ -2,7 +2,7 @@
 import json,os,sys
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
-from dashboard import SHEETS
+from dashboard import SHEETS, WORKBOOK_SHEETS
 
 def rgb(h):return dict(zip(('red','green','blue'),[int(h[i:i+2],16)/255 for i in (0,2,4)]))
 def cell(v,fill,fg='FFFFFF',size=11,bold=False):
@@ -35,7 +35,23 @@ def requests_for_sheet(old,p):
 
 def main():
     payload=json.load(open(sys.argv[1],encoding='utf-8')); sid=os.environ['GOOGLE_SHEET_ID']; info=json.loads(os.environ['GOOGLE_SHEETS_OAUTH_JSON']); creds=Credentials.from_authorized_user_info(info,scopes=['https://www.googleapis.com/auth/spreadsheets']); svc=build('sheets','v4',credentials=creds,cache_discovery=False).spreadsheets(); meta=svc.get(spreadsheetId=sid,fields='properties(title),sheets(properties)').execute(); tabs={s['properties']['title']:s['properties'] for s in meta['sheets']}
-    if meta['properties']['title']!='FPL Vortex — Player Analytics' or set(tabs)!=set(SHEETS) or set(payload['sheets'])!=set(SHEETS):raise ValueError('Refusing to overwrite an unexpected spreadsheet or tab set')
-    for name in SHEETS:svc.batchUpdate(spreadsheetId=sid,body={'requests':requests_for_sheet(tabs[name],payload['sheets'][name])}).execute()
+    strict=os.getenv('VORTEX_STRICT')=='1'
+    names=WORKBOOK_SHEETS if strict else SHEETS
+    if meta['properties']['title']!='FPL Vortex — Player Analytics' or set(payload['sheets'])!=set(names) or set(tabs) not in (set(names),set(SHEETS)):raise ValueError('Refusing to overwrite an unexpected spreadsheet or tab set')
+    if strict and 'Model Confidence' not in tabs:
+        added=svc.batchUpdate(spreadsheetId=sid,body={'requests':[{'addSheet':{'properties':{'title':'Model Confidence'}}}]}).execute()
+        p=added['replies'][0]['addSheet']['properties']; tabs[p['title']]=p
+    for name in names:svc.batchUpdate(spreadsheetId=sid,body={'requests':requests_for_sheet(tabs[name],payload['sheets'][name])}).execute()
+    if strict:
+        for name in names:
+            p=payload['sheets'][name]; first=12 if name=='Fixture Difficulty' else 4
+            quoted="'"+name.replace("'","''")+"'"
+            result=svc.values().get(spreadsheetId=sid,range=quoted+'!A1:ZZ'+str(first+len(p['rows'])),valueRenderOption='UNFORMATTED_VALUE').execute().get('values',[])
+            if len(result)<first+len(p['rows']) or result[1][0]!=p['subtitle'] or result[first-1]!=p['headers']: raise ValueError('Sheet header/timestamp/row count readback mismatch: '+name)
+            for expected,actual in zip(p['rows'],result[first:]):
+                expected=[v if v is not None else '' for v in expected]
+                actual=actual+['']*(len(expected)-len(actual))
+                if expected!=actual: raise ValueError('Sheet data readback mismatch: '+name)
+            print(f'VERIFIED SHEET {name}: {len(p["rows"])} rows | {p["subtitle"]}')
     print('Published to existing dedicated Google Sheet; no new files created.')
 if __name__=='__main__':main()

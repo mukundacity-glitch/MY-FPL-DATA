@@ -35,11 +35,22 @@ def sync(service,root,folder_id,graphics_id,media_factory):
             elif old: raise ValueError('Unmanaged withheld PNG remains; remove it manually to avoid stale posting')
             results['withheld']+=1; continue
         if old and old['mimeType']!=mime: raise ValueError(f'Unexpected MIME type: {path.name}')
-        if old and old.get('md5Checksum')==digest(path): results['unchanged']+=1;continue
+        if old and old.get('md5Checksum')==digest(path) and os.getenv('VORTEX_STRICT')!='1': results['unchanged']+=1;continue
         if old and old.get('appProperties',{}).get('fplVortexManaged')!='v7': raise ValueError(f'Existing unmanaged file: {path.name}; review before replacing')
         media=media_factory(str(path),mimetype=mime,resumable=False)
         if old: files.update(fileId=old['id'],media_body=media,fields='id').execute();results['updated']+=1
         else: files.create(body={'name':path.name,'parents':[folder],'appProperties':MARKER},media_body=media,fields='id').execute();results['uploaded']+=1
+    if os.getenv('VORTEX_STRICT')=='1':
+        if results['withheld'] or results['uploaded']+results['updated']!=53: raise ValueError('Incomplete strict Drive delivery')
+        for kind,path,mime in planned_files(root):
+            q=f"'{folders[kind]}' in parents and trashed = false and name = '{path.name}'"
+            records=files.list(q=q,fields='nextPageToken,files(id,name,md5Checksum,modifiedTime,mimeType)',pageSize=100).execute()
+            rows=records.get('files',[])
+            if len(rows)!=1 or records.get('nextPageToken') or rows[0].get('md5Checksum')!=digest(path) or rows[0].get('mimeType')!=mime: raise ValueError('Drive readback mismatch: '+path.name)
+            from datetime import datetime, timezone, timedelta
+            stamp=datetime.fromisoformat(rows[0]['modifiedTime'].replace('Z','+00:00'))
+            if not timedelta(0)<=datetime.now(timezone.utc)-stamp<=timedelta(minutes=45): raise ValueError('Drive file stale: '+path.name)
+            print('VERIFIED DRIVE '+json.dumps(rows[0],sort_keys=True))
     return results
 
 def main():

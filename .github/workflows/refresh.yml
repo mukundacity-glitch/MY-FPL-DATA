@@ -3,6 +3,11 @@ on:
   push:
     paths:
       - FPL-VORTEX-EXCEL-v8.zip
+      - dashboard.py
+      - publish_drive.py
+      - publish_sheet.py
+      - validate_delivery.py
+      - .github/workflows/refresh.yml
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:
@@ -15,6 +20,8 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      VORTEX_STRICT: '1'
     steps:
       - uses: actions/checkout@v4
       - name: Install the original V8 package if needed
@@ -61,7 +68,9 @@ jobs:
           path: .media-cache
           key: fpl-media-v4-${{ github.run_id }}
           restore-keys: fpl-media-v4-
-      - run: python -m unittest discover -s tests
+      - run: VORTEX_STRICT=0 python -m unittest discover -s tests
+      - name: Check Python syntax
+        run: python -m py_compile dashboard.py publish_drive.py publish_sheet.py validate_delivery.py
       - name: Commit tested original source on first installation
         run: |
           git config user.name 'github-actions[bot]'
@@ -88,6 +97,10 @@ jobs:
           PLAYER_IMAGES: ${{ vars.PLAYER_IMAGES }}
         run: |
           args=()
+          if [[ -z "$MODEL_RELATIVE_PATH" ]]; then
+            echo '::error::MODEL_RELATIVE_PATH is missing. Configure the actual fresh Vortex player forecast producer output; archived data is forbidden.'
+            exit 1
+          fi
           if [[ -n "$MODEL_RELATIVE_PATH" ]]; then
             if [[ -z "$MODEL_REPOSITORY" || "$MODEL_REPOSITORY" == "$CURRENT_REPOSITORY" ]]; then
               model="$MODEL_RELATIVE_PATH"
@@ -95,12 +108,15 @@ jobs:
               model="source-data/$MODEL_RELATIVE_PATH"
             fi
             if [[ ! -f "$model/manifest.json" ]]; then
-              echo "::warning::Configured model manifest missing; using verified official FPL fields only."
+              echo "::error::Configured model manifest missing."
+              exit 1
             else
               args+=(--model-dir "$model")
             fi
           fi
           python dashboard.py --output output "${args[@]}"
+      - name: Validate required live reports before any publication
+        run: python validate_delivery.py output
       - name: Save fixed filenames to this repository
         run: |
           git add -A output/
@@ -108,16 +124,16 @@ jobs:
             git commit -m 'Refresh FPL Vortex reports [skip ci]'
             git push
           fi
-      - name: Optional Google Sheet viewing copy
-        continue-on-error: true
+      - name: Required Google Sheet delivery and readback
         env:
-          GOOGLE_SHEET_ID: ${{ vars.GOOGLE_SHEET_ID }}
+          GOOGLE_SHEET_ID: ${{ vars.GOOGLE_SHEET_ID || '1T4hmjeR3w_UXi3al_NgJneGpza6so6K6xtAt48YG7mM' }}
           GOOGLE_SHEETS_OAUTH_JSON: ${{ secrets.GOOGLE_SHEETS_OAUTH_JSON }}
         run: |
           if [[ -n "$GOOGLE_SHEET_ID" && -n "$GOOGLE_SHEETS_OAUTH_JSON" ]]; then
             python publish_sheet.py output/analytics.json
           else
-            echo 'Optional Sheets publication not configured.'
+            echo '::error::GOOGLE_SHEETS_OAUTH_JSON is required.'
+            exit 1
           fi
       - name: Mirror fixed Excel, PNG and TXT files to Google Drive
         env:
@@ -128,5 +144,8 @@ jobs:
           if [[ -n "$GOOGLE_DRIVE_OAUTH_JSON" ]]; then
             python publish_drive.py output
           else
-            echo "::warning::Drive delivery not authorized; GitHub reports remain available."
+            echo "::error::GOOGLE_DRIVE_OAUTH_JSON is required."
+            exit 1
           fi
+      - name: Final timestamp validation
+        run: python validate_delivery.py output

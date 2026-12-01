@@ -1,0 +1,71 @@
+"""Fail-closed gate for live Vortex data. Never treats archived output as current."""
+import json, sys, math, zipfile
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from collections import Counter
+from xml.etree import ElementTree as ET
+from PIL import Image
+from dashboard import WORKBOOK_SHEETS, SHEETS, slug
+
+def require(ok, msg):
+    if not ok: raise ValueError(msg)
+
+def fresh(value, now):
+    try:
+        at=datetime.fromisoformat(value.replace('Z','+00:00'))
+        return timedelta(0)<=now-at<=timedelta(minutes=45)
+    except (ValueError,TypeError,AttributeError): return False
+
+def validate(root, now=None):
+    now=now or datetime.now(timezone.utc)
+    p=json.loads((root/'analytics.json').read_text())
+    errors=[]
+    def check(ok,msg):
+        if not ok: errors.append(msg)
+    for k in ('retrieved_at','model_forecast_at','elite_collected_at'):
+        check(fresh(p.get(k),now),f'{k} missing/stale (>45 minutes)')
+    check(p.get('model_gameweek')==p.get('gameweek') and p.get('gameweek') is not None,'Model gameweek mismatch')
+    reports=p.get('sheets',{})
+    check(set(reports)==set(WORKBOOK_SHEETS),'Required workbook sheet set mismatch')
+    for name in WORKBOOK_SHEETS:
+        report=reports.get(name,{})
+        rows=report.get('rows',[])
+        check(bool(rows),f'{name}: missing/empty')
+        print(f'{name}: {len(rows)} rows')
+        if name in ('Transfer Picks','Player xPts','Expected Minutes','Haul Potential','Model Confidence','xPts Value'):
+            check(len(rows)==12,f'{name}: expected 12 verified rows')
+            for row in rows:
+                check(len(row)>=10 and all(isinstance(x,(int,float)) and math.isfinite(x) for x in row[4:10]),f'{name}: partial/non-numeric forecast row')
+        if name=='Transfer Picks':
+            check(Counter(r[3] for r in rows if len(r)>6)==Counter({'GK':3,'DEF':3,'MID':3,'FWD':3}),'Transfer Picks must contain three per position')
+            check(all(len(r)>6 and isinstance(r[6],(int,float)) and r[6]>=60 for r in rows),'Transfer Picks has missing/below 60 xMin')
+    db=reports.get('Player Data',{}).get('rows',[])
+    check(len(db)>=100,'Player database incomplete')
+    identities={(r[1],r[2],r[3]):r for r in db if len(r)>10}
+    for name in ('Transfer Picks','Player xPts','Expected Minutes','Haul Potential','Model Confidence','xPts Value'):
+        for row in reports.get(name,{}).get('rows',[]):
+            player=identities.get(tuple(row[1:4]),[])
+            check(len(player)>10 and player[10]=='Vortex',f'{name}: forecast not verified Vortex model')
+    graphics=root/'Graphics'
+    expected={slug(name)+suffix for name in SHEETS for suffix in ('.png','_caption.txt','_hashtags.txt','_post.txt')}
+    actual={f.name for f in graphics.iterdir() if f.is_file() and f.suffix.lower() in ('.png','.txt')} if graphics.is_dir() else set()
+    check(actual==expected,f'Graphics mismatch: missing {sorted(expected-actual)}; extra {sorted(actual-expected)}')
+    for f in sorted(expected & actual):
+        path=graphics/f
+        check(path.stat().st_size>0,f'Empty file {f}')
+        if f.endswith('.png'):
+            try:
+                with Image.open(path) as im: im.verify()
+            except (OSError,ValueError,SyntaxError): errors.append(f'Invalid PNG {f}')
+        elif f.endswith('_caption.txt') or f.endswith('_post.txt'):
+            check('DO NOT POST' not in path.read_text().upper(),f'Withheld post {f}')
+    try:
+        with zipfile.ZipFile(root/'FPL-Vortex.xlsx') as z:
+            ns={'s':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+            xml=ET.fromstring(z.read('xl/workbook.xml'))
+            names={s.attrib['name'] for s in xml.findall('.//s:sheet',ns)}
+            check(names==set(WORKBOOK_SHEETS),'Workbook tab set mismatch')
+    except (OSError,ValueError,zipfile.BadZipFile,KeyError) as exc: errors.append(f'Workbook invalid: {exc}')
+    if errors: raise ValueError('\n'.join(errors))
+    print('VALIDATED 14 workbook tabs, 13 PNGs, 39 TXT files and fresh model/official/elite timestamps')
+if __name__=='__main__': validate(Path(sys.argv[1]))

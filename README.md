@@ -23,3 +23,7 @@ The source package's original README is installed as `docs/V8-original.md` for d
 ## Status
 
 The V8 package passed 20 local tests. Live data, workflow execution, and Drive authentication have not yet been verified. Do not treat a successful GitHub source upload as a successful live data refresh.
+
+## Strict live delivery
+
+Full delivery is mandatory. Set MODEL_RELATIVE_PATH to the real producer's current output directory (manifest.json and player_gameweek_forecast.json); set MODEL_REPOSITORY and MODEL_READ_TOKEN if in another private repository. The producer must actually regenerate forecasts within 45 minutes; the archived data/seed directory is not valid. The original model is not replaced with fabricated analytics. Configure GOOGLE_SHEETS_OAUTH_JSON and GOOGLE_DRIVE_OAUTH_JSON as authorized-user credentials; the existing spreadsheet ID and folder IDs are defaults. Never put credentials in the repo. A successful run requires fresh data, all 14 workbook tabs, 13 PNGs and 39 text files, exact Sheets readback and verified Drive checksums/timestamps. Model Confidence is a workbook tab; confidence is also included in existing player graphics to preserve the required count of 13. Existing outputs remain untouched when local validation fails.

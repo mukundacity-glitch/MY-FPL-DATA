@@ -19,6 +19,7 @@ POSITIONS = {1:'GK', 2:'DEF', 3:'MID', 4:'FWD'}
 TOP = 12
 from captions import write_caption
 SHEETS = ['Start Here','Player Data','Insights','Transfer Picks','Top 100 Template','Top 100 Transfers','Team Form - Last 5','Fixture Difficulty','Price Watch','Player xPts','Expected Minutes','Haul Potential','xPts Value']
+WORKBOOK_SHEETS = SHEETS + ['Model Confidence']
 SHORT = {'Arsenal':'ARS','Aston Villa':'AVL','Bournemouth':'BOU','Brentford':'BRE','Brighton':'BHA','Chelsea':'CHE','Coventry City':'COV','Crystal Palace':'CRY','Everton':'EVE','Fulham':'FUL','Hull City':'HUL','Ipswich Town':'IPS','Leeds':'LEE','Liverpool':'LIV','Man City':'MCI','Man Utd':'MUN','Newcastle':'NEW',"Nott'm Forest":'NFO','Spurs':'TOT','Sunderland':'SUN'}
 
 def num(v):
@@ -116,7 +117,9 @@ def elite_reports(players,gw,league_id='314',cache=None,now=None):
     """
     league_id=league_id or '314'
     now=now or datetime.now(ET); today=now.astimezone(ET).date().isoformat()
-    if cache and cache.get('gw')==gw and cache.get('date')==today and str(cache.get('league_id'))==str(league_id) and cache.get('sample')==100 and cache.get('schema')==2: return cache
+    strict=os.getenv('VORTEX_STRICT')=='1'
+    fresh_cache=not strict or (cache and cache.get('collected_at') and timedelta(0)<=now-dt(cache['collected_at'])<=timedelta(minutes=30))
+    if fresh_cache and cache and cache.get('gw')==gw and cache.get('date')==today and str(cache.get('league_id'))==str(league_id) and cache.get('sample')==100 and cache.get('schema')==2: return cache
     if not league_id or not gw: return None
     entries=[]
     for page in (1,2):
@@ -140,7 +143,7 @@ def elite_reports(players,gw,league_id='314',cache=None,now=None):
             own.update(r['element'] for r in picks); starts.update(r['element'] for r in picks if r['position']<=11); caps.update(captains)
             for r in picks: eo[r['element']]+=r['multiplier']
             ins.update({a for a,b in transfers}); outs.update({b for a,b in transfers})
-    return {'schema':2,'gw':gw,'date':today,'league_id':str(league_id),'sample':100,'own':dict(own),'in':dict(ins),'out':dict(outs),'starts':dict(starts),'captains':dict(caps),'eo':dict(eo)}
+    return {'schema':2,'gw':gw,'date':today,'collected_at':now.astimezone(timezone.utc).isoformat(),'league_id':str(league_id),'sample':100,'own':dict(own),'in':dict(ins),'out':dict(outs),'starts':dict(starts),'captains':dict(caps),'eo':dict(eo)}
 
 def panel(title,subtitle,headers,rows,kind='compact',metric=None):
     return {'title':title,'subtitle':subtitle,'headers':headers,'rows':rows,'kind':kind,'metric':metric}
@@ -153,7 +156,8 @@ def make_reports(players,fixtures,gw,last,stamp,source,model_fdr=None,elite=None
     teams={p['team_id']:p['club'] for p in players}; report={}
     pbyid={p['id']:p for p in players}
     report['Player Data']=panel('PLAYER DATABASE',subtitle,DB_HEADERS,[[p['id'],p['name'],p['club'],p['pos'],rnd(p['price']),rnd(p['xpts']),rnd(p['xmin'],1),p['haul'],p['confidence'],rnd(p['value']),p['source'],p['owned'],p['points'],p['form'],rnd(p['xgi']),p['minutes'],p['gw_change'],p['season_change'],p['net_transfers']] for p in players],'database')
-    good=lambda p: p['availability'] in (None,'a','d') and (p['xmin'] is None or p['xmin']>=60)
+    strict=os.getenv('VORTEX_STRICT')=='1'
+    good=lambda p: p['availability'] in (None,'a','d') and ((p['source']=='Vortex' and p['xmin'] is not None and p['xmin']>=60 and p['haul'] is not None and p['confidence'] is not None) if strict else (p['xmin'] is None or p['xmin']>=60))
     picks=[p for pos in POSITIONS.values() for p in sort_rows(players,'xpts',lambda p:p['pos']==pos and good(p))[:3]]
     for title,key,elig in [('Player xPts','xpts',lambda p:True),('Expected Minutes','xmin',lambda p:True),('Haul Potential','haul',lambda p:True),('xPts Value','value',good)]:
         rows=sort_rows(players,key,elig)[:TOP]; report[title]=panel(title.upper(),subtitle,PLAYER_HEADERS,[p_row(p,i+1) for i,p in enumerate(rows)],metric={'xpts':5,'xmin':6,'haul':7,'value':9}[key])
@@ -189,8 +193,12 @@ def make_reports(players,fixtures,gw,last,stamp,source,model_fdr=None,elite=None
         if not changes: e_note+=' · no transfers recorded'
     report['Top 100 Template']=panel('TOP 100 · TEMPLATE',e_note,['Rank','Player','Club','Pos','Owned %','All FPL %','XI %','Captain %','EO %'],own,metric=4)
     report['Top 100 Transfers']=panel('TOP 100 · TRANSFERS',e_note,['Rank','Player','Club','Pos','Bought','Sold','Net','Sample n'],transfer,metric=6)
-    report['Start Here']=panel('FPL VORTEX · COMMAND CENTRE',subtitle,['Section','Coverage','Status'],[[s,f'{len(report[s]["rows"])} rows',('Ready' if live else 'Archived snapshot') if report[s]['rows'] else 'Unavailable — do not post'] for s in SHEETS[1:]],metric=2)
-    return {s:report[s] for s in SHEETS}
+    if strict:
+        ranked=sort_rows(players,'confidence',lambda p:p['source']=='Vortex' and p['xmin'] is not None and p['haul'] is not None)[:TOP]
+        report['Model Confidence']=panel('MODEL CONFIDENCE',subtitle,PLAYER_HEADERS,[p_row(p,i+1) for i,p in enumerate(ranked)],metric=8)
+    workbook_sheets=WORKBOOK_SHEETS if strict else SHEETS
+    report['Start Here']=panel('FPL VORTEX · COMMAND CENTRE',subtitle,['Section','Coverage','Status'],[[s,f'{len(report[s]["rows"])} rows',('Ready' if live else 'Archived snapshot') if report[s]['rows'] else 'Unavailable — do not post'] for s in workbook_sheets[1:]],metric=2)
+    return {s:report[s] for s in workbook_sheets}
 
 def font(size,bold=False): return ImageFont.truetype('DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf',size)
 def display(v): return '—' if v is None else str(v)
@@ -318,6 +326,7 @@ def generate(out,reports,gw,players,live=False,write_xlsx=True):
     keys=media_keys(reports); required={(r[1],r[2]) for r in reports['Price Watch']['rows']}
     media=fetch_media(players,keys,required_portraits=required) if live else {}
     for name,p in reports.items():
+        if name not in SHEETS: continue  # Confidence is workbook-only; included in existing xPts artwork.
         key=slug(name)
         if name=='Price Watch':
             missing=missing_price_media(p,media)
@@ -341,15 +350,20 @@ def generate(out,reports,gw,players,live=False,write_xlsx=True):
     (out/'analytics.json').write_text(json.dumps({'gameweek':gw,'sheets':reports,'render_version':8},ensure_ascii=False,sort_keys=True,indent=2),encoding='utf-8')
 
 def main():
-    a=argparse.ArgumentParser(); a.add_argument('--output',default='output'); a.add_argument('--snapshot-only'); a.add_argument('--model-dir'); a.add_argument('--no-xlsx',action='store_true'); args=a.parse_args(); out=Path(args.output); live=not args.snapshot_only; elite=None; mfdr=None; elite_gw=None
+    a=argparse.ArgumentParser(); a.add_argument('--output',default='output'); a.add_argument('--snapshot-only'); a.add_argument('--model-dir'); a.add_argument('--no-xlsx',action='store_true'); args=a.parse_args(); out=Path(args.output); live=not args.snapshot_only; elite=None; mfdr=None; elite_gw=None; m=None; strict=os.getenv('VORTEX_STRICT')=='1'
+    if strict and (not live or not args.model_dir): raise ValueError('Strict refresh requires a current real model directory; no archived seed or official-only fallback.')
     if not live:
         folder=Path(args.snapshot_only); m,model=model_snapshot(folder); gw=m['gameweek']; stamp=dt(m['forecast_timestamp']).astimezone(ET).strftime('%d %b %Y, %I:%M %p ET'); players=normalized(model=model); fixtures=load(folder/'fixtures_raw.json'); mfdr=load(folder/'team_fdr.json') if (folder/'team_fdr.json').exists() else None; last=max((f['event'] for f in fixtures if f.get('finished') and f.get('event')),default=0); source='Archived Vortex forecast'
     else:
-        data=get('bootstrap-static/'); fixtures=get('fixtures/'); gw,last=validate_live(data,fixtures); model=None; stamp=datetime.now(ET).date().isoformat(); source='Official FPL ep_next (Vortex unavailable)'
+        data=get('bootstrap-static/'); fixtures=get('fixtures/'); gw,last=validate_live(data,fixtures); model=None; retrieved_at=datetime.now(timezone.utc).isoformat(); stamp=dt(retrieved_at).astimezone(ET).strftime('%d %b %Y, %I:%M:%S %p ET'); source='Official FPL ep_next (Vortex unavailable)'
         if args.model_dir:
             try:
-                m,model=model_snapshot(args.model_dir,gw,live=data); source='Vortex where identity-matched; otherwise official FPL ep_next'; stamp += ' · model '+dt(m['forecast_timestamp']).astimezone(ET).strftime('%d %b %I:%M %p ET'); f=Path(args.model_dir)/'team_fdr.json'; mfdr=load(f) if f.exists() else None
-            except (OSError,ValueError,KeyError,TypeError) as e: print('Model fallback:',e); model=None; mfdr=None
+                m,model=model_snapshot(args.model_dir,gw,live=data);
+                if strict and not timedelta(0)<=datetime.now(timezone.utc)-dt(m['forecast_timestamp'])<=timedelta(minutes=45): raise ValueError('Model forecast older than 45 minutes')
+                source='Vortex where identity-matched; otherwise official FPL ep_next'; stamp += ' · model '+dt(m['forecast_timestamp']).astimezone(ET).strftime('%d %b %I:%M %p ET'); f=Path(args.model_dir)/'team_fdr.json'; mfdr=load(f) if f.exists() else None
+            except (OSError,ValueError,KeyError,TypeError) as e:
+                if strict: raise
+                print('Model fallback:',e); model=None; mfdr=None
         players=normalized(data,model);
         state_path=out/'price_flow_state.json'; prev=load(state_path) if state_path.exists() else None
         flow_window=f'{data["events"][0]["deadline_time"]}:{gw}'
@@ -357,6 +371,7 @@ def main():
         league=os.getenv('FPL_OVERALL_LEAGUE_ID') or '314'; elite_gw=latest_locked_gameweek(data); cache=load(out/'elite_cache.json') if (out/'elite_cache.json').exists() else None
         try: elite=elite_reports(players,elite_gw,league,cache)
         except (requests.RequestException,ValueError,KeyError,TypeError) as e: print('Elite sample unavailable:',e); elite=cache if cache and cache.get('gw')==elite_gw and cache.get('schema')==2 and str(cache.get('league_id'))==str(league) else None
+    if strict and (not elite or not elite.get('collected_at') or not timedelta(0)<=datetime.now(timezone.utc)-dt(elite['collected_at'])<=timedelta(minutes=45)): raise ValueError('Elite data missing or older than 45 minutes')
     reports=make_reports(players,fixtures,gw,last,stamp,source,mfdr,elite,live,elite_gw)
     if not live:
         seed=Path(args.snapshot_only)/'day3_official_gw13.json'
@@ -368,5 +383,7 @@ def main():
     payload={'gameweek':gw,'sheets':reports,'render_version':8}; manifest=out/'analytics.json'
     if manifest.exists() and (not live or media_complete(players,reports)) and load(manifest)==payload and all((out/'Graphics'/(slug(n)+'.png')).exists() for n in reports) and (args.no_xlsx or (out/'FPL-Vortex.xlsx').exists()): print('Unchanged report; preserving files'); return
     out.mkdir(parents=True,exist_ok=True); generate(out,reports,gw,players,live,not args.no_xlsx)
+    if strict:
+        payload=load(out/'analytics.json'); payload.update({'retrieved_at':retrieved_at,'model_forecast_at':m['forecast_timestamp'],'elite_collected_at':elite['collected_at'],'model_gameweek':m['gameweek']}); manifest.write_text(json.dumps(payload,ensure_ascii=False,sort_keys=True,indent=2),encoding='utf-8')
     if elite: (out/'elite_cache.json').write_text(json.dumps(elite,sort_keys=True),encoding='utf-8')
 if __name__=='__main__': main()
