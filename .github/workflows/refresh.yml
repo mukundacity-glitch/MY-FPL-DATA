@@ -34,7 +34,7 @@ jobs:
       - name: Regression tests and strict failure tests
         run: |
           VORTEX_STRICT=0 python -m unittest discover -s tests
-          python -m py_compile dashboard.py publish_drive.py publish_sheet.py validate_delivery.py run_original_model.py restore_model_inputs.py google_credentials.py
+          python -m py_compile dashboard.py publish_drive.py publish_sheet.py validate_delivery.py run_original_model.py restore_model_inputs.py google_credentials.py finalize_delivery.py
       - name: Verify Google authorization and destination ownership
         env:
           GOOGLE_DRIVE_OAUTH_JSON: ${{ secrets.GOOGLE_DRIVE_OAUTH_JSON }}
@@ -125,7 +125,7 @@ jobs:
         run: python publish_drive.py "$RUNNER_TEMP/vortex-output"
       - name: Final validation and commit only complete verified output
         run: |
-          python validate_delivery.py "$RUNNER_TEMP/vortex-output"
+          python finalize_delivery.py "$RUNNER_TEMP/vortex-output" output/delivery_receipt.json
           mkdir -p output
           cp -a "$RUNNER_TEMP/vortex-output/." output/
           git config user.name 'github-actions[bot]'
@@ -140,4 +140,6 @@ jobs:
           path: |
             output/analytics.json
             output/drive_receipt.json
+            output/sheet_receipt.json
+            output/delivery_receipt.json
           if-no-files-found: error

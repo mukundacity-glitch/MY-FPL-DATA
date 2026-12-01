@@ -3,7 +3,7 @@ import json, sys, math, zipfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from collections import Counter
-from xml.etree import ElementTree as ET
+from openpyxl import load_workbook
 from PIL import Image
 from dashboard import WORKBOOK_SHEETS, SHEETS, slug
 
@@ -14,7 +14,7 @@ def fresh(value, now):
     try:
         at=datetime.fromisoformat(value.replace('Z','+00:00'))
         return timedelta(0)<=now-at<=timedelta(minutes=45)
-    except (ValueError,TypeError,AttributeError): return False
+    except (ValueError,TypeError,AttributeError,OverflowError): return False
 
 def validate(root, now=None):
     now=now or datetime.now(timezone.utc)
@@ -38,6 +38,8 @@ def validate(root, now=None):
             check(len(rows)==12,f'{name}: expected 12 verified rows')
             for row in rows:
                 check(len(row)>=10 and all(isinstance(x,(int,float)) and math.isfinite(x) for x in row[4:10]),f'{name}: partial/non-numeric forecast row')
+        if name in ('Team Form - Last 5','Fixture Difficulty'):
+            check(len(rows)==20,f'{name}: expected all 20 clubs')
         if name=='Transfer Picks':
             check(Counter(r[3] for r in rows if len(r)>6)==Counter({'GK':3,'DEF':3,'MID':3,'FWD':3}),'Transfer Picks must contain three per position')
             check(all(len(r)>6 and isinstance(r[6],(int,float)) and r[6]>=60 for r in rows),'Transfer Picks has missing/below 60 xMin')
@@ -48,6 +50,8 @@ def validate(root, now=None):
         for row in reports.get(name,{}).get('rows',[]):
             player=identities.get(tuple(row[1:4]),[])
             check(len(player)>10 and player[10]=='Vortex',f'{name}: forecast not verified Vortex model')
+            if len(player)>10:
+                check(row[4:10]==player[4:10],f'{name}: forecast differs from verified database row')
     graphics=root/'Graphics'
     expected={slug(name)+suffix for name in SHEETS for suffix in ('.png','_caption.txt','_hashtags.txt','_post.txt')}
     actual={f.name for f in graphics.iterdir() if f.is_file() and f.suffix.lower() in ('.png','.txt')} if graphics.is_dir() else set()
@@ -57,16 +61,28 @@ def validate(root, now=None):
         check(path.stat().st_size>0,f'Empty file {f}')
         if f.endswith('.png'):
             try:
-                with Image.open(path) as im: im.verify()
+                with Image.open(path) as im:
+                    check(im.format=='PNG',f'{f}: not actually a PNG')
+                    im.verify()
             except (OSError,ValueError,SyntaxError): errors.append(f'Invalid PNG {f}')
         elif f.endswith('_caption.txt') or f.endswith('_post.txt'):
             check('DO NOT POST' not in path.read_text().upper(),f'Withheld post {f}')
     try:
-        with zipfile.ZipFile(root/'FPL-Vortex.xlsx') as z:
-            ns={'s':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
-            xml=ET.fromstring(z.read('xl/workbook.xml'))
-            names={s.attrib['name'] for s in xml.findall('.//s:sheet',ns)}
-            check(names==set(WORKBOOK_SHEETS),'Workbook tab set mismatch')
+        wb=load_workbook(root/'FPL-Vortex.xlsx',read_only=True,data_only=True)
+        try:
+            check(set(wb.sheetnames)==set(WORKBOOK_SHEETS),'Workbook tab set mismatch')
+            for name in WORKBOOK_SHEETS:
+                if name not in wb.sheetnames or name not in reports: continue
+                sheet=wb[name]; report=reports[name]; header=12 if name=='Fixture Difficulty' else 4
+                width=len(report['headers'])
+                check(sheet.cell(2,1).value==report['subtitle'],f'{name}: workbook timestamp differs from analytics')
+                actual_header=[c.value for c in next(sheet.iter_rows(min_row=header,max_row=header,max_col=width))]
+                check(actual_header==report['headers'],f'{name}: workbook header mismatch')
+                actual=sheet.iter_rows(min_row=header+1,max_row=header+len(report['rows']),max_col=width,values_only=True)
+                for number,(expected,row) in enumerate(zip(report['rows'],actual),1):
+                    check(list(row)==expected,f'{name}: workbook row {number} differs from analytics')
+                check(sheet.max_row>=header+len(report['rows']),f'{name}: workbook missing data rows')
+        finally: wb.close()
     except (OSError,ValueError,zipfile.BadZipFile,KeyError) as exc: errors.append(f'Workbook invalid: {exc}')
     if errors: raise ValueError('\n'.join(errors))
     print('VALIDATED 14 workbook tabs, 13 PNGs, 39 TXT files and fresh model/official/elite timestamps')

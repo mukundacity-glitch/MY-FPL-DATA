@@ -4,3 +4,4 @@ XlsxWriter>=3.2,<4
 google-api-python-client>=2.150,<3
 google-auth>=2.35,<3
 CairoSVG>=2.7,<3
+openpyxl>=3.1,<4

@@ -15,3 +15,5 @@ The existing spreadsheet ID and the existing output folder IDs are configured as
 
 ## Verification
 Do not treat a green old workflow or an old November 29 snapshot as current. Check two consecutive schedule-triggered runs and compare their published receipts. The first strict run is intentionally red if authorization is absent. Full live model execution and delivery are unverified until authorization and successful runs.
+
+The final delivery receipt is stored at `output/delivery_receipt.json` and in the Actions artifact. It records the run URL, trigger, source timestamps, exact Google Sheet tab row counts, and all 53 Drive IDs and modification times. The second consecutive successful schedule-triggered run proves unchanged file IDs, unchanged spreadsheet ID, and strictly increasing data and Drive timestamps. Synthetic unit-test data stays in temporary test directories; it is never published.

@@ -1,5 +1,7 @@
 """Optional publication to a dedicated, existing native spreadsheet. Never used as input."""
 import json,os,sys
+from pathlib import Path
+from datetime import datetime, timezone
 from google_credentials import google_credentials
 from googleapiclient.discovery import build
 from dashboard import SHEETS, WORKBOOK_SHEETS
@@ -43,6 +45,7 @@ def main():
         p=added['replies'][0]['addSheet']['properties']; tabs[p['title']]=p
     for name in names:svc.batchUpdate(spreadsheetId=sid,body={'requests':requests_for_sheet(tabs[name],payload['sheets'][name])}).execute()
     if strict:
+        verified=[]
         for name in names:
             p=payload['sheets'][name]; first=12 if name=='Fixture Difficulty' else 4
             quoted="'"+name.replace("'","''")+"'"
@@ -52,6 +55,8 @@ def main():
                 expected=[v if v is not None else '' for v in expected]
                 actual=actual+['']*(len(expected)-len(actual))
                 if expected!=actual: raise ValueError('Sheet data readback mismatch: '+name)
+            verified.append({'name':name,'row_count':len(p['rows']),'subtitle':p['subtitle'],'verified_at':datetime.now(timezone.utc).isoformat()})
             print(f'VERIFIED SHEET {name}: {len(p["rows"])} rows | {p["subtitle"]}')
+        (Path(sys.argv[1]).parent/'sheet_receipt.json').write_text(json.dumps({'spreadsheet_id':sid,'sheets':verified,'retrieved_at':payload['retrieved_at']},indent=2))
     print('Published to existing dedicated Google Sheet; no new files created.')
 if __name__=='__main__':main()
