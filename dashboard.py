@@ -157,10 +157,11 @@ def make_reports(players,fixtures,gw,last,stamp,source,model_fdr=None,elite=None
     pbyid={p['id']:p for p in players}
     report['Player Data']=panel('PLAYER DATABASE',subtitle,DB_HEADERS,[[p['id'],p['name'],p['club'],p['pos'],rnd(p['price']),rnd(p['xpts']),rnd(p['xmin'],1),p['haul'],p['confidence'],rnd(p['value']),p['source'],p['owned'],p['points'],p['form'],rnd(p['xgi']),p['minutes'],p['gw_change'],p['season_change'],p['net_transfers']] for p in players],'database')
     strict=os.getenv('VORTEX_STRICT')=='1'
-    good=lambda p: p['availability'] in (None,'a','d') and ((p['source']=='Vortex' and p['xmin'] is not None and p['xmin']>=60 and p['haul'] is not None and p['confidence'] is not None) if strict else (p['xmin'] is None or p['xmin']>=60))
+    complete=lambda p: p['source']=='Vortex' and all(p[k] is not None for k in ('price','xpts','xmin','haul','confidence','value')) and 0<=p['haul']<=100 and 0<=p['confidence']<=100 and p['xmin']>=0
+    good=lambda p: p['availability'] in (None,'a','d') and ((complete(p) and p['xmin']>=60) if strict else (p['xmin'] is None or p['xmin']>=60))
     picks=[p for pos in POSITIONS.values() for p in sort_rows(players,'xpts',lambda p:p['pos']==pos and good(p))[:3]]
     for title,key,elig in [('Player xPts','xpts',lambda p:True),('Expected Minutes','xmin',lambda p:True),('Haul Potential','haul',lambda p:True),('xPts Value','value',good)]:
-        rows=sort_rows(players,key,elig)[:TOP]; report[title]=panel(title.upper(),subtitle,PLAYER_HEADERS,[p_row(p,i+1) for i,p in enumerate(rows)],metric={'xpts':5,'xmin':6,'haul':7,'value':9}[key])
+        rows=sort_rows(players,key,lambda p:elig(p) and (not strict or complete(p)))[:TOP]; report[title]=panel(title.upper(),subtitle,PLAYER_HEADERS,[p_row(p,i+1) for i,p in enumerate(rows)],metric={'xpts':5,'xmin':6,'haul':7,'value':9}[key])
     report['Transfer Picks']=panel('TRANSFER SHORTLIST',subtitle+' · Three per position; xMin ≥60 where available',PLAYER_HEADERS,[p_row(p,i+1) for i,p in enumerate(picks)],metric=5)
     insights=[]
     for label,key,elig in [('Top xPts','xpts',lambda p:True),('Top value','value',good),('Highest haul chance','haul',lambda p:True),('Highest xMin','xmin',lambda p:True),('Season points leader','points',lambda p:True),('Top recent form','form',lambda p:True),('Top season xGI','xgi',lambda p:True)]:
@@ -182,6 +183,7 @@ def make_reports(players,fixtures,gw,last,stamp,source,model_fdr=None,elite=None
     locked=elite_gw if elite_gw is not None else last
     if elite and elite.get('sample')==100 and elite.get('gw')==locked:
         e_note=f'Current overall top 100 · GW{locked} revealed · collected {elite["date"]} · n=100'
+        if strict and elite.get('collected_at'): e_note+=' · '+dt(elite['collected_at']).astimezone(ET).strftime('%d %b %Y, %I:%M:%S %p ET')
         if live and elite['date']!=datetime.now(ET).date().isoformat(): e_note+=' · cached (refresh failed)'
         counts={int(k):v for k,v in elite['own'].items()}; ins={int(k):v for k,v in elite['in'].items()}; outs={int(k):v for k,v in elite['out'].items()}
         starts={int(k):v for k,v in elite.get('starts',{}).items()}; caps={int(k):v for k,v in elite.get('captains',{}).items()}; eo={int(k):v for k,v in elite.get('eo',{}).items()}
@@ -194,7 +196,7 @@ def make_reports(players,fixtures,gw,last,stamp,source,model_fdr=None,elite=None
     report['Top 100 Template']=panel('TOP 100 · TEMPLATE',e_note,['Rank','Player','Club','Pos','Owned %','All FPL %','XI %','Captain %','EO %'],own,metric=4)
     report['Top 100 Transfers']=panel('TOP 100 · TRANSFERS',e_note,['Rank','Player','Club','Pos','Bought','Sold','Net','Sample n'],transfer,metric=6)
     if strict:
-        ranked=sort_rows(players,'confidence',lambda p:p['source']=='Vortex' and p['xmin'] is not None and p['haul'] is not None)[:TOP]
+        ranked=sort_rows(players,'confidence',complete)[:TOP]
         report['Model Confidence']=panel('MODEL CONFIDENCE',subtitle,PLAYER_HEADERS,[p_row(p,i+1) for i,p in enumerate(ranked)],metric=8)
     workbook_sheets=WORKBOOK_SHEETS if strict else SHEETS
     report['Start Here']=panel('FPL VORTEX · COMMAND CENTRE',subtitle,['Section','Coverage','Status'],[[s,f'{len(report[s]["rows"])} rows',('Ready' if live else 'Archived snapshot') if report[s]['rows'] else 'Unavailable — do not post'] for s in workbook_sheets[1:]],metric=2)
@@ -379,11 +381,13 @@ def main():
             archived=load(seed)
             if archived['next_gameweek']==gw:
                 p=reports['Fixture Difficulty']; p['day3_fixture']=fixture_check(archived['teams'],archived['fixtures'],gw); p['day3_stamp']='Archived official API · '+archived['retrieved_date']
+    if strict and not m.get('production_flags',{}).get('phase10_decision_release_ready'):
+        reports['Transfer Picks']['subtitle']+=' · RESEARCH ONLY: original model release gate closed'
     if live: reports['Price Watch']['subtitle']=f'Official FPL API · upcoming GW{gw} · retrieved '+datetime.now(ET).strftime('%d %b %Y, %I:%M %p ET')
     payload={'gameweek':gw,'sheets':reports,'render_version':8}; manifest=out/'analytics.json'
     if manifest.exists() and (not live or media_complete(players,reports)) and load(manifest)==payload and all((out/'Graphics'/(slug(n)+'.png')).exists() for n in reports) and (args.no_xlsx or (out/'FPL-Vortex.xlsx').exists()): print('Unchanged report; preserving files'); return
     out.mkdir(parents=True,exist_ok=True); generate(out,reports,gw,players,live,not args.no_xlsx)
     if strict:
-        payload=load(out/'analytics.json'); payload.update({'retrieved_at':retrieved_at,'model_forecast_at':m['forecast_timestamp'],'elite_collected_at':elite['collected_at'],'model_gameweek':m['gameweek']}); manifest.write_text(json.dumps(payload,ensure_ascii=False,sort_keys=True,indent=2),encoding='utf-8')
+        payload=load(out/'analytics.json'); payload.update({'retrieved_at':retrieved_at,'model_forecast_at':m['forecast_timestamp'],'elite_collected_at':elite['collected_at'],'model_gameweek':m['gameweek'],'model_production_flags':m.get('production_flags',{}),'model_snapshot_id':m.get('snapshot_id'),'model_provenance':load(Path(args.model_dir)/'producer_receipt.json') if (Path(args.model_dir)/'producer_receipt.json').exists() else None}); manifest.write_text(json.dumps(payload,ensure_ascii=False,sort_keys=True,indent=2),encoding='utf-8')
     if elite: (out/'elite_cache.json').write_text(json.dumps(elite,sort_keys=True),encoding='utf-8')
 if __name__=='__main__': main()

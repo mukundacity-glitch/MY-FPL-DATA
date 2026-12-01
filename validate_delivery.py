@@ -25,6 +25,8 @@ def validate(root, now=None):
     for k in ('retrieved_at','model_forecast_at','elite_collected_at'):
         check(fresh(p.get(k),now),f'{k} missing/stale (>45 minutes)')
     check(p.get('model_gameweek')==p.get('gameweek') and p.get('gameweek') is not None,'Model gameweek mismatch')
+    provenance=p.get('model_provenance') or {}
+    check(provenance.get('source_blob')=='c9071482f7e87865dd7b61512b34fcdf3b8f891d' and provenance.get('forecast_timestamp')==p.get('model_forecast_at') and provenance.get('snapshot_id')==p.get('model_snapshot_id'),'Missing canonical live producer provenance')
     reports=p.get('sheets',{})
     check(set(reports)==set(WORKBOOK_SHEETS),'Required workbook sheet set mismatch')
     for name in WORKBOOK_SHEETS:

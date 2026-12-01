@@ -1,6 +1,6 @@
 """Optional publication to a dedicated, existing native spreadsheet. Never used as input."""
 import json,os,sys
-from google.oauth2.credentials import Credentials
+from google_credentials import google_credentials
 from googleapiclient.discovery import build
 from dashboard import SHEETS, WORKBOOK_SHEETS
 
@@ -34,7 +34,7 @@ def requests_for_sheet(old,p):
     return out
 
 def main():
-    payload=json.load(open(sys.argv[1],encoding='utf-8')); sid=os.environ['GOOGLE_SHEET_ID']; info=json.loads(os.environ['GOOGLE_SHEETS_OAUTH_JSON']); creds=Credentials.from_authorized_user_info(info,scopes=['https://www.googleapis.com/auth/spreadsheets']); svc=build('sheets','v4',credentials=creds,cache_discovery=False).spreadsheets(); meta=svc.get(spreadsheetId=sid,fields='properties(title),sheets(properties)').execute(); tabs={s['properties']['title']:s['properties'] for s in meta['sheets']}
+    payload=json.load(open(sys.argv[1],encoding='utf-8')); sid=os.environ['GOOGLE_SHEET_ID']; creds=google_credentials('sheets'); svc=build('sheets','v4',credentials=creds,cache_discovery=False).spreadsheets(); meta=svc.get(spreadsheetId=sid,fields='properties(title),sheets(properties)').execute(); tabs={s['properties']['title']:s['properties'] for s in meta['sheets']}
     strict=os.getenv('VORTEX_STRICT')=='1'
     names=WORKBOOK_SHEETS if strict else SHEETS
     if meta['properties']['title']!='FPL Vortex — Player Analytics' or set(payload['sheets'])!=set(names) or set(tabs) not in (set(names),set(SHEETS)):raise ValueError('Refusing to overwrite an unexpected spreadsheet or tab set')
@@ -46,7 +46,7 @@ def main():
         for name in names:
             p=payload['sheets'][name]; first=12 if name=='Fixture Difficulty' else 4
             quoted="'"+name.replace("'","''")+"'"
-            result=svc.values().get(spreadsheetId=sid,range=quoted+'!A1:ZZ'+str(first+len(p['rows'])),valueRenderOption='UNFORMATTED_VALUE').execute().get('values',[])
+            result=svc.values().get(spreadsheetId=sid,range=quoted+'!A1:'+chr(64+len(p['headers']))+str(first+len(p['rows'])),valueRenderOption='UNFORMATTED_VALUE').execute().get('values',[])
             if len(result)<first+len(p['rows']) or result[1][0]!=p['subtitle'] or result[first-1]!=p['headers']: raise ValueError('Sheet header/timestamp/row count readback mismatch: '+name)
             for expected,actual in zip(p['rows'],result[first:]):
                 expected=[v if v is not None else '' for v in expected]

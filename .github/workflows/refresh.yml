@@ -2,12 +2,10 @@ name: Refresh FPL Vortex analytics
 on:
   push:
     paths:
-      - FPL-VORTEX-EXCEL-v8.zip
-      - dashboard.py
-      - publish_drive.py
-      - publish_sheet.py
-      - validate_delivery.py
-      - .github/workflows/refresh.yml
+      - '*.py'
+      - 'tests/**'
+      - 'requirements.txt'
+      - '.github/workflows/refresh.yml'
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:
@@ -18,134 +16,128 @@ concurrency:
   cancel-in-progress: false
 jobs:
   refresh:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 29
     env:
       VORTEX_STRICT: '1'
+      GOOGLE_SHEET_ID: ${{ vars.GOOGLE_SHEET_ID || '1T4hmjeR3w_UXi3al_NgJneGpza6so6K6xtAt48YG7mM' }}
+      GOOGLE_DRIVE_FOLDER_ID: ${{ vars.GOOGLE_DRIVE_FOLDER_ID || '1Xu19DnKVz-Zhb2q90lQXl5MfIPKUH0pd' }}
+      GOOGLE_DRIVE_GRAPHICS_ID: ${{ vars.GOOGLE_DRIVE_GRAPHICS_ID || '1oo-NsVznE3FXFTc7COmzFnoUKTcCEnVw' }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install the original V8 package if needed
-        run: |
-          if [[ -f dashboard.py ]]; then exit 0; fi
-          if [[ ! -f FPL-VORTEX-EXCEL-v8.zip ]]; then
-            echo "::error::Upload the original FPL-VORTEX-EXCEL-v8.zip to the repository root first."
-            exit 1
-          fi
-          python - <<'PY'
-          import zipfile, pathlib, shutil, tempfile
-          root = pathlib.Path.cwd()
-          with tempfile.TemporaryDirectory() as tmp:
-              with zipfile.ZipFile(root / 'FPL-VORTEX-EXCEL-v8.zip') as z:
-                  for member in z.infolist():
-                      p = pathlib.PurePosixPath(member.filename)
-                      if p.is_absolute() or '..' in p.parts or not p.parts or p.parts[0] != 'FPL-VORTEX-EXCEL-v8':
-                          raise ValueError('Unexpected archive path')
-                  z.extractall(tmp)
-              source = pathlib.Path(tmp) / 'FPL-VORTEX-EXCEL-v8'
-              required = ['dashboard.py', 'requirements.txt', 'assets/logo.png', 'assets/footer.png', 'tests', 'data/seed/manifest.json']
-              for item in required:
-                  if not (source / item).exists():
-                      raise ValueError('Missing V8 component: ' + item)
-              for p in source.iterdir():
-                  if p.name in ('.github', 'README.md'):
-                      continue
-                  target = root / p.name
-                  if target.exists():
-                      raise ValueError('Refusing to replace existing source: ' + p.name)
-                  if p.is_dir(): shutil.copytree(p, target)
-                  else: shutil.copy2(p, target)
-              (root / 'docs').mkdir(exist_ok=True)
-              shutil.copy2(source / 'README.md', root / 'docs/V8-original.md')
-          PY
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
           cache: pip
-      - run: sudo apt-get update -qq && sudo apt-get install -y libcairo2
+      - run: sudo apt-get update -qq && sudo apt-get install -y libcairo2 rclone
       - run: pip install -r requirements.txt
+      - name: Regression tests and strict failure tests
+        run: |
+          VORTEX_STRICT=0 python -m unittest discover -s tests
+          python -m py_compile dashboard.py publish_drive.py publish_sheet.py validate_delivery.py run_original_model.py restore_model_inputs.py google_credentials.py
+      - name: Verify Google authorization and destination ownership
+        env:
+          GOOGLE_DRIVE_OAUTH_JSON: ${{ secrets.GOOGLE_DRIVE_OAUTH_JSON }}
+          GOOGLE_SHEETS_OAUTH_JSON: ${{ secrets.GOOGLE_SHEETS_OAUTH_JSON }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
+        run: python google_credentials.py
+      - name: Checkout original canonical Day 1 player prediction model (read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST
+          ref: ecb350834cabb593ef134288659590aec6837160
+          path: .model-source
+          persist-credentials: false
+      - name: Checkout original FPL Core source used by Day 1
+        uses: actions/checkout@v4
+        with:
+          repository: lukegiuseppin/fpl
+          path: .fpl-core
+          sparse-checkout: data
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
+      - name: Prepare isolated model workspace
+        run: |
+          sudo mkdir -p /content/drive/MyDrive
+          sudo chown -R "$(id -u):$(id -g)" /content
+          archive=/content/drive/MyDrive/FPL_VORTEX_DATA/00_SOURCE_ARCHIVE/FPL_CORE
+          mkdir -p "$archive"
+          test -d "$GITHUB_WORKSPACE/.fpl-core/data"
+          ln -s "$GITHUB_WORKSPACE/.fpl-core/data" "$archive/data"
+          pip install -r .model-source/requirements-day1.txt
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'colab-compat'
+          pkg=root/'google'/'colab'; pkg.mkdir(parents=True,exist_ok=True)
+          (root/'google'/'__init__.py').write_text('from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n')
+          (pkg/'__init__.py').write_text('from . import drive, output, userdata\n')
+          (pkg/'drive.py').write_text('from pathlib import Path\ndef mount(mountpoint, **kwargs):\n    (Path(mountpoint)/"MyDrive").mkdir(parents=True, exist_ok=True)\ndef flush_and_unmount():\n    return None\n')
+          (pkg/'userdata.py').write_text('import os\ndef get(name):\n    return os.environ.get(str(name), "")\n')
+          (pkg/'output.py').write_text('def serve_kernel_port_as_iframe(*args, **kwargs):\n    pass\ndef serve_kernel_port_as_window(*args, **kwargs):\n    pass\n')
+          with open(os.environ['GITHUB_ENV'],'a') as f: f.write('PYTHONPATH='+str(root)+'\n')
+          PY
+          mkdir -p /content/drive/MyDrive/elements
+          cp assets/logo.png /content/drive/MyDrive/elements/logo.png
+      - name: Restore original model inputs and governance history without modifying source Drive
+        env:
+          GOOGLE_DRIVE_OAUTH_JSON: ${{ secrets.GOOGLE_DRIVE_OAUTH_JSON }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
+        run: python restore_model_inputs.py
+      - name: Run original Day 1 Phase 0–12 model only, no video or posting
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python run_original_model.py .model-source "$RUNNER_TEMP/vortex-live-model"
       - uses: actions/cache@v4
         with:
           path: .media-cache
           key: fpl-media-v4-${{ github.run_id }}
           restore-keys: fpl-media-v4-
-      - run: VORTEX_STRICT=0 python -m unittest discover -s tests
-      - name: Check Python syntax
-        run: python -m py_compile dashboard.py publish_drive.py publish_sheet.py validate_delivery.py
-      - name: Commit tested original source on first installation
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- .gitignore assets data docs tests *.py requirements.txt previews
-          if ! git diff --cached --quiet; then
-            git commit -m 'Install tested original V8 analytics source'
-            git push
-          fi
-      - name: Optionally check out current model data
-        if: ${{ vars.MODEL_REPOSITORY != '' && vars.MODEL_RELATIVE_PATH != '' && vars.MODEL_REPOSITORY != github.repository }}
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ vars.MODEL_REPOSITORY }}
-          token: ${{ secrets.MODEL_READ_TOKEN || github.token }}
-          path: source-data
-          persist-credentials: false
-      - name: Generate reports from independent sources
+      - name: Generate complete workbook and 13 social cards
         env:
-          MODEL_RELATIVE_PATH: ${{ vars.MODEL_RELATIVE_PATH }}
-          MODEL_REPOSITORY: ${{ vars.MODEL_REPOSITORY }}
-          CURRENT_REPOSITORY: ${{ github.repository }}
           FPL_OVERALL_LEAGUE_ID: ${{ vars.FPL_OVERALL_LEAGUE_ID }}
           PLAYER_IMAGES: ${{ vars.PLAYER_IMAGES }}
         run: |
-          args=()
-          if [[ -z "$MODEL_RELATIVE_PATH" ]]; then
-            echo '::error::MODEL_RELATIVE_PATH is missing. Configure the actual fresh Vortex player forecast producer output; archived data is forbidden.'
-            exit 1
-          fi
-          if [[ -n "$MODEL_RELATIVE_PATH" ]]; then
-            if [[ -z "$MODEL_REPOSITORY" || "$MODEL_REPOSITORY" == "$CURRENT_REPOSITORY" ]]; then
-              model="$MODEL_RELATIVE_PATH"
-            else
-              model="source-data/$MODEL_RELATIVE_PATH"
-            fi
-            if [[ ! -f "$model/manifest.json" ]]; then
-              echo "::error::Configured model manifest missing."
-              exit 1
-            else
-              args+=(--model-dir "$model")
-            fi
-          fi
-          python dashboard.py --output output "${args[@]}"
-      - name: Validate required live reports before any publication
-        run: python validate_delivery.py output
-      - name: Save fixed filenames to this repository
-        run: |
-          git add -A output/
-          if ! git diff --cached --quiet; then
-            git commit -m 'Refresh FPL Vortex reports [skip ci]'
-            git push
-          fi
+          mkdir -p "$RUNNER_TEMP/vortex-output"
+          for f in elite_cache.json price_flow_state.json; do
+            if [[ -f "output/$f" ]]; then cp "output/$f" "$RUNNER_TEMP/vortex-output/$f"; fi
+          done
+          python dashboard.py --output "$RUNNER_TEMP/vortex-output" --model-dir "$RUNNER_TEMP/vortex-live-model"
+          python validate_delivery.py "$RUNNER_TEMP/vortex-output"
       - name: Required Google Sheet delivery and readback
         env:
-          GOOGLE_SHEET_ID: ${{ vars.GOOGLE_SHEET_ID || '1T4hmjeR3w_UXi3al_NgJneGpza6so6K6xtAt48YG7mM' }}
-          GOOGLE_SHEETS_OAUTH_JSON: ${{ secrets.GOOGLE_SHEETS_OAUTH_JSON }}
-        run: |
-          if [[ -n "$GOOGLE_SHEET_ID" && -n "$GOOGLE_SHEETS_OAUTH_JSON" ]]; then
-            python publish_sheet.py output/analytics.json
-          else
-            echo '::error::GOOGLE_SHEETS_OAUTH_JSON is required.'
-            exit 1
-          fi
-      - name: Mirror fixed Excel, PNG and TXT files to Google Drive
-        env:
-          GOOGLE_DRIVE_FOLDER_ID: ${{ vars.GOOGLE_DRIVE_FOLDER_ID || '1Xu19DnKVz-Zhb2q90lQXl5MfIPKUH0pd' }}
-          GOOGLE_DRIVE_GRAPHICS_ID: ${{ vars.GOOGLE_DRIVE_GRAPHICS_ID || '1oo-NsVznE3FXFTc7COmzFnoUKTcCEnVw' }}
           GOOGLE_DRIVE_OAUTH_JSON: ${{ secrets.GOOGLE_DRIVE_OAUTH_JSON }}
+          GOOGLE_SHEETS_OAUTH_JSON: ${{ secrets.GOOGLE_SHEETS_OAUTH_JSON }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
+        run: python publish_sheet.py "$RUNNER_TEMP/vortex-output/analytics.json"
+      - name: Required Drive delivery and checksum readback
+        env:
+          GOOGLE_DRIVE_OAUTH_JSON: ${{ secrets.GOOGLE_DRIVE_OAUTH_JSON }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
+        run: python publish_drive.py "$RUNNER_TEMP/vortex-output"
+      - name: Final validation and commit only complete verified output
         run: |
-          if [[ -n "$GOOGLE_DRIVE_OAUTH_JSON" ]]; then
-            python publish_drive.py output
-          else
-            echo "::error::GOOGLE_DRIVE_OAUTH_JSON is required."
-            exit 1
-          fi
-      - name: Final timestamp validation
-        run: python validate_delivery.py output
+          python validate_delivery.py "$RUNNER_TEMP/vortex-output"
+          mkdir -p output
+          cp -a "$RUNNER_TEMP/vortex-output/." output/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A output/
+          git commit -m 'Verified complete FPL Vortex refresh [skip ci]'
+          git push
+      - name: Upload evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-delivery
+          path: |
+            output/analytics.json
+            output/drive_receipt.json
+          if-no-files-found: error

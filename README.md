@@ -1,29 +1,17 @@
 # MY-FPL-DATA — FPL Vortex analytics
 
-This private repository is the authoritative home for the existing FPL Vortex Excel V8 project. No separate repository is required.
+This repository runs the original Vortex player prediction model and publishes a complete workbook, 13 social graphics and 39 text files every 30 minutes (:07 and :37 UTC, GitHub Actions best-effort). No X or YouTube posting is performed.
 
-## Initial installation
+## Exact original model
+The original Day 1 source `mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST/1_final_day1.py` is pinned to commit `ecb350834cabb593ef134288659590aec6837160`, blob `c9071482f7e87865dd7b61512b34fcdf3b8f891d`. The isolated runner executes the actual 18 model blocks through Phase 12 (before all video cells), using the original FPL Core repository and local read-only copies of the original Drive inputs and history. It does not modify the source repo or sync model state back to its source Drive folders. The actual immutable Phase 12 snapshot is consumed directly. Archive `data/seed` is never used for scheduled runs. If original evidence/inputs or execution are incomplete, the workflow fails. Original model release flags are retained; if the release gate is closed, shortlist is explicitly research-only, not an approved recommendation.
 
-The original V8 archive contains the dashboard, 13 worksheet layouts, actual branding assets, archived model inputs, PNG renderer, X caption generator, Drive and Sheets publishers, and tests. Upload **FPL-VORTEX-EXCEL-v8.zip** at the repository root, unmodified. The bootstrap refresh workflow installs the package (excluding its duplicate workflow and README), runs its tests, and then attempts the live refresh. It never replaces a deployed source file with the archive automatically.
+## Authorization — required
+Use the same Google authorized-user OAuth grant already used by Day 1. In MY-FPL-DATA Settings → Secrets and variables → Actions, add either:
+- `GOOGLE_DRIVE_OAUTH_JSON`: authorized-user JSON with client_id, client_secret, refresh_token, token_uri (Drive scope); or
+- `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN`: the three existing Day 1 Drive credential values.
+Never commit credentials. Google Drive and Google Sheets APIs must be enabled in the same Google Cloud project. A separate `GOOGLE_SHEETS_OAUTH_JSON` is optional if the Drive grant has Sheets access. The connector's own credentials are not transferable. Optional `ODDS_API_KEY` uses the original benchmark source if authorized.
 
-The scheduled job checks at :07 and :37 UTC each hour (GitHub Actions scheduling is best effort). Outputs are saved to fixed paths in `output/`, including `FPL-Vortex.xlsx`, analytics JSON, and the Graphics subfolder. Archived graphics are not current forecasts; unavailable and stale reports must not be posted. Price Watch and Day 3 fixture artwork may be withheld if required source imagery is unavailable.
+The existing spreadsheet ID and the existing output folder IDs are configured as defaults. Destination is the dedicated FPL Vortex — Player Analytics Google Sheet and My EXCEL sheet/Graphics. Files are overwritten by managed identity and checksum, never duplicate-created or unrelated files overwritten. Separate Model Confidence tab shares social graphic space with Player xPts so there are 14 tabs and 13 PNGs. A run must pass local model/data/row/freshness/count validation, exact Google Sheets readback, Google Drive checksum/ID/modified-time readback, and exact Drive folder file count. Old outputs are not replaced if local validation fails; if a remote write fails after another succeeds, the run is red and retry is required. GitHub publishes verified delivery receipts after both services succeed.
 
-## Google Drive (optional)
-
-The destination folders already exist. The workflow uses:
-- My EXCEL sheet: `1Xu19DnKVz-Zhb2q90lQXl5MfIPKUH0pd`
-- Graphics: `1oo-NsVznE3FXFTc7COmzFnoUKTcCEnVw`
-
-To enable Drive mirroring, configure the repository Actions secret `GOOGLE_DRIVE_OAUTH_JSON` with a Google authorized-user OAuth credential including a refresh token, Drive API enabled, and the Drive scope. Do not commit credentials. The ChatGPT connector cannot transfer its authorization to GitHub Actions.
-
-Optional Sheets viewing copy: set `GOOGLE_SHEET_ID` to the dedicated native spreadsheet ID and supply `GOOGLE_SHEETS_OAUTH_JSON` with the Sheets scope.
-
-The source package's original README is installed as `docs/V8-original.md` for details. Its earlier repository-name instructions are superseded by this repository. No X auto-posting is enabled by this analytics project; text files are intended for copy/paste.
-
-## Status
-
-The V8 package passed 20 local tests. Live data, workflow execution, and Drive authentication have not yet been verified. Do not treat a successful GitHub source upload as a successful live data refresh.
-
-## Strict live delivery
-
-Full delivery is mandatory. Set MODEL_RELATIVE_PATH to the real producer's current output directory (manifest.json and player_gameweek_forecast.json); set MODEL_REPOSITORY and MODEL_READ_TOKEN if in another private repository. The producer must actually regenerate forecasts within 45 minutes; the archived data/seed directory is not valid. The original model is not replaced with fabricated analytics. Configure GOOGLE_SHEETS_OAUTH_JSON and GOOGLE_DRIVE_OAUTH_JSON as authorized-user credentials; the existing spreadsheet ID and folder IDs are defaults. Never put credentials in the repo. A successful run requires fresh data, all 14 workbook tabs, 13 PNGs and 39 text files, exact Sheets readback and verified Drive checksums/timestamps. Model Confidence is a workbook tab; confidence is also included in existing player graphics to preserve the required count of 13. Existing outputs remain untouched when local validation fails.
+## Verification
+Do not treat a green old workflow or an old November 29 snapshot as current. Check two consecutive schedule-triggered runs and compare their published receipts. The first strict run is intentionally red if authorization is absent. Full live model execution and delivery are unverified until authorization and successful runs.
