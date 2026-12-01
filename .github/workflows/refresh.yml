@@ -1,0 +1,132 @@
+name: Refresh FPL Vortex analytics
+on:
+  push:
+    paths:
+      - FPL-VORTEX-EXCEL-v8.zip
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fpl-vortex-analytics
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the original V8 package if needed
+        run: |
+          if [[ -f dashboard.py ]]; then exit 0; fi
+          if [[ ! -f FPL-VORTEX-EXCEL-v8.zip ]]; then
+            echo "::error::Upload the original FPL-VORTEX-EXCEL-v8.zip to the repository root first."
+            exit 1
+          fi
+          python - <<'PY'
+          import zipfile, pathlib, shutil, tempfile
+          root = pathlib.Path.cwd()
+          with tempfile.TemporaryDirectory() as tmp:
+              with zipfile.ZipFile(root / 'FPL-VORTEX-EXCEL-v8.zip') as z:
+                  for member in z.infolist():
+                      p = pathlib.PurePosixPath(member.filename)
+                      if p.is_absolute() or '..' in p.parts or not p.parts or p.parts[0] != 'FPL-VORTEX-EXCEL-v8':
+                          raise ValueError('Unexpected archive path')
+                  z.extractall(tmp)
+              source = pathlib.Path(tmp) / 'FPL-VORTEX-EXCEL-v8'
+              required = ['dashboard.py', 'requirements.txt', 'assets/logo.png', 'assets/footer.png', 'tests', 'data/seed/manifest.json']
+              for item in required:
+                  if not (source / item).exists():
+                      raise ValueError('Missing V8 component: ' + item)
+              for p in source.iterdir():
+                  if p.name in ('.github', 'README.md'):
+                      continue
+                  target = root / p.name
+                  if target.exists():
+                      raise ValueError('Refusing to replace existing source: ' + p.name)
+                  if p.is_dir(): shutil.copytree(p, target)
+                  else: shutil.copy2(p, target)
+              (root / 'docs').mkdir(exist_ok=True)
+              shutil.copy2(source / 'README.md', root / 'docs/V8-original.md')
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: sudo apt-get update -qq && sudo apt-get install -y libcairo2
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: .media-cache
+          key: fpl-media-v4-${{ github.run_id }}
+          restore-keys: fpl-media-v4-
+      - run: python -m unittest discover -s tests
+      - name: Commit tested original source on first installation
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- .gitignore assets data docs tests *.py requirements.txt previews
+          if ! git diff --cached --quiet; then
+            git commit -m 'Install tested original V8 analytics source'
+            git push
+          fi
+      - name: Optionally check out current model data
+        if: ${{ vars.MODEL_REPOSITORY != '' && vars.MODEL_RELATIVE_PATH != '' && vars.MODEL_REPOSITORY != github.repository }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.MODEL_REPOSITORY }}
+          token: ${{ secrets.MODEL_READ_TOKEN || github.token }}
+          path: source-data
+          persist-credentials: false
+      - name: Generate reports from independent sources
+        env:
+          MODEL_RELATIVE_PATH: ${{ vars.MODEL_RELATIVE_PATH }}
+          MODEL_REPOSITORY: ${{ vars.MODEL_REPOSITORY }}
+          CURRENT_REPOSITORY: ${{ github.repository }}
+          FPL_OVERALL_LEAGUE_ID: ${{ vars.FPL_OVERALL_LEAGUE_ID }}
+          PLAYER_IMAGES: ${{ vars.PLAYER_IMAGES }}
+        run: |
+          args=()
+          if [[ -n "$MODEL_RELATIVE_PATH" ]]; then
+            if [[ -z "$MODEL_REPOSITORY" || "$MODEL_REPOSITORY" == "$CURRENT_REPOSITORY" ]]; then
+              model="$MODEL_RELATIVE_PATH"
+            else
+              model="source-data/$MODEL_RELATIVE_PATH"
+            fi
+            if [[ ! -f "$model/manifest.json" ]]; then
+              echo "::warning::Configured model manifest missing; using verified official FPL fields only."
+            else
+              args+=(--model-dir "$model")
+            fi
+          fi
+          python dashboard.py --output output "${args[@]}"
+      - name: Save fixed filenames to this repository
+        run: |
+          git add -A output/
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh FPL Vortex reports [skip ci]'
+            git push
+          fi
+      - name: Optional Google Sheet viewing copy
+        continue-on-error: true
+        env:
+          GOOGLE_SHEET_ID: ${{ vars.GOOGLE_SHEET_ID }}
+          GOOGLE_SHEETS_OAUTH_JSON: ${{ secrets.GOOGLE_SHEETS_OAUTH_JSON }}
+        run: |
+          if [[ -n "$GOOGLE_SHEET_ID" && -n "$GOOGLE_SHEETS_OAUTH_JSON" ]]; then
+            python publish_sheet.py output/analytics.json
+          else
+            echo 'Optional Sheets publication not configured.'
+          fi
+      - name: Mirror fixed Excel, PNG and TXT files to Google Drive
+        env:
+          GOOGLE_DRIVE_FOLDER_ID: ${{ vars.GOOGLE_DRIVE_FOLDER_ID || '1Xu19DnKVz-Zhb2q90lQXl5MfIPKUH0pd' }}
+          GOOGLE_DRIVE_GRAPHICS_ID: ${{ vars.GOOGLE_DRIVE_GRAPHICS_ID || '1oo-NsVznE3FXFTc7COmzFnoUKTcCEnVw' }}
+          GOOGLE_DRIVE_OAUTH_JSON: ${{ secrets.GOOGLE_DRIVE_OAUTH_JSON }}
+        run: |
+          if [[ -n "$GOOGLE_DRIVE_OAUTH_JSON" ]]; then
+            python publish_drive.py output
+          else
+            echo "::warning::Drive delivery not authorized; GitHub reports remain available."
+          fi
