@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+source-data/
+credentials*.json
+token*.json
+.env
+.media-cache/
