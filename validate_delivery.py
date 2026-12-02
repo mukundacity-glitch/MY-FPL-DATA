@@ -16,7 +16,7 @@ def fresh(value, now):
         return timedelta(0)<=now-at<=timedelta(minutes=45)
     except (ValueError,TypeError,AttributeError,OverflowError): return False
 
-def validate(root, now=None):
+def validate(root, now=None, *, graphics_only=False):
     now=now or datetime.now(timezone.utc)
     p=json.loads((root/'analytics.json').read_text())
     errors=[]
@@ -67,23 +67,35 @@ def validate(root, now=None):
             except (OSError,ValueError,SyntaxError): errors.append(f'Invalid PNG {f}')
         elif f.endswith('_caption.txt') or f.endswith('_post.txt'):
             check('DO NOT POST' not in path.read_text().upper(),f'Withheld post {f}')
-    try:
-        wb=load_workbook(root/'FPL-Vortex.xlsx',read_only=True,data_only=True)
+    if graphics_only:
+        for name in SHEETS:
+            key=slug(name)
+            paths=[graphics/(key+suffix) for suffix in ('_caption.txt','_hashtags.txt','_post.txt')]
+            if all(path.is_file() for path in paths):
+                body,tags,post=(path.read_text(encoding='utf-8') for path in paths)
+                check(post == body+'\n'+tags and post.isascii() and 277<=len(post)<=280,
+                      f'{key}: caption plus hashtags must total 277–280 X characters')
+                check(len(tags.split())==3 and all(tag.startswith('#') and tag[1:].isalnum() for tag in tags.split()),
+                      f'{key}: expected three valid hashtags')
+    else:
         try:
-            check(set(wb.sheetnames)==set(WORKBOOK_SHEETS),'Workbook tab set mismatch')
-            for name in WORKBOOK_SHEETS:
-                if name not in wb.sheetnames or name not in reports: continue
-                sheet=wb[name]; report=reports[name]; header=12 if name=='Fixture Difficulty' else 4
-                width=len(report['headers'])
-                check(sheet.cell(2,1).value==report['subtitle'],f'{name}: workbook timestamp differs from analytics')
-                actual_header=[c.value for c in next(sheet.iter_rows(min_row=header,max_row=header,max_col=width))]
-                check(actual_header==report['headers'],f'{name}: workbook header mismatch')
-                actual=sheet.iter_rows(min_row=header+1,max_row=header+len(report['rows']),max_col=width,values_only=True)
-                for number,(expected,row) in enumerate(zip(report['rows'],actual),1):
-                    check(list(row)==expected,f'{name}: workbook row {number} differs from analytics')
-                check(sheet.max_row>=header+len(report['rows']),f'{name}: workbook missing data rows')
-        finally: wb.close()
-    except (OSError,ValueError,zipfile.BadZipFile,KeyError) as exc: errors.append(f'Workbook invalid: {exc}')
+            wb=load_workbook(root/'FPL-Vortex.xlsx',read_only=True,data_only=True)
+            try:
+                check(set(wb.sheetnames)==set(WORKBOOK_SHEETS),'Workbook tab set mismatch')
+                for name in WORKBOOK_SHEETS:
+                    if name not in wb.sheetnames or name not in reports: continue
+                    sheet=wb[name]; report=reports[name]; header=12 if name=='Fixture Difficulty' else 4
+                    width=len(report['headers'])
+                    check(sheet.cell(2,1).value==report['subtitle'],f'{name}: workbook timestamp differs from analytics')
+                    actual_header=[c.value for c in next(sheet.iter_rows(min_row=header,max_row=header,max_col=width))]
+                    check(actual_header==report['headers'],f'{name}: workbook header mismatch')
+                    actual=sheet.iter_rows(min_row=header+1,max_row=header+len(report['rows']),max_col=width,values_only=True)
+                    for number,(expected,row) in enumerate(zip(report['rows'],actual),1):
+                        check(list(row)==expected,f'{name}: workbook row {number} differs from analytics')
+                    check(sheet.max_row>=header+len(report['rows']),f'{name}: workbook missing data rows')
+            finally: wb.close()
+        except (OSError,ValueError,zipfile.BadZipFile,KeyError) as exc: errors.append(f'Workbook invalid: {exc}')
     if errors: raise ValueError('\n'.join(errors))
-    print('VALIDATED 14 workbook tabs, 13 PNGs, 39 TXT files and fresh model/official/elite timestamps')
-if __name__=='__main__': validate(Path(sys.argv[1]))
+    print('VALIDATED 13 PNGs, 39 TXT files and fresh model/official/elite timestamps' if graphics_only else 'VALIDATED 14 workbook tabs, 13 PNGs, 39 TXT files and fresh model/official/elite timestamps')
+if __name__=='__main__':
+    validate(Path(sys.argv[1]), graphics_only='--graphics-only' in sys.argv[2:])
