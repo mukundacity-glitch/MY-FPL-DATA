@@ -55,6 +55,18 @@ class FullGateTest(unittest.TestCase):
         (self.root/'analytics.json').write_text(json.dumps(self.payload))
     def test_complete_gate_passes(self):
         validate(self.root,self.now)
+    def test_graphics_only_gate_without_workbook(self):
+        from captions import write_caption
+        from dashboard import SHEETS,slug
+        (self.root/'FPL-Vortex.xlsx').unlink()
+        for name in SHEETS:
+            write_caption(self.root/'Graphics',slug(name),name,13,{})
+        validate(self.root,self.now,graphics_only=True)
+        path=self.root/'Graphics'/'player_xpts_post.txt'
+        path.write_text('Too short #FPL')
+        with self.assertRaisesRegex(ValueError,'277–280'):
+            validate(self.root,self.now,graphics_only=True)
+
     def test_required_empty_sheet_fails(self):
         self.sheets['Expected Minutes']['rows']=[];self.save_payload()
         with self.assertRaisesRegex(ValueError,'Expected Minutes: missing/empty'): validate(self.root,self.now)
