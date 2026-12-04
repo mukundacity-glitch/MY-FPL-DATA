@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T10:54:46.976748+00:00",
+  "generated_at": "2026-12-04T10:56:45.357889+00:00",
   "through_gameweek": 13,
   "next_gameweek": 14,
   "verified_fixtures": 130,
   "expected_fixtures": 130,
   "source_commit": "0709e1e0e016cf76d7c78a8495854e74630d7d48",
-  "sha256": "58614c4eedd7d51bcae80afe629c2123b2dfc7f56dfe33ad9acb73c904860ed4",
+  "sha256": "13f66426359054a8431af449cc4167fbfc568a374801265b83f24141804f8181",
   "provider_counts": {
     "FPL-Core-Insights": 129,
     "ESPN": 1
