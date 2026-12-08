@@ -142,3 +142,32 @@ PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.shadow team-bundle \
   --sha256 4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707 \
   --output LOCAL_SHADOW_OUTPUT
 ```
+
+## Follow-through: private narration and transfer scoring
+
+- Checkpoint 13: a local, one-gameweek, chip-free paired transfer scorer compares
+  actions from the same hashed squad/market/bank/free-transfer state, requires
+  independently pinned digests and capture times for both plans and outcomes,
+  rejects late picks and missing results, and scores transfer hits, legal bench
+  substitutes and captain fallback. Unit tests include synthetic edge cases and
+  a synthetic shared manager state scored against actual pinned GW14 FPL
+  settlements. This is **not** a benchmark of the original transfer policies.
+  Authenticated archived starting states and plans, matched by horizon, are
+  still required, as are complete chip and multi-gameweek policy evaluations.
+  Rules reference:
+  https://www.premierleague.com/en/news/4661029/fpl-rules-copilot
+- Checkpoints 16/18: with explicit permission, generated one non-private,
+  15-word sample using the exact configured en-GB-RyanNeural default and
+  animated profiles. The 7.400-second default and 6.825-second animated
+  private technical videos rendered at native 3840×2160 and 40 fps, decoded
+  completely, carried audio at 48 kHz stereo, and preserved two timed
+  subtitle cues each. Measured true peaks were −7.3 and −7.1 dBTP, no clipping.
+- Local Whisper base.en matched all 15 words in both clips. Tiny.en returned
+  one different word in the animated take. Median provider-vs-ASR word-onset
+  difference was about 0.10 seconds; the largest measured word-boundary
+  difference was about 0.47 seconds. This is not pronunciation sign-off or
+  frame-accurate forced alignment. Only checksums and measurements are
+  archived here (`historical_evidence/media_pilot/ryan_private_evidence.json`);
+  no media binaries or credentials are committed.
+- The clips are short technical pilots, not full episode parity, and do not
+  satisfy all Phase 1 release criteria. Phase 2 was not started.
