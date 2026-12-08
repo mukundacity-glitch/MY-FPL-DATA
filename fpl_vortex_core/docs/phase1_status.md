@@ -11,3 +11,11 @@ Only this master-engine branch is in scope. No downstream changes or merges.
 - Run regression suite: PYTHONPATH=fpl_vortex_core/src python -m unittest discover -s fpl_vortex_core/tests -v
 - Outstanding: original-source archive and executable adapters (FDR, Day1/2/3, WC-FH, TS), independently verified point-in-time history and official outcomes; all benchmark gates and horizons; frozen candidate thresholds; JSON/Parquet publisher; fresh audio/alignment, graphic library and end-to-end validation.
 - Production release remains disabled. No downstream activation until Phase 1 acceptance.
+
+## Additional progress
+- Original Day 1 script and selected FDR/Day 2/Day 3/WC-FH mathematical sources archived by matching Git blob identity; notebook archive still partial.
+- Team/player/decision thresholds preregistered for unseen benchmark data. No family promoted.
+- Atomic JSON shadow exporter and eight locally passing synthetic publisher tests. No production pointer and no Parquet exporter yet.
+- Raw FDR challenger adapter and six locally passing synthetic contract tests; actual NumPy/SciPy archived-model integration and point-in-time performance not yet verified. See fdr_shadow_status.md. Archived 130-fixture reconstructed report failed challenger selection; zero actual prospective scored fixtures in that report. Do not promote.
+- Install optional FDR dependencies with `python -m pip install -e 'fpl_vortex_core[fdr]'` and execute from the repository root. This does not alter existing production jobs.
+- Only MY-FPL-DATA is writable; all other repositories read-only. Stop before Day 1 (Phase 03); do not declare Phase 1 or 02 complete until the acceptance evidence is available.

@@ -47,6 +47,14 @@
       "id": "official_baseline",
       "role": "archived ep_next",
       "status": "adapter_scaffold"
+    },
+    {
+      "id": "fdr_archived_strength_raw_v1",
+      "role": "raw team challenger; not the existing FDR incumbent or calibrated pipeline",
+      "source": "legacy_benchmarks/v1/youtube/fpl_fdr",
+      "status": "adapter_contract_tests_passed_real_math_integration_pending",
+      "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
+      "production_eligible": false
     }
   ]
 }
