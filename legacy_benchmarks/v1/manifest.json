@@ -1,5 +1,5 @@
 {
-  "status": "partial_archive_sources_preserved_in_place",
+  "status": "registered_mathematical_source_archive_reference_only",
   "my_fpl_data_commit": "cd7aac8480538a2c007d7ac6f547f2d9e95512a3",
   "copied": [
     {
@@ -14,33 +14,59 @@
   "references": [
     {
       "source": "FPL-VORTEX-YOUTUBE-POST/1_final_day1.py",
-      "blob": "1dc1ab1ced7214703e00d6d61054b70bf14a25aa"
+      "blob": "1dc1ab1ced7214703e00d6d61054b70bf14a25aa",
+      "archived_source_path": "legacy_benchmarks/v1/youtube/1_final_day1.py",
+      "status": "exact_blob_archived"
     },
     {
       "source": "Day 3 Drive notebook",
       "id": "1zKWruOYPPstyyr42y6q-MKwE3-6qTh0s",
-      "sha256": "c27458300f74c91051ad384b920135516a2936e9801ab1b8b40c15920788f0d9"
+      "sha256": "c27458300f74c91051ad384b920135516a2936e9801ab1b8b40c15920788f0d9",
+      "archived_source_path": "legacy_benchmarks/v1/notebooks/DAY3_source.ipynb",
+      "status": "source_cells_archived"
     },
     {
       "source": "WC-FH Drive notebook",
       "id": "1RVyrEGhHg77h4ek7ASowfRHIeYFDl2aB",
-      "sha256": "a957497ae389656268fad32b92e8833b30e568e25313423db5956eaf13061d23"
+      "sha256": "a957497ae389656268fad32b92e8833b30e568e25313423db5956eaf13061d23",
+      "archived_source_path": "legacy_benchmarks/v1/notebooks/WC_FH_source.ipynb",
+      "status": "source_cells_archived"
     },
     {
       "source": "DAY2_FINAL.ipynb",
-      "status": "source located; full notebook archive pending",
+      "status": "source_cells_archived",
       "id": "1cNYInUMu8Cr870a6Qgn047HCVdxuuSZ8",
       "sha256": "398121f33928239c83caa8f08c0705e4b6c40afdf0c5398e9c63b0c6f9b8b788",
-      "original_name": "DAY-2.ipynb"
+      "original_name": "DAY-2.ipynb",
+      "archived_source_path": "legacy_benchmarks/v1/notebooks/DAY2_source.ipynb"
     },
     {
       "source": "FPL-VORTEX-YOUTUBE-POST/fpl_fdr",
-      "status": "original preserved; full archived copy pending"
+      "status": "mathematical_modules_archived",
+      "archived_source_path": "legacy_benchmarks/v1/youtube/fpl_fdr"
     },
     {
       "source": "FPL-VORTEX-YOUTUBE-POST/wc_fh",
-      "status": "original preserved; full archived copy pending"
+      "status": "mathematical_modules_archived",
+      "archived_source_path": "legacy_benchmarks/v1/youtube/wc_fh"
+    },
+    {
+      "source": "mukudahal/FPLVORTEX",
+      "source_commit": "f6bda57a03ce4b19273695519c12efbfe1016a67",
+      "archived_source_path": "legacy_benchmarks/v1/website",
+      "status": "current_model_source_archived"
     }
   ],
-  "note": "Do not execute archived scripts in production; full notebook byte copies pending private, sanitized archive review."
+  "note": "All named original mathematical source families are represented in the inactive versioned archive. Notebook copies retain all code cells except six standalone PNG payloads; originals remain in Drive for rollback. Do not execute reference notebooks or production publishers. Executable dependency closure, exact historical website revision mapping and model parity belong to adapter/benchmark validation.",
+  "archive_index": "legacy_benchmarks/v1/archive_index.json",
+  "source_receipts": [
+    "math_dependency_receipt.json",
+    "notebooks/source_receipt.json",
+    "website/source_receipt_a.json",
+    "website/source_receipt_b.json",
+    "website/source_receipt_c.json",
+    "youtube/source_receipt.json",
+    "youtube/source_receipt_b.json",
+    "remaining_math_source_receipt.json"
+  ]
 }

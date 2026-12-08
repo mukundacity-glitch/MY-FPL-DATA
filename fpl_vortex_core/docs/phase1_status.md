@@ -26,3 +26,8 @@ Only this master-engine branch is in scope. No downstream changes or merges.
 - 25 local targeted tests passed (6 existing, 10 current-source, 9 media byte tests). Tests use synthetic inputs; the existing release test was run using the relevant settings subset. The full production path is not integrated, and live/incomplete gameweek review needs its separate contract. Do not activate production or mark end-to-end enforcement complete.
 
 - Added separate live/incomplete-GW admission; verifies exact trusted fixture coverage, review times, result status, and completed-vs-remaining flags; all 12 new synthetic review tests passed (37 targeted tests total). Standalone policy implementation complete; real ingestion source roster, schedule and end-to-end release wiring remain validation dependencies under items 10 and 18. No production activation.
+
+## Checklist 08 — registered legacy mathematical sources
+- All three original notebooks (79 code cells) retrieved, original SHA-256 verified against provider metadata, archived with outputs/metadata stripped and six standalone legacy PNGs redacted; sanitized file hashes verified against local bytes. Original notebooks unchanged.
+- Original Day 1, FDR incumbent and challenger, WC-FH, DEFCON, local mathematical/ingestion sources, and current website TypeScript candidates now archived with pinned source receipts. Archived source families are reference-only, never a production fallback.
+- Archive index covers 130 files; seven local integrity regression tests passed. Full-tree index checked against GitHub. Executable dependency closure and old website revision mapping are explicitly not certified and belong to item 09 and model validation.
