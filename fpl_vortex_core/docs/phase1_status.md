@@ -19,3 +19,8 @@ Only this master-engine branch is in scope. No downstream changes or merges.
 - Raw FDR challenger adapter and six locally passing synthetic contract tests; actual NumPy/SciPy archived-model integration and point-in-time performance not yet verified. See fdr_shadow_status.md. Archived 130-fixture reconstructed report failed challenger selection; zero actual prospective scored fixtures in that report. Do not promote.
 - Install optional FDR dependencies with `python -m pip install -e 'fpl_vortex_core[fdr]'` and execute from the repository root. This does not alter existing production jobs.
 - Only MY-FPL-DATA is writable; all other repositories read-only. Stop before Day 1 (Phase 03); do not declare Phase 1 or 02 complete until the acceptance evidence is available.
+
+## Checklist 07 — release policy hardening
+- The standalone pre-deadline guard now requires a nonempty trusted roster of individually fresh point-in-time current sources. A fresh wrapper cannot hide a stale source. Empty source limits fail closed until ingestion is verified and configured. Legacy training sources are separate.
+- Render verification now hashes actual nonempty regular-file bytes, rejects symlinks, future-dated receipts, cached origins and mismatched run/snapshot identity. Actual audio/video QA is separate.
+- 25 local targeted tests passed (6 existing, 10 current-source, 9 media byte tests). Tests use synthetic inputs; the existing release test was run using the relevant settings subset. The full production path is not integrated, and live/incomplete gameweek review needs its separate contract. Do not activate production or mark end-to-end enforcement complete.

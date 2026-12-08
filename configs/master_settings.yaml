@@ -11,7 +11,8 @@
     "require_validated_release": true,
     "allow_legacy_fallback": false,
     "allow_seed_fallback": false,
-    "allow_mixed_snapshot_ids": false
+    "allow_mixed_snapshot_ids": false,
+    "current_source_max_age_hours": {}
   },
   "graphics": {
     "design_tokens": "design_system/design_tokens.json",

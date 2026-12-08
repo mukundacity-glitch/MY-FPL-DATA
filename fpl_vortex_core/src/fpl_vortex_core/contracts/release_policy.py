@@ -39,6 +39,7 @@ def admit_forecast(snapshot, *, now, expected_season, expected_gameweek, policy)
     for key in ("release_status", "team_forecast_status", "player_forecast_status", "decision_status"):
         _require(q[key] == "validated", "Unvalidated forecast: " + key)
     _require(not q["missing_sources"], "Required sources missing")
+    verify_current_sources(snapshot, now=now, rule=rule)
     return snapshot["snapshot_id"]
 
 def admit_render(receipt, *, snapshot_id, gameweek, model_version, design_digest,
@@ -86,3 +87,30 @@ def verify_render_artifact(path, receipt, *, now, **expected):
                  (after.st_size, after.st_mtime_ns, after.st_ctime_ns), "Render changed during verification")
     _require(actual == digest, "Render artifact checksum mismatch")
     return digest
+
+
+def verify_current_sources(snapshot, *, now, rule):
+    """Require individually fresh, point-in-time current sources, never just a fresh wrapper.
+
+    Historical training sources are not subject to current-source freshness limits.
+    The trusted policy must explicitly name the current source roster and limits.
+    """
+    required = rule.get("current_source_max_age_hours")
+    _require(isinstance(required, dict) and bool(required), "Current source roster not configured")
+    sources = {}
+    for source in snapshot.get("sources", []):
+        sid = source["source_id"]
+        _require(isinstance(sid, str) and bool(sid.strip()) and sid not in sources, "Duplicate or invalid source identity")
+        sources[sid] = source
+    cutoff = instant(snapshot["data_cutoff_timestamp"])
+    for sid, age in required.items():
+        _require(type(age) in (int, float) and isfinite(age) and 0 < age <= rule["max_age_hours"], "Invalid source freshness limit")
+        _require(sid in sources, "Missing current source: " + sid)
+        source = sources[sid]
+        _require(source["evidence_class"] == "point_in_time", "Unverified current source: " + sid)
+        _require(isinstance(source["sha256"], str) and bool(_SHA.fullmatch(source["sha256"])), "Invalid source digest: " + sid)
+        observed = instant(source["observed_at"])
+        effective = instant(source["effective_at"])
+        _require(effective <= observed <= cutoff <= now, "Invalid current source chronology: " + sid)
+        _require(now - effective <= timedelta(hours=age), "Stale current source: " + sid)
+    return tuple(sorted(required))

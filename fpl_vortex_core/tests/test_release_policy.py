@@ -19,6 +19,9 @@ class ReleasePolicyTests(unittest.TestCase):
             expected_season="2026-27", expected_gameweek=16, policy=self.policy)
     def enable_for_test(self):
         self.policy.update(mode="production", production_release_enabled=True)
+        self.policy["forecast"]["current_source_max_age_hours"] = {"official": 6}
+        self.snapshot["sources"] = [dict(source_id="official", evidence_class="point_in_time",
+            sha256="e"*64, observed_at="2026-12-10T09:00:00Z", effective_at="2026-12-10T09:00:00Z")]
     def test_default_blocks_release(self):
         with self.assertRaisesRegex(ValueError,"Production release disabled"):
             self.admit()
