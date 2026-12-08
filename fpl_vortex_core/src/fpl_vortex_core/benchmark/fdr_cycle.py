@@ -157,11 +157,17 @@ def evaluate(report, result_archive, *, settlement_sha256, horizon):
     start, end = report["start_gameweek"], min(38,report["start_gameweek"]+horizon-1)
     if not HASH.fullmatch(settlement_sha256):
         raise ValueError("Invalid settlement checksum")
+    deadline = instant(report["target_deadline"])
+    if not instant(report["source_observed_at"]) <= instant(report["generated_at"]) < deadline:
+        raise ValueError("Frozen team forecast was not generated before deadline")
     settled = instant(result_archive["source_snapshot_at"])
     if (result_archive["period"]["season"].replace("–","-") != report["season"]
             or not instant(report["target_deadline"]) < settled <= instant(result_archive["generated_at"])):
         return None
     events = {e["id"]:e for e in result_archive["bootstrap"]["events"]}
+    original_event=events.get(start)
+    if original_event is None or instant(original_event["deadline_time"]) != deadline:
+        return None
     if (len(events) != len(result_archive["bootstrap"]["events"]) or
             any(gw not in events or events[gw]["finished"] is not True or events[gw]["data_checked"] is not True
                 for gw in range(start,end+1))):

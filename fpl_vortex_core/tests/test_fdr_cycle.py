@@ -20,7 +20,7 @@ def sample():
                   archive_sha256="a"*64,shared_contract_sha256="b"*64,predictions=[h,a])
     outcome=dict(period={"season":"2026-27"},through_gameweek=14,next_gameweek=15,
                  source_snapshot_at="2026-12-07T08:00:00Z",generated_at="2026-12-07T08:10:00Z",
-                 bootstrap={"events":[dict(id=14,finished=True,data_checked=True)]},
+                 bootstrap={"events":[dict(id=14,finished=True,data_checked=True,deadline_time=report["target_deadline"])]},
                  fixtures=[dict(id=101,event=14,team_h=1,team_a=2,team_h_score=2,
                                 team_a_score=0,kickoff_time=common["kickoff_utc"],finished=True)])
     return report,outcome
@@ -72,3 +72,11 @@ class FdrCycleTests(unittest.TestCase):
             (p/"forecasts"/f"{d}.json.gz").write_bytes(gzip.compress(b"{}"))
             with self.assertRaisesRegex(ValueError,"file changed"):
                 read_frozen(d,p)
+
+    def test_evaluator_rejects_backdated_copy_and_changed_deadline(self):
+        r,outcome=sample()
+        with self.assertRaisesRegex(ValueError,"not generated before"):
+            evaluate({**r,"generated_at":"2026-12-05T11:00:00Z"},outcome,
+                     settlement_sha256="c"*64,horizon=1)
+        outcome["bootstrap"]["events"][0]["deadline_time"]="2026-12-05T12:00:00Z"
+        self.assertIsNone(evaluate(r,outcome,settlement_sha256="c"*64,horizon=1))

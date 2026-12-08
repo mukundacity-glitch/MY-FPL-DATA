@@ -1,5 +1,6 @@
 """Freeze and score live, mean-only player forecasts against settled FPL results."""
 import argparse
+from datetime import datetime, timezone
 from collections import Counter
 import gzip
 from hashlib import sha256
@@ -135,7 +136,12 @@ def player_cycle(root, ledger, *, load=fetch):
             if info["gameweek"]!=upcoming[0] or info["season"]!=season:
                 raise ValueError("FPL advanced between captures; retry next scheduled check")
             stored=info["json_sha256"]
-            body=(ledger/"bundles"/stored/"player_estimates.json").read_bytes()
+            src=ledger/"bundles"/stored/"player_estimates.json"
+            body=src.read_bytes()
+            if src.is_symlink() or sha256(body).hexdigest()!=stored:
+                raise ValueError("Player estimates changed before freezing")
+            if datetime.now(timezone.utc) >= instant(events[upcoming[0]]["deadline_time"]):
+                raise ValueError("Player estimates missed the verified deadline")
             _write_once(ledger/"forecasts"/(stored+".json.gz"),gzip.compress(body,mtime=0))
             _write_once(index,canonical({"sha256":stored}))
     return dict(season=season,next_gameweek=upcoming[0] if upcoming else None,
