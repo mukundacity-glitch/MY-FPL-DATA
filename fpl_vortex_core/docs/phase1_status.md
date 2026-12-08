@@ -38,3 +38,58 @@ Only this master-engine branch is in scope. No downstream changes or merges.
 - Eleven targeted local synthetic tests passed; all four changed source/test Git blob identities matched the tested bytes. Full repository suite and actual historical integration have not been rerun in this session.
 - Commits: 955f0eb76ce36fbb4272846030f49254eb87a0e1, e2bc4c60efe4d8256482a2a9b4c7b9e5c776245d, e7eaf456d5098418644a1b026c02ba7a4e6c152e, e164516cba1a90aa16e64f3cba1488bea7a1434f.
 - Next: executable source adapters for Day 1/2/3, WC-FH, website TypeScript and actual archived FDR integration; verify source dependency closure and point-in-time input parity. Do not promote a model or activate downstream production. Checklist 09 remains incomplete.
+
+## Independent acceptance checkpoint — 2026-12-08
+
+**Phase 1 remains blocked. Phase 2 and production remain off.** This checkpoint
+adds offline research tools, not production math, workflow, data refresh,
+graphics or publishing changes. Original notebooks, archives and outputs remain
+intact. The numerical evidence does not meet the preregistered promotion gates.
+
+| # | Checkpoint | Verified at this checkpoint |
+|---|---|---|
+| 01 | Core architecture | In place, isolated from all production jobs. |
+| 02 | Candidate registry | Original source families inventoried. Registry status is not proof of executable parity. |
+| 03 | Day 2 audit | Original notebook identity and relevant formula locations recorded. The existing wrapper is only the editorial case score. |
+| 04 | WC/FH voice settings | Extracted from the pinned production source; no voice substitution. Actual model audio QA is tracked separately in 16. |
+| 05 | Color and typography | Versioned tokens with contrast tests; one 4K proof rendered. No rollout. |
+| 06 | Canonical schema | Corrected reproducible false acceptances: inconsistent fixture/team joins, duplicates, impossible quantiles, partial W/D/L and incorrect double-GW sums. |
+| 07 | No stale output | Pre-deadline and live policies tested offline. Corrected timestamp ordering, tied conflicting observations and fold selection. Trusted production source roster and release wiring are still pending. |
+| 08 | Legacy source archive | Original source identities and read-only reference handling retained. No edits or deletions to the archives. |
+| 09 | Executable adapters | The archived raw FDR math ran on 140 outcomes and returned 20 sides for ten actual GW15 fixtures. Archived WC/FH MILP and legal starting-XI optimizer ran against real GW15 xPts, returning a 15-player £99.0m benchmark squad; an independent exhaustive lineup calculation matched. FDR used current-season results only (no xG or prior-season history); the archived optimizer identifies all 20 teams as absent from prior-season history. These are offline smoke tests, not production notebook parity. Full Day 1/2/3, full WC/FH and TypeScript parity is unproven. |
+| 10 | Independent historical data | Verified the pinned GW14 settlement archive, split observation and event times, and matched the five pre-deadline player/outcome pairs. A current settled history is not a pre-deadline feature history for earlier folds. |
+| 11 | Team/FDR backtest | One real GW14 paired week: 9 of 10 fixtures/18 team sides scoreable. We excluded one fixture whose kickoff changed. Challenger clean-sheet log loss 0.67768 vs incumbent 0.71613, Brier 0.23571 vs 0.24746, goals RMSE 1.12411 vs 1.19104. No ranking or promotion from one week. |
+| 12 | Player backtest | Independently recomputed all five existing matched weeks from the raw Git-verified inputs. 2,484 of 3,368 player-GWs matched; 884 missing predictions not imputed. Goalkeepers regressed for both archived model revisions and forwards regressed for the latest revision. The revisions were not pooled for promotion. There are 5/3/1/0/0 settled forecast origins at 1/3/5/6/8 GWs respectively; the longer-horizon diagnostics have no equal-horizon official comparator. |
+| 13 | Decision backtest | A legal squad smoke test does not measure transfer gains. Eligible archived same-starting-squad/bench/budget/free-transfer/chip decisions and outcomes for all horizons were not found. No slate of fabricated decisions or hits. |
+| 14 | Model selection | Blocked: no candidate proved every preregistered gate. Each horizon needs at least ten independent gameweeks, other minimum sample counts and paired uncertainty. Multiple forecasts for one gameweek are not additional folds. |
+| 15 | JSON/Parquet shadow export | Atomic local export implemented with typed nullable tables, explicit hashes and decoded JSON/Parquet equivalence. Verified concurrent identical exports, corruption and interruption recovery. No production pointer, external release or live validated canonical forecast. Bundle identity is the actual content digest, not the logical snapshot ID; a future release must bind this digest through render and delivery. |
+| 16 | Fresh audio and alignment | Implemented and ran PCM evidence checks against an actual WAV: exact sample positions after silence-only edits; speech/cue cuts rejected. No actual new production-profile narration, acoustic acceptance or integrated audio/video parity claimed. |
+| 17 | New graphic library | One fresh, native 3840×2160 FDR research board rendered with original branding and 59 nonoverlapping text bounds. Only a shadow reference; the full universal library and editorial acceptance remain open. |
+| 18 | End-to-end validation | Offline source→FDR→fresh graphic and a one-second native 4K 40-fps clip decoded, without narration or publication. A fully validated production-like pipeline and both release gates are still open. Existing workflow files and consumers are unchanged. |
+
+The approved for-promotion datasets are **not** proven merely by updating code
+or by finding multiple same-week snapshots. To continue the release, establish
+authenticated pre-deadline inputs/forecasts and official final outcomes for each
+family and horizon, confirm candidate revision and season parity, then rerun
+the fixed gates on matched unseen folds. Do not lower the thresholds to fit the
+available data.
+
+### Reproduction (offline)
+
+From the repository root, install the relevant extras
+(`python -m pip install -e 'fpl_vortex_core[fdr,parquet,media]'`) and run:
+
+```sh
+PYTHONPATH=fpl_vortex_core/src python -m unittest discover -s fpl_vortex_core/tests -v
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.benchmark.archived_player --root .
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.shadow --help
+```
+
+The pinned GW15 archive SHA-256 is
+`4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707`.
+Use it with the offline `shadow fdr` or `shadow wc-fh` commands and the
+exact archived bytes; the rolling production archive may advance. The GW14
+report is `historical_evidence/fdr_gw14_paired_score.json`. The original
+paired forecast lives on authorized read-only Drive; the scorer uses a pinned
+hash and never uploads it. The independently recomputed player metrics are in
+`historical_evidence/website_forecasts/independent_audit.json`.

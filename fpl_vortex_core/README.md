@@ -13,3 +13,11 @@ The voice config is extracted from the actual production WC-FH notebook and embe
 Design tokens are proposed, source-derived and contrast checked for the listed foreground/background pairs; they are not yet deployed. Legacy source files remain in place. The versioned legacy folder contains two exact MY-FPL-DATA runner copies and source receipts, not a full archive of all notebooks. Parquet, private decision contracts, horizon joint simulation, verified release packaging, complete season rules and all downstream integrations remain pending. Do not promote without real point-in-time benchmarks.
 
 Day 2 source was subsequently resolved by production Drive ID. See docs/day2_audit.md and the isolated exact editorial score adapter. Five offline scaffold tests passed on byte-identical Git blobs; this is not a production integration test.
+
+## Latest evidence and offline tools
+
+See [the Phase 1 acceptance checkpoint](docs/phase1_status.md#independent-acceptance-checkpoint--2026-12-08)
+for current status; it supersedes older scaffold notes above.
+Use `python -m fpl_vortex_core.shadow --help` for isolated execution. The
+JSON/Parquet exporter is local and research-only; it is not a publishing
+integration. Nothing in this package enables production or Phase 2.

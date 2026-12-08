@@ -15,7 +15,7 @@ def walk_forward(deadlines, archive, candidates, settle):
     results = []
     expected_ids = None
     for deadline in ordered:
-        evidence = load_as_of(archive, deadline)
+        evidence = load_as_of(archive, deadline, match_target=True)
         target_deadline = evidence["payload"].get("target_deadline")
         if target_deadline is not None and instant(target_deadline) != instant(deadline):
             raise ValueError("Evidence targets a different benchmark deadline")
