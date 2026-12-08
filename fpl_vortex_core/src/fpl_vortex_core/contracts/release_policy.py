@@ -114,3 +114,77 @@ def verify_current_sources(snapshot, *, now, rule):
         _require(effective <= observed <= cutoff <= now, "Invalid current source chronology: " + sid)
         _require(now - effective <= timedelta(hours=age), "Stale current source: " + sid)
     return tuple(sorted(required))
+
+
+def admit_live_review(snapshot, *, now, expected_season, expected_gameweek,
+                      expected_fixture_ids, policy):
+    """Admit current review observations, never a forecast or an old completed round.
+
+    The fixture IDs must come from the independently verified current schedule.
+    Consumers may report only completed fixture observations as completed results.
+    """
+    _require(policy["mode"] == "production" and
+             policy["production_release_enabled"] is True, "Production release disabled")
+    rule = policy["live_review"]
+    for key in ("allow_legacy_fallback", "allow_seed_fallback", "allow_mixed_snapshot_ids"):
+        _require(rule[key] is False, "Unsafe fallback policy")
+    _require(snapshot["season"] == expected_season, "Wrong season")
+    _require(snapshot["gameweek"] == expected_gameweek, "Wrong gameweek")
+    _require(snapshot["forecast_mode"] == "live_update", "Not a live review")
+    _require(isinstance(snapshot["snapshot_id"], str) and bool(_SHA.fullmatch(snapshot["snapshot_id"])), "Invalid snapshot identity")
+    now = instant(now)
+    cutoff = instant(snapshot["data_cutoff_timestamp"])
+    generated = instant(snapshot["generated_at"])
+    deadline = instant(snapshot["target_deadline"])
+    expiry = instant(snapshot["valid_until"])
+    age = rule["max_age_hours"]
+    _require(type(age) in (int, float) and isfinite(age) and 0 < age <= 24, "Invalid freshness policy")
+    _require(deadline <= cutoff <= generated <= now < expiry, "Invalid or expired review")
+    _require(now - cutoff <= timedelta(hours=age), "Stale review data")
+    quality = snapshot["quality"]
+    _require(quality["release_status"] == "validated" and not quality["missing_sources"], "Unvalidated review or missing sources")
+    verify_current_sources(snapshot, now=now, rule=rule)
+    expected = tuple(expected_fixture_ids)
+    _require(bool(expected) and all(type(fid) is int and fid > 0 for fid in expected)
+             and len(set(expected)) == len(expected), "Invalid expected fixture identities")
+    fixtures = {}
+    for row in snapshot["fixtures"]:
+        fid = row["fixture_id"]
+        _require(type(fid) is int and fid > 0 and fid not in fixtures, "Invalid or duplicate fixture identity")
+        fixtures[fid] = row
+    target = {fid: row for fid, row in fixtures.items() if row["gameweek"] == expected_gameweek}
+    _require(set(target) == set(expected), "Review fixture coverage mismatch")
+    actual = {}
+    for row in snapshot["actual_fixtures"]:
+        fid = row["fixture_id"]
+        _require(fid in fixtures and fid not in actual, "Unknown or duplicate actual fixture")
+        if fid in target:
+            _require(deadline <= instant(row["observed_at"]) <= cutoff, "Invalid actual observation time")
+            _require(row["status"] == target[fid]["status"] and row["status"] in ("provisional", "settled"), "Actual fixture status mismatch")
+            _require(all(type(row[k]) is int and row[k] >= 0 for k in ("home_goals", "away_goals")), "Invalid actual score")
+        actual[fid] = row
+    groups = {k: [] for k in ("scheduled", "postponed", "started", "provisional", "settled")}
+    for fid, row in sorted(target.items()):
+        status = row["status"]
+        _require(status in groups, "Unknown fixture status")
+        _require((fid in actual) == (status in ("provisional", "settled")), "Incomplete or premature actual results")
+        groups[status].append(fid)
+    finished = groups["provisional"] + groups["settled"]
+    unfinished = groups["scheduled"] + groups["postponed"] + groups["started"]
+    seen_players = set()
+    for row in snapshot["actual_player_fixtures"]:
+        fid = row["fixture_id"]
+        _require(fid in fixtures, "Unknown player fixture")
+        if fid not in target:
+            continue
+        identity = (fid, row["player_id"])
+        _require(identity not in seen_players and fid in finished, "Duplicate or unfinished player observation")
+        _require(row["status"] == target[fid]["status"] and deadline <= instant(row["observed_at"]) <= cutoff, "Invalid player observation")
+        seen_players.add(identity)
+    expected_status = ("unavailable" if not finished else "mixed" if unfinished or (groups["provisional"] and groups["settled"])
+                       else "provisional" if groups["provisional"] else "settled")
+    _require(quality["observations_status"] == expected_status, "Review observation quality mismatch")
+    return {"snapshot_id": snapshot["snapshot_id"], "gameweek": expected_gameweek,
+            "fixture_groups": groups, "complete": not unfinished and not groups["provisional"],
+            "must_disclose_incomplete": bool(unfinished or groups["provisional"]),
+            "completed_fixture_ids": sorted(finished), "remaining_fixture_ids": sorted(unfinished)}

@@ -57,5 +57,12 @@
     ],
     "failure_action": "block_new_release_and_report; never substitute stale artifacts",
     "migrate_one_consumer_at_a_time": true
+  },
+  "live_review": {
+    "max_age_hours": 12,
+    "allow_legacy_fallback": false,
+    "allow_seed_fallback": false,
+    "allow_mixed_snapshot_ids": false,
+    "current_source_max_age_hours": {}
   }
 }
