@@ -172,7 +172,8 @@
         "bound_metrics",
         "highlight_targets",
         "start_sample",
-        "end_sample"
+        "end_sample",
+        "voice_profile_id"
       ],
       "allowed_archetypes": [
         "hero_spotlight_card",
@@ -181,7 +182,8 @@
         "fixture_tier_matrix"
       ],
       "timing_policy": "Derive timing from actual synthesized and processed audio, not estimated reading speed. Integer sample offsets are authoritative. No overlaps, negative durations, out-of-scene highlights or snapshot mixing. Explicitly account for pauses, intro/outro and transitions. Verify final media duration.",
-      "metric_policy": "Probability values use unit interval; FDR 1–5; other metrics declare units and domain-specific bounds. Do not clamp invalid forecasts into validity."
+      "metric_policy": "Probability values use unit interval; FDR 1–5; other metrics declare units and domain-specific bounds. Do not clamp invalid forecasts into validity.",
+      "voice_policy": "Use verified scene-specific production notebook profiles from configs/voice_narration.yaml. Never substitute the standalone voice profile. Resolve voice_profile_id and verify actual segment metadata against the pinned notebook and runner; a boolean parity assertion alone is insufficient."
     }
   },
   "migration": {
