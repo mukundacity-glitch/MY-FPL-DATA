@@ -22,7 +22,23 @@
     "require_snapshot_binding": true,
     "require_template_digest": true,
     "require_design_digest": true,
-    "allow_approved_static_brand_assets": true
+    "allow_approved_static_brand_assets": true,
+    "landscape_master": {
+      "width": 3840,
+      "height": 2160,
+      "aspect_ratio": "16:9",
+      "fps": 40,
+      "frame_rate_mode": "constant",
+      "native_canvas_required": true,
+      "full_screen": true,
+      "allow_upscale_from_lower_resolution": false,
+      "allow_letterbox": false,
+      "allow_crop_to_fit": false,
+      "allow_shrunken_content_window": false,
+      "require_rendered_frame_layout_qa": true,
+      "require_media_decode_qa": true,
+      "portrait_shorts_policy": "separate existing native 9:16 workflow; do not convert to landscape"
+    }
   },
   "history": {
     "preserve_originals": true,
