@@ -24,6 +24,14 @@ FILES = {
     "legacy_fdr_strength": "legacy_benchmarks/v1/youtube/fpl_fdr/strength.py",
     "legacy_fdr_timing": "legacy_benchmarks/v1/youtube/fpl_fdr/temporal.py",
     "legacy_fdr_grid": "legacy_benchmarks/v1/youtube/fpl_fdr/probabilities.py",
+    "verified_fpl_points": "fpl_vortex_core/src/fpl_vortex_core/contracts/fpl_scoring.py",
+    "official_team_capture": "fpl_vortex_core/src/fpl_vortex_core/ingestion/official_team_feed.py",
+    "forecast_evaluation_cycle": "fpl_vortex_core/src/fpl_vortex_core/benchmark/fdr_cycle.py",
+    "fdr_canonical_export": "fpl_vortex_core/src/fpl_vortex_core/publishing/fdr_horizon_bundle.py",
+    "day2_model_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/original_day2.py",
+    "website_model_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/original_website.py",
+    "player_means_export": "fpl_vortex_core/src/fpl_vortex_core/publishing/player_estimates_shadow.py",
+    "player_evaluation_cycle": "fpl_vortex_core/src/fpl_vortex_core/benchmark/player_cycle.py",
     "forecast_validation": "fpl_vortex_core/src/fpl_vortex_core/contracts/validation.py",
 }
 

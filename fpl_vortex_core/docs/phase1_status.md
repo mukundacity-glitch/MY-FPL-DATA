@@ -208,3 +208,79 @@ PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.shadow shared-contract
 PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.adapters.fdr_planner \
   --archive PATH --sha256 SHA256_FROM_PINNED_ARCHIVE_STATUS
 ```
+
+## Revised Phase 1: engineering and accuracy are separate
+
+The engine is built and tested against completed seasons/gameweeks and archived
+pre-deadline inputs wherever those inputs are available. It does not need an
+unplayed match to finish engineering work. An upcoming gameweek is useful to
+exercise the live capture and collect more independent evidence; it is not an
+engineering prerequisite. Production math remains the incumbent until a
+challenger earns promotion; no weak research result blocks unrelated engineering.
+
+### Verified at this checkpoint
+
+- A unified, isolated 2026/27 fixture-scoring contract matched all credited
+  components and totals for **9,267 player-fixture rows and 140 fixtures in
+  GW1–14**. It uses events already credited by FPL and supplied bonus points;
+  it does not invent an Opta or bonus-point allocation engine.
+- The source-hash-pinned website adapter reproduced **28,848 original minutes
+  distributions** across GW12–14 with zero mismatches. The actual original
+  website xPts kernel also ran on live, pre-deadline official GW15 inputs,
+  including valid signed BPS, producing **679 player mean forecasts** with a
+  matched official comparator where available. Those means round-tripped in
+  JSON and typed Parquet; they are not simulated points distributions or
+  full website ingestion parity.
+- The isolated Day 2 one-gameweek projection kernel was checked against the
+  archived notebook source and independent arithmetic. Its double-gameweek
+  guard refuses the ambiguous legacy overwrite instead of relabelling it.
+  Full production notebook execution was not changed.
+- The official team refresh ran immediately, pinned a prospective GW15 FDR
+  edition and a separate unpromoted challenger, and read back the canonical
+  team JSON and five-horizon Parquet bundle. A timer does not change the
+  source clock or regenerate prior editions after the deadline.
+- The new accuracy scorer reproduced the independent original GW14 FDR paired
+  replay (nine comparable fixtures; one kickoff changed) and computes goal,
+  clean-sheet and W/D/L errors. The player evaluator scores immutable estimates
+  against official settled event points and minutes, pairing only rows with
+  a known pre-deadline comparator. Both are idempotent; unsettled rounds are
+  skipped, not treated as zero.
+- The existing shared math, scoring, graphics and narration contract now
+  also identifies these source and export components. The prior private 4K
+  Ryan pilots and locked brand tokens remain valid. No production workflows,
+  releases, or other repositories have been changed.
+
+### Run the engineering loop without waiting
+
+From the repo root, install the core numerical, media and Parquet extras and
+use a supported Node release (22.15+ or 24+) for the original TypeScript math.
+
+```sh
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.benchmark.fdr_cycle \
+  --ledger LOCAL_TEAM_LEDGER --bundles LOCAL_CANONICAL_BUNDLES --benchmark-blend
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.benchmark.player_cycle \
+  --ledger LOCAL_PLAYER_LEDGER
+```
+
+Each cycle freezes the first eligible edition for a gameweek, confirms inputs
+are pre-deadline, preserves content identities, and scores past frozen editions
+only once the official round is final. Team horizons score when the last
+round in that horizon settles. The approved production formula is never
+automatically replaced. Model evaluation is continuous, not a condition
+for declaring a finished engineering component. All cycle outputs are shadow.
+
+### Still outstanding in Phase 1 engineering
+
+1. Complete source-level and native parity for the full Day 1, Day 3, WC-FH
+   and Day 2 workflows, not just the isolated kernels. Verify real integration
+   and resolve any known legacy inconsistencies without changing production.
+2. Complete canonical player distributions and the decision tables, including
+   legal transfer/chip scenarios across supported horizons. The new xPts
+   sidecar intentionally contains means only; the current transfer scorer
+   intentionally covers one fixed, chip-free batch.
+3. Complete full-length animated graphics and narration, and verify the
+   combined pipeline with a representative full-length data-to-media run.
+4. Keep historical backtesting and automatic accuracy review running as data
+   permits. Do not promote an alternative without independent matched evidence.
+   Missing genuinely dated inputs or first-choice plans limit validation
+   findings; they are not a reason to pause building adapters or media.
