@@ -1,0 +1,28 @@
+:root {
+  --vx-brand-gold: #CDA228;
+  --vx-brand-green: #84D21C;
+  --vx-brand-cyan: #14BFD1;
+  --vx-canvas: #080F1C;
+  --vx-surface: #101F32;
+  --vx-text: #F1F5F9;
+  --vx-muted: #94A3B8;
+  --vx-light-canvas: #F0F7FF;
+  --vx-light-text: #111923;
+  --vx-wildcard: #9BD7C1;
+  --vx-free-hit: #DEC082;
+  --vx-review-violet: #9A67D5;
+  --vx-tier-1-bg: #4BC850;
+  --vx-tier-1-fg: #111923;
+  --vx-tier-2-bg: #66D8E8;
+  --vx-tier-2-fg: #111923;
+  --vx-tier-3-bg: #E7E7E7;
+  --vx-tier-3-fg: #111923;
+  --vx-tier-4-bg: #A92C65;
+  --vx-tier-4-fg: #FFFFFF;
+  --vx-tier-5-bg: #5F1F44;
+  --vx-tier-5-fg: #FFFFFF;
+  --vx-font-display: Arial, Liberation Sans, DejaVu Sans, sans-serif;
+  --vx-font-body: Arial, Liberation Sans, DejaVu Sans, sans-serif;
+  --vx-font-numeric: DejaVu Sans Mono, Liberation Mono, monospace;
+}
+.vx-numeric { font-variant-numeric: tabular-nums; }

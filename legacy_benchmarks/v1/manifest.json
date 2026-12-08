@@ -1,0 +1,43 @@
+{
+  "status": "partial_archive_sources_preserved_in_place",
+  "my_fpl_data_commit": "cd7aac8480538a2c007d7ac6f547f2d9e95512a3",
+  "copied": [
+    {
+      "path": "run_original_model.py",
+      "blob": "50e7006d9d8601dbc2437ca1af74037cdcc8cb9a"
+    },
+    {
+      "path": "independent_data/vortex_forecast.py",
+      "blob": "4522820da878f54e72c4a09bd24e7c84ddeda3d6"
+    }
+  ],
+  "references": [
+    {
+      "source": "FPL-VORTEX-YOUTUBE-POST/1_final_day1.py",
+      "blob": "1dc1ab1ced7214703e00d6d61054b70bf14a25aa"
+    },
+    {
+      "source": "Day 3 Drive notebook",
+      "id": "1zKWruOYPPstyyr42y6q-MKwE3-6qTh0s",
+      "sha256": "c27458300f74c91051ad384b920135516a2936e9801ab1b8b40c15920788f0d9"
+    },
+    {
+      "source": "WC-FH Drive notebook",
+      "id": "1RVyrEGhHg77h4ek7ASowfRHIeYFDl2aB",
+      "sha256": "a957497ae389656268fad32b92e8833b30e568e25313423db5956eaf13061d23"
+    },
+    {
+      "source": "DAY2_FINAL.ipynb",
+      "status": "unresolved"
+    },
+    {
+      "source": "FPL-VORTEX-YOUTUBE-POST/fpl_fdr",
+      "status": "original preserved; full archived copy pending"
+    },
+    {
+      "source": "FPL-VORTEX-YOUTUBE-POST/wc_fh",
+      "status": "original preserved; full archived copy pending"
+    }
+  ],
+  "note": "Do not execute archived scripts in production; full notebook byte copies pending private, sanitized archive review."
+}

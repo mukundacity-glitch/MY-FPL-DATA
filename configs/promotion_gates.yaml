@@ -1,0 +1,19 @@
+{
+  "team": {
+    "min_matched_fixtures": 100,
+    "min_gameweeks": 10,
+    "min_cs_log_loss_relative_gain": 0.01,
+    "max_goals_rmse_degradation": 0.02,
+    "require_non_worse_brier": true,
+    "require_positive_ci_lower": true
+  },
+  "player": {
+    "status": "thresholds_to_preregister_before_benchmark",
+    "require_position_checks": true
+  },
+  "decision": {
+    "status": "thresholds_to_preregister_before_benchmark",
+    "objective": "realized net points after hits"
+  },
+  "release_enabled": false
+}
