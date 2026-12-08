@@ -16,9 +16,10 @@
     },
     {
       "id": "day2",
-      "role": "audit pending",
-      "source": "DAY2_FINAL.ipynb",
-      "status": "source_unresolved"
+      "role": "VORTEX-xMINS-2.2-CARD14, differential and exposure heuristics",
+      "source": "drive:1cNYInUMu8Cr870a6Qgn047HCVdxuuSZ8",
+      "status": "source_audited_partial_adapter",
+      "sha256": "398121f33928239c83caa8f08c0705e4b6c40afdf0c5398e9c63b0c6f9b8b788"
     },
     {
       "id": "day3",

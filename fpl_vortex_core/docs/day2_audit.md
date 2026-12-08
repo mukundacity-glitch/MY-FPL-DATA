@@ -1,0 +1,10 @@
+# Day 2 source audit (read-only)
+The production config day2/config.json resolves DAY2_FINAL.ipynb to Google Drive ID 1cNYInUMu8Cr870a6Qgn047HCVdxuuSZ8, original DAY-2.ipynb. Verified SHA-256 398121f33928239c83caa8f08c0705e4b6c40afdf0c5398e9c63b0c6f9b8b788; 21 cells. The following references are zero-based notebook cell index 4, one-based source lines.
+
+- 950 onward: VORTEX-xMINS-2.2-CARD14. Start weights: recent starts .30, season starts .15, recent minutes .15, manager usage .15, availability .15, competition/fixture .10. Recent window 8; availability multiplies weighted probability again.
+- 1270–1352: Uses official ep_next or PPG times expected minutes/90; replaces xMins/xPts with current Day 1 data when available, but leaves locally calculated probabilities/quantiles and per-90 xG/xA. This mixed-source path can be internally inconsistent. xG/xA are multiplied by fixture quality; swing .22.
+- 3250 onward: differential radar v3.0 weights .30 xPts, .20 minutes, .15 fixture, .15 underlying, .10 role, .10 rank upside. Fixture score combines .60 official FDR transform and .40 venue-aware opponent weakness. Five-week fallback extends next-week points using .65+.70*fixture_score/100. Midrank percentile includes half ties.
+- 3997 onward: exposure traps v3.0 weights .25 EO excess, .25 projection weakness, .20 minutes risk, .15 fixture risk, .10 role risk, .05 disagreement. Lines 4102–4114 fallback slices first 3/5 fixtures, not necessarily 3/5 GWs; doubles/blanks can alter horizon meaning. Lines 4116–4123 infer starts from >=45 minutes, not official starts.
+- GitHub day2/run_notebook.py lines 284–316: separate strict-rank percentile and editorial case score. Isolated exact extract in adapters/day2_case.py. Treat it as editorial ranking only.
+
+Recommendation: retain the ranking for shadow evaluation, replace forecast inputs only after canonical model promotion, and test actual GW rather than fixture-count horizons. No production notebook edits. Full executable adapter and point-in-time backtest pending.
