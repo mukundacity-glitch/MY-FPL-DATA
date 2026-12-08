@@ -171,3 +171,40 @@ PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.shadow team-bundle \
   no media binaries or credentials are committed.
 - The clips are short technical pilots, not full episode parity, and do not
   satisfy all Phase 1 release criteria. Phase 2 was not started.
+
+## Follow-through: shared foundation and multi-gameweek FDR
+
+MY-FPL-DATA remains the common source for versioned mathematics, season rules,
+forecast shapes, brand colors, typography and narration. The shadow contract
+commits these components to one SHA-256 identity. Building the contract never
+switches existing consumers or publishes data.
+
+- The FDR planner fits the existing archived formula once per verified
+  pre-deadline archive. It produces fixture-weighted 1/3/5/6/8-gameweek club
+  rollups, preserves doubles and blanks, and marks unassigned or pending
+  fixtures instead of supplying guessed dates or zeros. Live-shadow mode
+  rejects missing or over-12-hour-old source data; historical testing
+  requires a separate explicit mode.
+- Verified the archived GW15–22 schedule: 80 known fixtures, 160 team-fixture
+  forecasts and 100 team-horizon rows. The planner records the shared-contract
+  digest so the same version of math, scoring and graphics can be checked
+  before a downstream consumer is enabled.
+- Tested a new, research-only 50/50 blend of the original score distribution
+  with a venue-average distribution. Mixing the entire score grid preserves
+  win/draw/loss, expected goals and clean-sheet consistency. On the prior
+  109-match diagnostic set, it reduced clean-sheet loss relative to the raw
+  challenger (0.60015 vs 0.60207) but did not beat the simple venue baseline
+  (0.59956); goal RMSE also worsened relative to the raw challenger. No
+  production models or math settings were replaced. See
+  `historical_evidence/fdr_planner/shadow_receipt.json`.
+- These are Phase 1 building blocks, not full-model acceptance. Authenticated
+  model parity, player and paired transfer benchmarks, full coverage of the
+  release metrics and native complete media remain open. Phase 2 stays off.
+
+From the repository root:
+
+```sh
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.shadow shared-contract
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.adapters.fdr_planner \
+  --archive PATH --sha256 SHA256_FROM_PINNED_ARCHIVE_STATUS
+```

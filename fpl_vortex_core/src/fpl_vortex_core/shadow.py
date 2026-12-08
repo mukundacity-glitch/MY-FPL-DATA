@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from .adapters.fdr_archive import run_archived_fdr
+from .contracts.shared_bundle import shared_manifest
 from .adapters.wcfh_research import run_fixture_squad
 from .publishing.bundle import export_bundle, verify_bundle
 from .publishing.team_shadow import export_archived_team
@@ -17,6 +18,8 @@ def main(argv=None):
         entry.add_argument("--root", type=Path, default=Path.cwd())
         entry.add_argument("--archive", type=Path, required=True)
         entry.add_argument("--sha256", required=True)
+    contract = commands.add_parser("shared-contract")
+    contract.add_argument("--root", type=Path, default=Path.cwd())
     team = commands.add_parser("team-bundle")
     team.add_argument("--root", type=Path, default=Path.cwd())
     team.add_argument("--archive", type=Path, required=True)
@@ -33,6 +36,8 @@ def main(argv=None):
     if args.command in ("fdr", "wc-fh"):
         run = run_archived_fdr if args.command == "fdr" else run_fixture_squad
         result = run(args.root, args.archive, expected_sha256=args.sha256)
+    elif args.command == "shared-contract":
+        result = shared_manifest(args.root)
     elif args.command == "team-bundle":
         result = {"bundle": str(export_archived_team(args.root, args.archive, args.sha256, args.output))}
     else:

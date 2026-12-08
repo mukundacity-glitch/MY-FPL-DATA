@@ -22,6 +22,13 @@ class FdrResearchCandidate:
         self.config = json.loads((Path(root) / "legacy_benchmarks/v1/youtube/fpl_fdr/config.json").read_text())
 
     def predict(self, evidence):
+        target = evidence["payload"]["fdr_target_gameweek"]
+        return self.predict_many(evidence, [target])
+
+    def predict_many(self, evidence, target_gameweeks, *, venue_weight=0):
+        """Fit once at a fixed information cutoff for all requested rounds."""
+        if type(venue_weight) not in (float, int) or not 0 <= venue_weight <= 1:
+            raise ValueError("Venue weight outside unit interval")
         cutoff = instant(evidence["observed_at"])
         if evidence["evidence_class"] not in ("original", "point_in_time") or instant(evidence["effective_at"]) > cutoff:
             raise ValueError("Unverified FDR evidence")
@@ -39,10 +46,11 @@ class FdrResearchCandidate:
             raise ValueError("No completed pre-cutoff training records")
         schedule = self.temporal.asof_rows(data["fdr_fixtures"], cutoff, ("id",),
                                            ("event", "kickoff", "deadline", "home", "away"))
-        target = data["fdr_target_gameweek"]
-        if type(target) is not int or not 1 <= target <= 38:
+        targets = tuple(target_gameweeks)
+        if (not targets or any(type(target) is not int or not 1 <= target <= 38 for target in targets)
+                or len(set(targets)) != len(targets)):
             raise ValueError("Invalid target gameweek")
-        selected = [r for r in schedule if r["event"] == target]
+        selected = [r for r in schedule if r["event"] in targets]
         if not selected:
             raise ValueError("No observed target fixtures")
         for row in selected:
@@ -52,14 +60,23 @@ class FdrResearchCandidate:
                 raise ValueError("Invalid or post-deadline fixture")
         state = self.strength.fit(history, cutoff, list(teams), deepcopy(self.config["strength"]), data["season"])
         cfg = self.config["probability"]
+        grids = None
+        if venue_weight:
+            from statistics import mean
+            grids = self.prob.score_matrix(mean(r["home_goals"] for r in history),
+                                           mean(r["away_goals"] for r in history), 0, cfg)
         output = []
-        for row in sorted(selected, key=lambda r: r["id"]):
+        for row in sorted(selected, key=lambda r: (r["event"], r["id"])):
             rates = state.rates(row["home"], row["away"])
-            values = self.prob.summary(self.prob.score_matrix(*rates, state.rho, cfg))
+            fitted = self.prob.score_matrix(*rates, state.rho, cfg)
+            if grids is not None:
+                from .fdr_blend import mix_scores
+                fitted = mix_scores(fitted, grids, venue_weight)
+            values = self.prob.summary(fitted)
             for side, other in (("home", "away"), ("away", "home")):
                 attack = self.prob.band(values[side + "_xg"], cfg["attack_thresholds"])
                 defence = self.prob.band(values[side + "_cs"], cfg["defence_thresholds"])
-                output.append(dict(fixture_id=row["id"], gameweek=target, team_id=row[side],
+                output.append(dict(fixture_id=row["id"], gameweek=row["event"], team_id=row[side],
                                    opponent_id=row[other], venue="H" if side == "home" else "A",
                                    projected_goals=values[side + "_xg"], projected_goals_against=values[other + "_xg"],
                                    cs_probability=values[side + "_cs"], win_probability=values[side + "_win"],

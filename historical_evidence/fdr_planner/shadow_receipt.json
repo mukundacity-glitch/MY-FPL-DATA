@@ -1,0 +1,52 @@
+{
+  "scope": "retrospective_diagnostic_not_for_model_promotion",
+  "archive_sha256": "4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707",
+  "shared_contract_sha256": "c84eecc1956e2731ddd688e2107cfc92f5fe3e8800e856f44fef4ca0df61c6c9",
+  "observed_gameweek": 15,
+  "fixtures_projected": 80,
+  "rollup_rows": 100,
+  "validated_horizons": [
+    1,
+    3,
+    5,
+    6,
+    8
+  ],
+  "scored_prior_fixtures": 109,
+  "scored_prior_gameweeks": 11,
+  "metrics": {
+    "fdr_archived_strength_raw_v1": {
+      "goal_rmse": 1.1790356827105473,
+      "cs_log_loss": 0.6020724384067335,
+      "cs_brier": 0.20454246481805927
+    },
+    "shadow_fdr_venue_shrinkage_fixed_half_v1": {
+      "goal_rmse": 1.18275486888681,
+      "cs_log_loss": 0.6001510298276195,
+      "cs_brier": 0.20396232877426146
+    },
+    "expanding_venue_mean": {
+      "goal_rmse": 1.1898995148693605,
+      "cs_log_loss": 0.5995595112576084,
+      "cs_brier": 0.20384007916966046
+    }
+  },
+  "within_48h": {
+    "fdr_archived_strength_raw_v1": {
+      "goal_rmse": 1.200082471989174,
+      "cs_log_loss": 0.6558797708192688,
+      "cs_brier": 0.22847081118373713
+    },
+    "shadow_fdr_venue_shrinkage_fixed_half_v1": {
+      "goal_rmse": 1.197021136218985,
+      "cs_log_loss": 0.6505604422391145,
+      "cs_brier": 0.22651211146507053
+    },
+    "expanding_venue_mean": {
+      "goal_rmse": 1.1973463522546584,
+      "cs_log_loss": 0.646635462127986,
+      "cs_brier": 0.22500593499327576
+    }
+  },
+  "promotion_allowed": false
+}

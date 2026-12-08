@@ -14,7 +14,7 @@ from .fdr import FdrResearchCandidate
 from ..ingestion.point_in_time import instant
 
 
-def fdr_archive_evidence(path, *, expected_sha256):
+def fdr_archive_evidence(path, *, expected_sha256, allow_pending=False):
     raw = Path(path).read_bytes()
     if not re.fullmatch(r"[0-9a-f]{64}", expected_sha256) or hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ValueError("Independent archive checksum mismatch")
@@ -30,10 +30,15 @@ def fdr_archive_evidence(path, *, expected_sha256):
             or targets[0]["is_next"] is not True or fetched > observed):
         raise ValueError("Invalid target or archive chronology")
     deadline = instant(targets[0]["deadline_time"])
+    if sum(row["is_next"] is True for row in tags) != 1:
+        raise ValueError("Archive must identify exactly one next gameweek")
+    future_deadlines = [instant(row["deadline_time"]) for row in tags if instant(row["deadline_time"]) > observed]
+    if future_deadlines and deadline != min(future_deadlines):
+        raise ValueError("Next gameweek skips an earlier open deadline")
     if observed >= deadline:
         raise ValueError("No pre-deadline archive evidence")
     season = archive["period"]["season"].replace("–", "-")
-    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}", season):
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}", season) or int(season[5:]) != (int(season[:4])+1) % 100:
         raise ValueError("Invalid archive season")
     if not observed.year in (int(season[:4]), int(season[:4]) + 1):
         raise ValueError("Archive timestamp outside season")
@@ -53,8 +58,11 @@ def fdr_archive_evidence(path, *, expected_sha256):
         kickoff = row["kickoff_time"]
         if event == target:
             if (row["finished"] is not False or row["team_h_score"] is not None
-                    or row["team_a_score"] is not None or not kickoff or instant(kickoff) < deadline):
+                    or row["team_a_score"] is not None or (kickoff and instant(kickoff) < deadline)
+                    or (not kickoff and not allow_pending)):
                 raise ValueError("Target fixture has result, missing kickoff or mismatched deadline")
+            if not kickoff:
+                continue
             fixtures.append(dict(id=fid, event=target, kickoff=kickoff, deadline=deadline.isoformat(),
                                  home=home, away=away, **timings))
         elif type(event) is int and 1 <= event < target and row["finished"] is True:
@@ -68,7 +76,7 @@ def fdr_archive_evidence(path, *, expected_sha256):
                                 home_goals=values[0], away_goals=values[1],
                                 home_xg=None, away_xg=None,
                                 red_card=bool(red[0]["h"] or red[0]["a"]), **timings))
-    if not fixtures or not history:
+    if (not fixtures and not allow_pending) or not history:
         raise ValueError("Archive does not contain target fixtures and completed history")
     return {"evidence_class": "point_in_time", "observed_at": observed.isoformat(),
             "effective_at": fetched.isoformat(), "archive_sha256": expected_sha256,
