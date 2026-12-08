@@ -31,3 +31,10 @@ Only this master-engine branch is in scope. No downstream changes or merges.
 - All three original notebooks (79 code cells) retrieved, original SHA-256 verified against provider metadata, archived with outputs/metadata stripped and six standalone legacy PNGs redacted; sanitized file hashes verified against local bytes. Original notebooks unchanged.
 - Original Day 1, FDR incumbent and challenger, WC-FH, DEFCON, local mathematical/ingestion sources, and current website TypeScript candidates now archived with pinned source receipts. Archived source families are reference-only, never a production fallback.
 - Archive index covers 130 files; seven local integrity regression tests passed. Full-tree index checked against GitHub. Executable dependency closure and old website revision mapping are explicitly not certified and belong to item 09 and model validation.
+
+## Checklist 09 — adapter checkpoint (partial)
+- Official archived ep_next comparator now requires checksum-valid original/point-in-time evidence, a target deadline and gameweek, pre-deadline chronology, unique player identities and finite values; missing predictions remain excluded, never imputed.
+- Walk-forward harness rejects evidence explicitly targeting a different fold deadline before any prediction or settlement. Equivalent timezone offsets are admitted.
+- Eleven targeted local synthetic tests passed; all four changed source/test Git blob identities matched the tested bytes. Full repository suite and actual historical integration have not been rerun in this session.
+- Commits: 955f0eb76ce36fbb4272846030f49254eb87a0e1, e2bc4c60efe4d8256482a2a9b4c7b9e5c776245d, e7eaf456d5098418644a1b026c02ba7a4e6c152e, e164516cba1a90aa16e64f3cba1488bea7a1434f.
+- Next: executable source adapters for Day 1/2/3, WC-FH, website TypeScript and actual archived FDR integration; verify source dependency closure and point-in-time input parity. Do not promote a model or activate downstream production. Checklist 09 remains incomplete.
