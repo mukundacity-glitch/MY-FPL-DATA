@@ -109,7 +109,13 @@ def verify_bundle(directory, schema):
         expected_entry = {"sha256": _sha(raw), "format": "parquet", "rows": len(snapshot[name])}
         if _canonical(recorded[filename]) != _canonical(expected_entry):
             raise ValueError(f"Parquet checksum or row-count mismatch: {name}")
-        actual = pq.ParquetFile(pa.BufferReader(raw)).read()
+        # These are small, bounded shadow tables. A single-threaded decode
+        # avoids native worker teardown racing short-lived verification CLIs.
+        reader = pq.ParquetFile(pa.BufferReader(raw))
+        try:
+            actual = reader.read(use_threads=False)
+        finally:
+            reader.close()
         expected = _table(snapshot, schema, name, pa, digest)
         if not actual.equals(expected, check_metadata=True):
             raise ValueError(f"Parquet values or schema differ from canonical JSON: {name}")

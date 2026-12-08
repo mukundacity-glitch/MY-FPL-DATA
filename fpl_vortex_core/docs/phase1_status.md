@@ -93,3 +93,52 @@ report is `historical_evidence/fdr_gw14_paired_score.json`. The original
 paired forecast lives on authorized read-only Drive; the scorer uses a pinned
 hash and never uploads it. The independently recomputed player metrics are in
 `historical_evidence/website_forecasts/independent_audit.json`.
+
+## Follow-through: historical team replay and real-data package
+
+- Recovered byte-verified pre-deadline schedules for GW4–14 and separately
+  versioned completed-match xG/score inputs from earlier rounds. Every used
+  Git commit, file and blob identity is in
+  `historical_evidence/core_replay/source_manifest.json`. These are third-party
+  historical feature snapshots, not original Vortex forecast outputs.
+- Replayed the frozen raw FDR model without fitting on the target or later
+  outcomes. Each deadline was read from its own pre-deadline Git capture;
+  team IDs are pinned to the earliest fold. Required at least three available
+  training rounds. The expanding
+  home/away league-mean Poisson comparator saw the exact same eligible history.
+  Joined final outcomes only to score, using the separately SHA-pinned FPL
+  settlement snapshot. One rescheduled fixture was excluded, leaving 109
+  fixtures/11 rounds. Raw FDR goals RMSE 1.17904 vs 1.18990; clean-sheet log loss
+  0.60207 vs 0.59956 and Brier 0.20454 vs 0.20384 (lower is better). The paired
+  gameweek-block 95% interval for log-loss gain includes zero. When limited to
+  schedule captures within 48 hours of the deadline (59 matches/six rounds),
+  raw FDR also lost on goal RMSE. This does not displace the existing incumbent;
+  the comparator is deliberately simple and the original prospective incumbent
+  comparison remains one gameweek. A separate reviewer verified the 36 Git blob
+  identities and reproduced the metrics with an independent NumPy calculation.
+- Passed the real GW15 team-to-canonical-bundle test: 10 fixtures and 20 team
+  predictions from the pinned production archive copy went through the schema,
+  nullable typed Parquet, canonical JSON, content digests and read-back equality.
+  The package is explicitly historical research; player and decision tables
+  stay empty rather than inventing missing distributions. The short-lived
+  verifier explicitly closes sequential Parquet readers, and CLI tests require
+  a clean process exit as well as a correct receipt. This improves 15/18,
+  but does not complete live release integration or narrated media.
+- Still blocked: complete executable parity, valid player and decision
+  benchmarks across the 1/3/5/6/8-gameweek horizons, a candidate meeting the
+  preregistered gates, and native narration and end-to-end acceptance. No
+  production or Phase 2 switch was enabled.
+
+Replay the same result with independently downloaded CSV bytes (Git file
+path as listed, pinned at the listed ref; put them in a local directory under
+their manifest key plus `.csv`). Provide the pinned official archive, not a
+newer rolling copy:
+
+```sh
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.benchmark.core_replay \
+  --source-dir LOCAL_REPLAY_INPUTS --official PINNED_FPL_SETTLEMENT.json.gz
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.shadow team-bundle \
+  --archive PINNED_FPL_SETTLEMENT.json.gz \
+  --sha256 4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707 \
+  --output LOCAL_SHADOW_OUTPUT
+```

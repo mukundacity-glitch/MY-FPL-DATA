@@ -1,0 +1,174 @@
+{
+  "status": "research_only_replay",
+  "promotion_allowed": false,
+  "method": "fixed archived FDR strength vs expanding venue mean; scores from pinned official settlement",
+  "snapshot_sha256": "4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707",
+  "scored_gameweeks": 11,
+  "scored_fixtures": 109,
+  "metrics": {
+    "raw_fdr": {
+      "goal_rmse": 1.1790356827105473,
+      "cs_log_loss": 0.6020724384067335,
+      "cs_brier": 0.20454246481805927
+    },
+    "venue_mean": {
+      "goal_rmse": 1.1898995148693605,
+      "cs_log_loss": 0.5995595112576084,
+      "cs_brier": 0.20384007916966046
+    }
+  },
+  "paired_cs_log_loss_gain_ci95_gameweek_blocks": [
+    -0.009283233562788984,
+    0.003690314187233063
+  ],
+  "within_48h_sensitivity": {
+    "scored_gameweeks": 6,
+    "scored_fixtures": 59,
+    "metrics": {
+      "raw_fdr": {
+        "goal_rmse": 1.200082471989174,
+        "cs_log_loss": 0.6558797708192688,
+        "cs_brier": 0.22847081118373713
+      },
+      "venue_mean": {
+        "goal_rmse": 1.1973463522546584,
+        "cs_log_loss": 0.646635462127986,
+        "cs_brier": 0.22500593499327576
+      }
+    }
+  },
+  "folds": [
+    {
+      "gameweek": 4,
+      "available_at": "2026-09-12T01:23:54+00:00",
+      "deadline": "2026-09-12T12:30:00+00:00",
+      "hours_before_deadline": 11.1,
+      "training_fixtures": 30,
+      "training_gameweeks": 3,
+      "scheduled_fixtures": 10,
+      "scored_fixtures": 10,
+      "exclusions": []
+    },
+    {
+      "gameweek": 5,
+      "available_at": "2026-09-18T01:24:17+00:00",
+      "deadline": "2026-09-18T17:30:00+00:00",
+      "hours_before_deadline": 16.1,
+      "training_fixtures": 40,
+      "training_gameweeks": 4,
+      "scheduled_fixtures": 10,
+      "scored_fixtures": 10,
+      "exclusions": []
+    },
+    {
+      "gameweek": 6,
+      "available_at": "2026-09-22T12:45:48+00:00",
+      "deadline": "2026-10-10T10:00:00+00:00",
+      "hours_before_deadline": 429.24,
+      "training_fixtures": 50,
+      "training_gameweeks": 5,
+      "scheduled_fixtures": 10,
+      "scored_fixtures": 10,
+      "exclusions": []
+    },
+    {
+      "gameweek": 7,
+      "available_at": "2026-10-13T20:46:40+00:00",
+      "deadline": "2026-10-17T10:00:00+00:00",
+      "hours_before_deadline": 85.22,
+      "training_fixtures": 60,
+      "training_gameweeks": 6,
+      "scheduled_fixtures": 10,
+      "scored_fixtures": 10,
+      "exclusions": []
+    },
+    {
+      "gameweek": 8,
+      "available_at": "2026-10-23T12:45:28+00:00",
+      "deadline": "2026-10-23T17:30:00+00:00",
+      "hours_before_deadline": 4.74,
+      "training_fixtures": 70,
+      "training_gameweeks": 7,
+      "scheduled_fixtures": 10,
+      "scored_fixtures": 10,
+      "exclusions": []
+    },
+    {
+      "gameweek": 9,
+      "available_at": "2026-10-26T20:40:30+00:00",
+      "deadline": "2026-10-31T11:00:00+00:00",
+      "hours_before_deadline": 110.33,
+      "training_fixtures": 80,
+      "training_gameweeks": 8,
+      "scheduled_fixtures": 10,
+      "scored_fixtures": 10,
+      "exclusions": []
+    },
+    {
+      "gameweek": 10,
+      "available_at": "2026-11-03T21:12:38+00:00",
+      "deadline": "2026-11-06T18:30:00+00:00",
+      "hours_before_deadline": 69.29,
+      "training_fixtures": 90,
+      "training_gameweeks": 9,
+      "scheduled_fixtures": 10,
+      "scored_fixtures": 10,
+      "exclusions": []
+    },
+    {
+      "gameweek": 11,
+      "available_at": "2026-11-19T16:43:03+00:00",
+      "deadline": "2026-11-21T11:00:00+00:00",
+      "hours_before_deadline": 42.28,
+      "training_fixtures": 100,
+      "training_gameweeks": 10,
+      "scheduled_fixtures": 10,
+      "scored_fixtures": 10,
+      "exclusions": []
+    },
+    {
+      "gameweek": 12,
+      "available_at": "2026-11-24T19:00:55+00:00",
+      "deadline": "2026-11-27T18:30:00+00:00",
+      "hours_before_deadline": 71.48,
+      "training_fixtures": 110,
+      "training_gameweeks": 11,
+      "scheduled_fixtures": 10,
+      "scored_fixtures": 10,
+      "exclusions": []
+    },
+    {
+      "gameweek": 13,
+      "available_at": "2026-11-30T20:27:17+00:00",
+      "deadline": "2026-12-01T18:30:00+00:00",
+      "hours_before_deadline": 22.05,
+      "training_fixtures": 120,
+      "training_gameweeks": 12,
+      "scheduled_fixtures": 10,
+      "scored_fixtures": 10,
+      "exclusions": []
+    },
+    {
+      "gameweek": 14,
+      "available_at": "2026-12-04T16:16:01+00:00",
+      "deadline": "2026-12-05T11:00:00+00:00",
+      "hours_before_deadline": 18.73,
+      "training_fixtures": 130,
+      "training_gameweeks": 13,
+      "scheduled_fixtures": 10,
+      "scored_fixtures": 9,
+      "exclusions": [
+        {
+          "fixture_provider_id": 5795551,
+          "reason": "opponent_or_kickoff_changed"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Retrospective evaluation of frozen code on strictly dated features.",
+    "Naive benchmark is not the existing production incumbent.",
+    "One-gameweek forecast horizon only; no model or config tuning.",
+    "Coverage varies because schedule changes are excluded. Source commit timestamps are used conservatively."
+  ]
+}

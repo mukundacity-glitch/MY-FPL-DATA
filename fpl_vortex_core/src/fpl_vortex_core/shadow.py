@@ -6,6 +6,7 @@ from pathlib import Path
 from .adapters.fdr_archive import run_archived_fdr
 from .adapters.wcfh_research import run_fixture_squad
 from .publishing.bundle import export_bundle, verify_bundle
+from .publishing.team_shadow import export_archived_team
 
 
 def main(argv=None):
@@ -16,6 +17,11 @@ def main(argv=None):
         entry.add_argument("--root", type=Path, default=Path.cwd())
         entry.add_argument("--archive", type=Path, required=True)
         entry.add_argument("--sha256", required=True)
+    team = commands.add_parser("team-bundle")
+    team.add_argument("--root", type=Path, default=Path.cwd())
+    team.add_argument("--archive", type=Path, required=True)
+    team.add_argument("--sha256", required=True)
+    team.add_argument("--output", type=Path, required=True)
     export = commands.add_parser("export")
     export.add_argument("--snapshot", type=Path, required=True)
     export.add_argument("--schema", type=Path, required=True)
@@ -27,6 +33,8 @@ def main(argv=None):
     if args.command in ("fdr", "wc-fh"):
         run = run_archived_fdr if args.command == "fdr" else run_fixture_squad
         result = run(args.root, args.archive, expected_sha256=args.sha256)
+    elif args.command == "team-bundle":
+        result = {"bundle": str(export_archived_team(args.root, args.archive, args.sha256, args.output))}
     else:
         schema = json.loads(args.schema.read_bytes())
         if args.command == "export":
