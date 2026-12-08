@@ -1,0 +1,59 @@
+{
+  "source_repository": "mukudahal/FPLVORTEX",
+  "source_commit": "f6bda57a03ce4b19273695519c12efbfe1016a67",
+  "available_pairs": 39,
+  "selected_pairs": 5,
+  "selection": "Lexicographically last paired filename per gameweek; eligibility not yet established. Research only.",
+  "files": [
+    {
+      "source": "data/forecast-archive/2026-27/gw10/2026-11-06-typescript-mechanistic-061b8b630d45fe3e.json.gz",
+      "destination": "historical_evidence/website_forecasts/2026-27/gw10/2026-11-06-typescript-mechanistic-061b8b630d45fe3e.json.gz",
+      "git_blob_sha": "f6ec36788f1b3caa15ec2c13b083825f9906dc77"
+    },
+    {
+      "source": "data/forecast-archive/2026-27/gw10/2026-11-06-typescript-mechanistic-061b8b630d45fe3e.outcome.json.gz",
+      "destination": "historical_evidence/website_forecasts/2026-27/gw10/2026-11-06-typescript-mechanistic-061b8b630d45fe3e.outcome.json.gz",
+      "git_blob_sha": "a75a3e338aeab29b7f4732cc33f8a5271f850619"
+    },
+    {
+      "source": "data/forecast-archive/2026-27/gw11/2026-11-21-typescript-mechanistic-061b8b630d45fe3e.json.gz",
+      "destination": "historical_evidence/website_forecasts/2026-27/gw11/2026-11-21-typescript-mechanistic-061b8b630d45fe3e.json.gz",
+      "git_blob_sha": "caa6b952e724c63f1adae9b1d343e219668c9817"
+    },
+    {
+      "source": "data/forecast-archive/2026-27/gw11/2026-11-21-typescript-mechanistic-061b8b630d45fe3e.outcome.json.gz",
+      "destination": "historical_evidence/website_forecasts/2026-27/gw11/2026-11-21-typescript-mechanistic-061b8b630d45fe3e.outcome.json.gz",
+      "git_blob_sha": "0547f009d5d18ca245733d5080fcb54721a86e19"
+    },
+    {
+      "source": "data/forecast-archive/2026-27/gw12/2026-11-27-typescript-mechanistic-bd2dab8069fff49a.json.gz",
+      "destination": "historical_evidence/website_forecasts/2026-27/gw12/2026-11-27-typescript-mechanistic-bd2dab8069fff49a.json.gz",
+      "git_blob_sha": "31179a2bcf3a9d4c9c75b3f1ce966e5dbc7766cc"
+    },
+    {
+      "source": "data/forecast-archive/2026-27/gw12/2026-11-27-typescript-mechanistic-bd2dab8069fff49a.outcome.json.gz",
+      "destination": "historical_evidence/website_forecasts/2026-27/gw12/2026-11-27-typescript-mechanistic-bd2dab8069fff49a.outcome.json.gz",
+      "git_blob_sha": "bdf4324eb32dc3cdd6b5a9b159e1807362b4291d"
+    },
+    {
+      "source": "data/forecast-archive/2026-27/gw13/2026-12-01-typescript-mechanistic-bd2dab8069fff49a.json.gz",
+      "destination": "historical_evidence/website_forecasts/2026-27/gw13/2026-12-01-typescript-mechanistic-bd2dab8069fff49a.json.gz",
+      "git_blob_sha": "ff6a7a6ba14375d3050a998d9f2f5ec69454f9ce"
+    },
+    {
+      "source": "data/forecast-archive/2026-27/gw13/2026-12-01-typescript-mechanistic-bd2dab8069fff49a.outcome.json.gz",
+      "destination": "historical_evidence/website_forecasts/2026-27/gw13/2026-12-01-typescript-mechanistic-bd2dab8069fff49a.outcome.json.gz",
+      "git_blob_sha": "a3b693099d98db64ca6d009fbf4f6dbdb0d8fc6e"
+    },
+    {
+      "source": "data/forecast-archive/2026-27/gw14/2026-12-05-typescript-mechanistic-bd2dab8069fff49a.json.gz",
+      "destination": "historical_evidence/website_forecasts/2026-27/gw14/2026-12-05-typescript-mechanistic-bd2dab8069fff49a.json.gz",
+      "git_blob_sha": "5c82c2ca96d48d75fda20ae4d31198e1cbbd3304"
+    },
+    {
+      "source": "data/forecast-archive/2026-27/gw14/2026-12-05-typescript-mechanistic-bd2dab8069fff49a.outcome.json.gz",
+      "destination": "historical_evidence/website_forecasts/2026-27/gw14/2026-12-05-typescript-mechanistic-bd2dab8069fff49a.outcome.json.gz",
+      "git_blob_sha": "04d0effebb1012768b0c8bf6096e15ec08f37baf"
+    }
+  ]
+}
