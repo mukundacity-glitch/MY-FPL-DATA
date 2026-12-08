@@ -1,0 +1,159 @@
+{
+  "status": "reference_only",
+  "files": [
+    {
+      "source_repository": "mukudahal/FPLVORTEX",
+      "source_commit": "f6bda57a03ce4b19273695519c12efbfe1016a67",
+      "source": "src/lib/transferPlansStore.ts",
+      "destination": "legacy_benchmarks/v1/website/src/lib/transferPlansStore.ts",
+      "blob": "8d67a0524645474a633e38371a1f2c1495362798"
+    },
+    {
+      "source_repository": "mukudahal/FPLVORTEX",
+      "source_commit": "f6bda57a03ce4b19273695519c12efbfe1016a67",
+      "source": "src/lib/projectionFreshness.ts",
+      "destination": "legacy_benchmarks/v1/website/src/lib/projectionFreshness.ts",
+      "blob": "3e37974b763afb5c57d305e49c3e03ba9b19c102"
+    },
+    {
+      "source_repository": "mukudahal/FPLVORTEX",
+      "source_commit": "f6bda57a03ce4b19273695519c12efbfe1016a67",
+      "source": "server/forecastArchive.ts",
+      "destination": "legacy_benchmarks/v1/website/server/forecastArchive.ts",
+      "blob": "9239c9a2e573d7e88d83e50219ad4495e42da281"
+    },
+    {
+      "source_repository": "mukudahal/FPLVORTEX",
+      "source_commit": "f6bda57a03ce4b19273695519c12efbfe1016a67",
+      "source": "scripts/evaluate-forecast-archive.ts",
+      "destination": "legacy_benchmarks/v1/website/scripts/evaluate-forecast-archive.ts",
+      "blob": "bc886b1a9e09f53fb51b2da8a9592ed5d3545223"
+    },
+    {
+      "source_repository": "mukudahal/FPLVORTEX",
+      "source_commit": "f6bda57a03ce4b19273695519c12efbfe1016a67",
+      "source": "fpl_solver/models.py",
+      "destination": "legacy_benchmarks/v1/website/fpl_solver/models.py",
+      "blob": "017a486b990e86e32a6b618c9e95da5271316826"
+    },
+    {
+      "source_repository": "mukudahal/FPLVORTEX",
+      "source_commit": "f6bda57a03ce4b19273695519c12efbfe1016a67",
+      "source": "1_APP_dashboard/src/lib/optimizer.ts",
+      "destination": "legacy_benchmarks/v1/website/1_APP_dashboard/src/lib/optimizer.ts",
+      "blob": "9eff12e4ff7ceb6c64429b44f2df9a715b201e74"
+    },
+    {
+      "source_repository": "mukudahal/FPLVORTEX",
+      "source_commit": "f6bda57a03ce4b19273695519c12efbfe1016a67",
+      "source": "package.json",
+      "destination": "legacy_benchmarks/v1/website/package.json",
+      "blob": "c5c139ca94fd1cd3e8aeca2704359eb73a347fe6"
+    },
+    {
+      "source_repository": "mukudahal/FPLVORTEX",
+      "source_commit": "f6bda57a03ce4b19273695519c12efbfe1016a67",
+      "source": "tsconfig.json",
+      "destination": "legacy_benchmarks/v1/website/tsconfig.json",
+      "blob": "914ca7ec2bc1c3ce7210695158554464538b28f7"
+    },
+    {
+      "source_repository": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST",
+      "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
+      "source": "xg_defcon_pipeline.py",
+      "destination": "legacy_benchmarks/v1/youtube/xg_defcon_pipeline.py",
+      "blob": "728e0f17dacba0866fcee2554f84cf6ead543055"
+    },
+    {
+      "source_repository": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST",
+      "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
+      "source": "xg_defcon_shorts.py",
+      "destination": "legacy_benchmarks/v1/youtube/xg_defcon_shorts.py",
+      "blob": "4f4cef53f25c6875c7871a273da1bd4fca6c55be"
+    },
+    {
+      "source_repository": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST",
+      "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
+      "source": "vortex/day1_engine/__init__.py",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/__init__.py",
+      "blob": "48f69129a28798bb976e3cb8a4df5e1c6ab4ad92"
+    },
+    {
+      "source_repository": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST",
+      "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
+      "source": "vortex/day1_engine/production.py",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/production.py",
+      "blob": "90efda9d6ba7fcf4ab9819bbdf88da4d7cb1f828"
+    },
+    {
+      "source_repository": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST",
+      "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
+      "source": "vortex/day1_engine/transport.py",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/transport.py",
+      "blob": "e8361d03d45dfaa302e8c331e6e9d724560807b8"
+    },
+    {
+      "source_repository": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST",
+      "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
+      "source": "wc_fh/test_standalone.py",
+      "destination": "legacy_benchmarks/v1/youtube/wc_fh/test_standalone.py",
+      "blob": "648e60e7bdbc67e34cebe31a1c1372cb200c9b09"
+    },
+    {
+      "source_repository": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST",
+      "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
+      "source": "wc_fh/test_forecast_compat.py",
+      "destination": "legacy_benchmarks/v1/youtube/wc_fh/test_forecast_compat.py",
+      "blob": "b3fe0d0439ea002d05691f7cb9a2a1dbbc3b06c2"
+    },
+    {
+      "source_repository": "mukundacity-glitch/MY-FPL-DATA",
+      "source_commit": "cd7aac8480538a2c007d7ac6f547f2d9e95512a3",
+      "source": "dashboard.py",
+      "destination": "legacy_benchmarks/v1/my_fpl_data/dashboard.py",
+      "blob": "aa019e1d7598d4740f20898dfde0f6b56574c678"
+    },
+    {
+      "source_repository": "mukundacity-glitch/MY-FPL-DATA",
+      "source_commit": "cd7aac8480538a2c007d7ac6f547f2d9e95512a3",
+      "source": "day3_fixture.py",
+      "destination": "legacy_benchmarks/v1/my_fpl_data/day3_fixture.py",
+      "blob": "1b0ebc8e7f188be544c85a2d15dace8e392f8c32"
+    },
+    {
+      "source_repository": "mukundacity-glitch/MY-FPL-DATA",
+      "source_commit": "cd7aac8480538a2c007d7ac6f547f2d9e95512a3",
+      "source": "independent_data/archive_reader.py",
+      "destination": "legacy_benchmarks/v1/my_fpl_data/independent_data/archive_reader.py",
+      "blob": "1e227fe5af7ec6ca69c73aacfc978f8be0a080f9"
+    },
+    {
+      "source_repository": "mukundacity-glitch/MY-FPL-DATA",
+      "source_commit": "cd7aac8480538a2c007d7ac6f547f2d9e95512a3",
+      "source": "independent_data/player_data.py",
+      "destination": "legacy_benchmarks/v1/my_fpl_data/independent_data/player_data.py",
+      "blob": "893fe9a31703925f1414ec979159fd04a8ba1895"
+    },
+    {
+      "source_repository": "mukundacity-glitch/MY-FPL-DATA",
+      "source_commit": "cd7aac8480538a2c007d7ac6f547f2d9e95512a3",
+      "source": "independent_data/refresh_archive.py",
+      "destination": "legacy_benchmarks/v1/my_fpl_data/independent_data/refresh_archive.py",
+      "blob": "c42c502f52276d7e69873e46dfe78e4dc586506c"
+    },
+    {
+      "source_repository": "mukundacity-glitch/MY-FPL-DATA",
+      "source_commit": "cd7aac8480538a2c007d7ac6f547f2d9e95512a3",
+      "source": "independent_data/refresh_data.py",
+      "destination": "legacy_benchmarks/v1/my_fpl_data/independent_data/refresh_data.py",
+      "blob": "becf13084d6808e548b0f5404d88d1968a42fae2"
+    },
+    {
+      "source_repository": "mukundacity-glitch/MY-FPL-DATA",
+      "source_commit": "cd7aac8480538a2c007d7ac6f547f2d9e95512a3",
+      "source": "price_watch.py",
+      "destination": "legacy_benchmarks/v1/my_fpl_data/price_watch.py",
+      "blob": "1a22f94c2e62b15304a0849773c68c9170cb067b"
+    }
+  ]
+}
