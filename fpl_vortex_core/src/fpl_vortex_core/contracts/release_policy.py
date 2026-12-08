@@ -54,3 +54,35 @@ def admit_render(receipt, *, snapshot_id, gameweek, model_version, design_digest
     _require(instant(receipt["rendered_at"]) >= instant(run_started_at), "Old render timestamp")
     _require(receipt["qa_passed"] is True, "Media quality gate failed")
     return receipt["artifact_sha256"]
+
+
+def verify_render_artifact(path, receipt, *, now, **expected):
+    """Check actual fresh media bytes after validating the bound render receipt.
+
+    Use on a private, immutable run workspace. This verifies provenance and bytes,
+    not the truth of a QA assertion; actual media QA must run separately.
+    """
+    import hashlib
+    import os
+    import stat
+    from pathlib import Path
+
+    digest = admit_render(receipt, **expected)
+    _require(instant(receipt["rendered_at"]) <= instant(now), "Future render timestamp")
+    path = Path(path)
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    _require(not path.is_symlink() and path.is_file(), "Expected a regular file")
+    try:
+        fd = os.open(path, flags)
+    except OSError as exc:
+        raise ValueError("Expected a regular file") from exc
+    with os.fdopen(fd, "rb") as stream:
+        before = os.fstat(stream.fileno())
+        _require(stat.S_ISREG(before.st_mode), "Expected a regular file")
+        _require(before.st_size > 0, "Empty render artifact")
+        actual = hashlib.file_digest(stream, "sha256").hexdigest()
+        after = os.fstat(stream.fileno())
+        _require((before.st_size, before.st_mtime_ns, before.st_ctime_ns) ==
+                 (after.st_size, after.st_mtime_ns, after.st_ctime_ns), "Render changed during verification")
+    _require(actual == digest, "Render artifact checksum mismatch")
+    return digest
