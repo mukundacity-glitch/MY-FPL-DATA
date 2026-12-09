@@ -30,3 +30,14 @@ class Bridge(unittest.TestCase):
         self.fixtures.pop()
         self.rows.pop()
         with self.assertRaisesRegex(ValueError,"incomplete official fixture calendar"):self.run_bridge()
+
+    def test_missing_late_week_fixture_or_projection_is_not_extrapolated(self):
+        self.weeks.extend(range(21, 25))
+        for gw in range(21, 25):
+            self.fixtures.append(dict(self.fixtures[-1], event=gw, id=gw))
+            self.rows.append(dict(self.rows[-1], gameweek=gw, fixture_id=gw))
+            self.times["expected_fixture_ids"][gw] = [gw]
+        self.assertEqual(len(self.run_bridge()[1]), 10)
+        self.rows.pop()
+        with self.assertRaisesRegex(ValueError, "missing player fixture"):
+            self.run_bridge()

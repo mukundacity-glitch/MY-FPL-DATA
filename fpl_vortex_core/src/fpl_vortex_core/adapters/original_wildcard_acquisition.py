@@ -1,4 +1,4 @@
-"""Six-GW MILP from the pinned notebook's embedded Wildcard optimizer, shadow only.
+"""One- to ten-GW Wildcard MILP derived from the pinned original, shadow only.
 
 Call only with individually prepared original-model rows. No extrapolation, network,
 notebook setup, rendering, publication or fallback optimizer.
@@ -19,7 +19,45 @@ OPTIMIZER_SHA = "10969b65f5ca8aa91a384b508430db047b5df0c757182961287c66afeed9622
 NEEDED = {"num","prepare_pool","build_wildcard_squad","formation","weekly_plans","validate","build_bench_boost_path"}
 
 
-def _original(root):
+MAX_WILDCARD_GAMEWEEKS = 10
+
+
+def validate_weeks(weeks):
+    weeks = list(weeks)
+    if (not 1 <= len(weeks) <= MAX_WILDCARD_GAMEWEEKS
+            or any(type(g) is not int or not 1 <= g <= 38 for g in weeks)
+            or weeks != list(range(weeks[0], weeks[0] + len(weeks)))):
+        raise ValueError("Need 1 to 10 consecutive gameweeks within the season")
+    return weeks
+
+
+def _extend_horizon(source):
+    # SHA-pinned input, exact replacements, fail closed on source drift.
+    # Deliberately leave the original six-week execution byte-for-byte unchanged.
+    replacements = (
+        ("horizon != 6 or len(weeks) != 6 or weeks[0] != int(next_gw) or len(set(weeks)) != 6",
+         "not 1 <= horizon <= 10 or weeks != list(range(int(next_gw), int(next_gw) + horizon))"),
+        ("default_weights = [1.0, .94, .88, .82, .76, .70]",
+         "default_weights = [round(1 - .06*i, 2) for i in range(len(weeks))]"),
+        ("len(gameweek_weights) != 6", "len(gameweek_weights) != len(weeks)"),
+        ("len(plan['gameweek_plans'])!=6", "len(plan['gameweek_plans'])!=len(plan['analysis_gws'])"),
+        ("else num(model.get('xpts_wildcard_horizon'))", "else None"),
+        ("wildcard-slide3-multiweek-milp-v2", "wildcard-vortex-variable-horizon-v1"),
+        ("Six strictly positive Wildcard Gameweek weights are required",
+         "One strictly positive Wildcard weight per gameweek is required"),
+        ("six real upcoming Gameweeks", "consecutive real upcoming gameweeks"),
+        ("six-Gameweek", "multi-gameweek"),
+        ("six-week", "multi-gameweek"),
+        ("six weighted Gameweeks", "the requested weighted gameweeks"),
+    )
+    for before, after in replacements:
+        if before not in source:
+            raise ValueError("Pinned Wildcard horizon adaptation did not match")
+        source = source.replace(before, after)
+    return source
+
+
+def _original(root, *, variable_horizon=False):
     import numpy as np
     from scipy.optimize import milp, Bounds, LinearConstraint
     from scipy.sparse import lil_matrix
@@ -33,7 +71,8 @@ def _original(root):
     raw = gzip.decompress(base64.b64decode(encoded, validate=True))
     if sha256(raw).hexdigest() != OPTIMIZER_SHA:
         raise ValueError("WC-FH embedded solver source changed")
-    tree = ast.parse(raw.decode())
+    source = raw.decode()
+    tree = ast.parse(_extend_horizon(source) if variable_horizon else source)
     selected = [x for x in tree.body if isinstance(x, ast.FunctionDef) and x.name in NEEDED]
     ns = dict(np=np,milp=milp,Bounds=Bounds,LinearConstraint=LinearConstraint,lil_matrix=lil_matrix,
               math=math,copy=copy,Counter=Counter)
@@ -48,10 +87,8 @@ def _original(root):
 
 def run_wildcard(root, players, teams, fixtures, weeks, *, budget_tenths, models, weekly_models,
                  completed_gameweeks, solver_seconds=45, bench_boost="Unknown"):
-    weeks=list(weeks)
-    if (len(weeks)!=6 or any(type(g) is not int or not 1<=g<=38 for g in weeks)
-            or weeks!=list(range(weeks[0],weeks[0]+6))):
-        raise ValueError("Need six consecutive gameweeks for this original optimizer")
+    """Budget is caller-supplied in £0.1m units (1049 = £104.9m), with no fixed cap."""
+    weeks = validate_weeks(weeks)
     if (type(budget_tenths) is not int or budget_tenths<=0 or type(completed_gameweeks) is not int
             or not 0<=completed_gameweeks<weeks[0] or type(solver_seconds) is not int or not 1<=solver_seconds<=120
             or bench_boost not in {"Available","Used","Unknown"}):
@@ -74,7 +111,8 @@ def run_wildcard(root, players, teams, fixtures, weeks, *, budget_tenths, models
     # no candidate's point estimate is silently projected into an absent gameweek.
     if {g for _,g in seen} != set(weeks):
         raise ValueError("Missing original weekly model inputs")
-    return _original(root)(players,teams,fixtures,weeks[0],budget=budget_tenths/10,
+    return _original(root, variable_horizon=len(weeks) != 6)(
+                           players,teams,fixtures,weeks[0],horizon=len(weeks),budget=budget_tenths/10,
                            context=dict(available_gameweeks=weeks,currency_multiplier=10,
                                         models=models,weekly_models=weekly_models,completed_gameweeks=completed_gameweeks,
                                         solver_seconds=solver_seconds,bench_boost=bench_boost))

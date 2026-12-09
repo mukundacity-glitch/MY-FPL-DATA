@@ -1,19 +1,16 @@
-"""Research bridge: archived Day 1 fixture forecasts -> original six-week WC MILP.
+"""Research bridge: archived Day 1 fixture forecasts -> one- to ten-gameweek Wildcard MILP.
 
 An explicit contemporaneous selectable-player feed is required; a modeled
 availability probability is not a substitute for actual FPL player status.
 No changes to either incumbent, no production or promotion.
 """
 import math
-from .original_wildcard_acquisition import run_wildcard
+from .original_wildcard_acquisition import run_wildcard, validate_weeks
 from ..ingestion.point_in_time import instant
 
 
 def prepare(fixtures, forecasts, players, weeks, *, cutoff, forecast_at, roster_at, deadline, expected_fixture_ids):
-    weeks=list(weeks)
-    if (len(weeks)!=6 or any(type(g) is not int or not 1<=g<=38 for g in weeks)
-            or weeks!=list(range(weeks[0],weeks[0]+6))):
-        raise ValueError("six consecutive gameweeks required")
+    weeks = validate_weeks(weeks)
     if not max(instant(forecast_at),instant(roster_at))<=instant(cutoff)<instant(deadline):
         raise ValueError("roster and forecast must be known at the pre-deadline cutoff")
     roster={p["id"]:p for p in players}
@@ -70,5 +67,5 @@ def solve(root, fixtures, forecasts, players, teams, weeks, *, budget_tenths, co
     result=run_wildcard(root,players,teams,fixtures,weeks,budget_tenths=budget_tenths,
                         models=models,weekly_models=weekly,completed_gameweeks=completed_gameweeks,
                         solver_seconds=solver_seconds)
-    return {"scope":"research: Day 1 inputs, original Wildcard optimizer; not original WC/FH release parity",
+    return {"scope":"research: Day 1 inputs, pinned Wildcard optimizer or variable-horizon derivative; not production WC/FH",
             "forecast_at":timestamps["forecast_at"],"result":result}

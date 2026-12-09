@@ -46,3 +46,43 @@ class WildcardAcquisition(unittest.TestCase):
                 self.run_model(batch)
         with self.assertRaises(ValueError):
             self.run_model(budget=749)
+
+    def test_ten_weeks_and_budgets_above_102_change_acquisition(self):
+        self.weeks = list(range(15, 25))
+        # 15 base slots cost £102m. Swapping in the premium defender
+        # costs £2.9m extra; all other prices and roles are identical.
+        for p in self.p:
+            p["now_cost"] = 97 if p["id"] == 3 else 68
+        self.w = [
+            dict(player_id=p["id"], gameweek=g, fixture_count=1,
+                 gameweek_expected_points=(
+                     (0.1 if g < 21 else 20.0) if p["id"] == 3 else 3 + p["id"]/100))
+            for p in self.p for g in self.weeks
+        ]
+        smaller = self.run_model(budget=1020)
+        larger = self.run_model(budget=1049)
+        self.assertNotIn(3, {p["id"] for p in smaller["squad"]})
+        self.assertIn(3, {p["id"] for p in larger["squad"]})
+        self.assertAlmostEqual(larger["total_cost"], 104.9)
+        self.assertEqual(larger["budget"], 104.9)
+        self.assertEqual([p["gameweek"] for p in larger["gameweek_plans"]], self.weeks)
+        self.assertEqual(larger["gameweek_plans"][-1]["captain_id"], 3)
+        self.assertEqual(larger["data_health"]["gameweek_weights"],
+                         [1, .94, .88, .82, .76, .70, .64, .58, .52, .46])
+        self.assertEqual(smaller["data_health"]["solver_gap"], 0)
+        self.assertEqual(larger["data_health"]["solver_gap"], 0)
+        self.assertEqual(self.run_model(budget=1100)["budget"], 110.0)
+        # Independently demonstrate that the same budget on a six-week
+        # objective cannot see the defender's late-horizon advantage.
+        self.weeks = self.weeks[:6]
+        shorter = self.run_model(weekly=[w for w in self.w if w["gameweek"] in self.weeks], budget=1049)
+        self.assertNotIn(3, {p["id"] for p in shorter["squad"]})
+
+    def test_season_end_and_invalid_horizons(self):
+        self.weeks = [38]
+        self.w = [dict(w, gameweek=38) for w in self.w if w["gameweek"] == 15]
+        self.assertEqual(self.run_model()["analysis_gws"], [38])
+        for weeks in ([38, 39], [15, 17], [], list(range(15, 26))):
+            self.weeks = weeks
+            with self.assertRaisesRegex(ValueError, "consecutive gameweeks"):
+                self.run_model()

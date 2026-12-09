@@ -8,6 +8,37 @@
 
 Only this master-engine branch is in scope. No downstream changes or merges.
 
+
+## Wildcard: configurable 1–10 gameweeks and budget
+
+The Day 1 Wildcard bridge jointly selects a fixed legal 15-player squad and
+optimizes a starting XI and captain for every requested gameweek, then picks
+a vice-captain from each XI.
+Pass a list of consecutive official gameweeks (e.g. `range(15, 25)`) and the
+manager's **actual spendable budget** in £0.1m units (`budget_tenths=1049` for
+£104.9m). There is no £100m/£102m or £104.9m software cap. The research run
+prices every player at the roster snapshot's current listed price; it does
+not convert a displayed team valuation into bank plus liquidation proceeds
+or adjust prices for retained players.
+
+The six-week call still executes the unmodified, SHA-pinned incumbent. Other
+horizons use the derived solver with weights 1.00, 0.94, …, 0.46 and the same
+legality constraints, eligibility filters and 6% reserve-availability proxy.
+The bridge validates the roster, official fixture identities and a
+single consistent pre-deadline forecast edition across the whole window.
+Unknown projections are not filled from shorter-horizon projections.
+This plans weekly selection within one squad, not future transfers.
+
+A ten-week GW15–24 research replay at £104.9m checked 100 fixtures and
+returned a legal £100.6m squad (bank £4.3m), totaling 557.66 unweighted
+captain-adjusted projected XI points. An independent calculation from the
+archived fixture rows enumerated all 550 legal XIs per week for that squad
+and confirmed each weekly score. The MILP gap was zero within its 218-player
+shortlist, not a claim about all 479 eligible players. See the
+[replay receipt](../../historical_evidence/phase1_validation/wildcard_ten_gameweek_replay.json).
+This uses Dec 7 archived forecasts and the Dec 9 roster, not a fresh forecast
+or personal team advice. No downstream workflow or other repository changed.
+
 - Preserve original brand gold #CDA228, green #84D21C, cyan #14BFD1 and source-derived voice profiles.
 - All new landscape productions must be native 3840x2160, constant 40 FPS, full-screen with no upscaled lower-resolution canvas, crop-to-fit or artificial framing. Vertical Shorts remain separate. These are locked requirements, not verified render output.
 - The independent archive's status records 140 completed fixtures through GW14. This is historical outcome coverage, not evidence of historic availability.
