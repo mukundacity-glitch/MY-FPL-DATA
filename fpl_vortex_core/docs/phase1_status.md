@@ -9,6 +9,57 @@
 Only this master-engine branch is in scope. No downstream changes or merges.
 
 
+## Stages 1–2: canonical data acceptance and shadow release
+
+**Stage 1 remains open for live selected-model generation.** Independent
+validation of the original V3 math on frozen source features is not proof of
+fresh upstream feature generation. The Dec 9 live admission verified the
+GW15 deadline and 240 scheduled matches with no fixture changes, plus 679
+player identities. It refused to admit the old edition because the live feed
+differed in 2 prices, 4 status values, and 4 playing-chance values (counts
+are per field; a player may be counted in more than one field). The existing
+incumbent stays selected; no time stamps were refreshed artificially and
+no upcoming gameweek outcome is an engineering gate.
+[Official live comparison receipt](../../historical_evidence/phase1_validation/stage12_live_admission.json).
+
+The isolated `ingestion.original_day3_feature_evidence` route now brackets
+official bootstrap, fixtures and settled gameweek history with freshness
+and consistency checks. Its 13 shared role/availability/DEFCON functions
+match the pinned original source syntax trees. It never runs the
+production notebook. The result is evidence about player roles and recent
+official minutes/defensive contributions, not a Day 3 V3 forecast. Building
+the live V3 team priors/context, player rates, bonus-point features, and
+Phase 10 feature joins remains separate from this input capture.
+
+
+**Stage 2's local shadow rehearsal passed; no live release.** The
+`fpl_vortex_core.publishing.shadow_release` module has local `select`,
+`inspect`, and `rollback` operations. It requires the expected season,
+gameweek, assessment time and shared-contract SHA-256. Updates compare the
+expected pointer digest under a lock, then atomically switch the complete
+file. Reads check schema, package identity, checksums, typed Parquet
+read-back, original forecast/roster age (12 hours by default, at most 24),
+and the pre-deadline window. The rollback target must pass the same checks;
+a failed read never silently falls back. Artifacts are kept by digest; the
+pointer and test bundles are local and are never production artifacts.
+
+The [historical shadow receipt](../../historical_evidence/phase1_validation/canonical_shadow_release_rehearsal.json)
+records a switch between two actual GW15 bundles and a verified rollback,
+with 3,395 player-fixture, 679 player-gameweek, 1,358 player-horizon,
+480 team-fixture and 100 team-horizon rows. A separate automated real-bundle
+test covers an interruption before replace, concurrent compare-and-swap,
+a corrupted Parquet file, an unsafe identity, a stale rollback and target
+mismatches. The receipt uses the original historical assessment clock, not
+the clock for announcing a current forecast. It does not turn the archived
+package into current data.
+
+The generic six-gameweek Wildcard decision receipt also round-trips through
+typed JSON/Parquet: six weekly plans and 90 player-role rows. It is a
+validated research scenario, not personalized transfer or chip advice.
+Full decision release remains gated by current forecasts and the appropriate
+manager-state evidence.
+
+
 ## Wildcard: configurable 1–10 gameweeks and budget
 
 The Day 1 Wildcard bridge jointly selects a fixed legal 15-player squad and

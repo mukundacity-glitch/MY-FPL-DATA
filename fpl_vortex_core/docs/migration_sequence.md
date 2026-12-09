@@ -7,12 +7,19 @@ graphics, or old audio as a fallback. Historical data is retained for training
 and explicitly labelled retrospective content; approved static branding may
 be reused. A fresh graphic may depict historical results if explicitly requested.
 
-1. Finish MY-FPL-DATA: verify point-in-time archives, implement all model
-   adapters, preregister player/decision gates, run matched walk-forward tests,
-   select winners, complete season rules, JSON/Parquet publisher and checksums,
-   finish voice synthesis/PCM alignment, approve and test new templates.
-2. Shadow test and release the canonical data package only after gates pass.
-   Confirm atomic latest pointer, immutable artifacts, version and freshness.
+1. Finish MY-FPL-DATA: verify point-in-time archives and executable model
+   parity, validate scoring and forecast/decision exports, and save
+   the shared voice, FDR colors, typography and headings. Existing incumbents
+   remain selected unless an independent challenger qualifies; promotion is
+   not an engineering gate. Actual narration generation and PCM alignment
+   are handled by future consumers, not by this stage.
+2. Shadow test the canonical data package: confirm the atomic latest pointer,
+   immutable content identities, verification on read, version, freshness,
+   and rollback. The local shadow test may be rehearsed on historical
+   pre-deadline inputs while Stage 1 is still open. It is not permission to
+   release; live release requires fresh upstream parity and explicit approval.
+Stages 3–10 are read-only preparation until separately authorized.
+
 3. Migrate FPL FDR; compare team forecasts and all three planning boards.
 4. Migrate Day 1; verify narrative, rendered MP4 and private upload.
 5. Migrate Day 2; remove forecast overrides from active path only.

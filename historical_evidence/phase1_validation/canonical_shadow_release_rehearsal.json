@@ -1,0 +1,89 @@
+{
+  "contract_sha256": "2b5bb2e733111e1d3351e97b96b52e8e63182049d5fab1bd3f0952405d0ef2ce",
+  "gameweek": 15,
+  "historical_assessment_clock": "2026-12-08T08:50:44.233207+00:00",
+  "package_file_receipts": [
+    {
+      "player_fixture": {
+        "rows": 3395,
+        "sha256": "2dfd1c5551b7261244a819827a51ae79a45968dab3fefbbfe673957911c61114"
+      },
+      "player_gameweek": {
+        "rows": 679,
+        "sha256": "5bcb3f732b33994fc07486226d37ffc93a0d6eff76ba1fbae2b7d9a433596491"
+      },
+      "player_horizon": {
+        "rows": 1358,
+        "sha256": "7d795ea79319344cb90de5e3088a777ebca00a0059e60d28132870e4f7605ea2"
+      },
+      "team_fixture": {
+        "rows": 480,
+        "sha256": "6b14e250b01df3b8d3396522b34f9d15d75a5ab2cd6f0e6eced414fccefdcf2a"
+      },
+      "team_horizon": {
+        "rows": 100,
+        "sha256": "07a9d477353899121b508629a691620cf44b5c938886d2b3614d48311ef152ed"
+      }
+    },
+    {
+      "player_fixture": {
+        "rows": 3395,
+        "sha256": "56ee9eea430a494cd6f5216370c1941b06aea4779489785ba80eb0836dea4ccd"
+      },
+      "player_gameweek": {
+        "rows": 679,
+        "sha256": "9376d53344868b4dc56b537f78ab09a278420bae6d0d6df6bca9fcebe6f5f375"
+      },
+      "player_horizon": {
+        "rows": 1358,
+        "sha256": "c16c4a411264434b0f65f93c7ef26cbb75a0f9a711b6eb31ab88e881c7ac178d"
+      },
+      "team_fixture": {
+        "rows": 480,
+        "sha256": "6b1b75952bbd57c8ce9ab83ce560f05acaba5f0d252b3abab691dd35d5e9ec97"
+      },
+      "team_horizon": {
+        "rows": 100,
+        "sha256": "867d09853e59207870e7d7f8c7167c39cafd82b4cc22bdb747de3da21e745333"
+      }
+    }
+  ],
+  "pointer_sequence": [
+    {
+      "current": "840b43922b39ebe878fcacb197ea29fd378b4cb54bb3b166ee8b6155ea9ba5dc",
+      "previous": null,
+      "revision": 1,
+      "schema": "vortex-shadow-pointer-v1",
+      "scope": "shadow_only",
+      "updated_at": "2026-12-08T08:50:44.233207+00:00"
+    },
+    {
+      "current": "73f603d1bedc0b76bbe58986fecfe9c5b36afd82a31fbb78e4fb5b5f84d53856",
+      "previous": "840b43922b39ebe878fcacb197ea29fd378b4cb54bb3b166ee8b6155ea9ba5dc",
+      "revision": 2,
+      "schema": "vortex-shadow-pointer-v1",
+      "scope": "shadow_only",
+      "updated_at": "2026-12-08T08:50:44.233207+00:00"
+    },
+    {
+      "current": "840b43922b39ebe878fcacb197ea29fd378b4cb54bb3b166ee8b6155ea9ba5dc",
+      "previous": "73f603d1bedc0b76bbe58986fecfe9c5b36afd82a31fbb78e4fb5b5f84d53856",
+      "revision": 3,
+      "schema": "vortex-shadow-pointer-v1",
+      "scope": "shadow_only",
+      "updated_at": "2026-12-08T08:50:44.233207+00:00"
+    }
+  ],
+  "previous_bundle_preserved": true,
+  "production_released": false,
+  "scope": "historical local shadow rehearsal; not current or production",
+  "season": "2026-27",
+  "stale_rejected": true,
+  "table_rows": {
+    "player_fixture": 3395,
+    "player_gameweek": 679,
+    "player_horizon": 1358,
+    "team_fixture": 480,
+    "team_horizon": 100
+  }
+}
