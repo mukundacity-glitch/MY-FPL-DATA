@@ -1,0 +1,31 @@
+{
+  "profile": "official_fpl_current_cross_check_v1",
+  "season": "2026-27",
+  "gameweek": 15,
+  "target_deadline": "2026-12-12T13:30:00+00:00",
+  "edition_sha256": "9a7dbd1dfff1f991ff41f73ba35fb23b8f194d8b7e2a8b4ccee01f1f005ef9d6",
+  "shared_contract_sha256": "b22e65b1c55a9d98934cab44e32cb14afef7b4c656e30a6efde12622e2eacb6b",
+  "generated_at": "2026-12-09T00:48:57.667285+00:00",
+  "official_capture_sha256": "b7f11e1c0abea3c03b50343a8ac74f2fd8c7acd04bb8f4c3932ffb862636b8fa",
+  "sources": {
+    "bootstrap": {
+      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
+      "sha256": "4d5af34947d44d39bc3601c0c71cc96ba0763a09e5d7500338ff887bcf7ac990",
+      "as_of": "2026-12-09T00:45:17.502276+00:00"
+    },
+    "fixtures": {
+      "url": "https://fantasy.premierleague.com/api/fixtures/",
+      "sha256": "0286ff3771aaa3115d98e1e5f32538ef32d602bf115bd0ea3c81547bfd746f1a",
+      "as_of": "2026-12-09T00:45:49.936917+00:00"
+    }
+  },
+  "team_model": "fdr_archived_strength_raw_v1",
+  "player_model": "archived_website_player_xpts_917385a0",
+  "team_fixture_side_rows": 160,
+  "player_mean_rows": 679,
+  "draft_captain_adjusted_xpts": 58.41,
+  "draft_cost": 99.9,
+  "draft_formation": "4-3-3",
+  "production_release_enabled": false,
+  "model_promotion_allowed": false
+}

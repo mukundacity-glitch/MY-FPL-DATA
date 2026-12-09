@@ -1,0 +1,45 @@
+{
+  "checked_bounds": 160,
+  "checked_motion_samples": 20,
+  "decoded_frames": 2400,
+  "design_sha256": "6be3ab8f32bdc9742274ee7a1cbe723c7f8db5ed02c2ff7c00daca8206417a19",
+  "fixtures": [
+    145,
+    147,
+    148,
+    149,
+    141,
+    142,
+    150,
+    143,
+    144,
+    146
+  ],
+  "forecast_sha256": "ea913962244a154341f6c216dde7ddd8b2af9f1dd69f56f610354e52af1682ad",
+  "fps": 40,
+  "gameweek": 15,
+  "height": 2160,
+  "logo_sha256": "57f7f25c1c9cd50621db83baa796d88c34f4d6a03714e4dcf54bf16646dcbd9e",
+  "model": "vortex-master-shadow-v1",
+  "narration_profile": {
+    "pitch": "+4Hz",
+    "rate": "+16%",
+    "voice": "en-GB-RyanNeural",
+    "volume": "+0%"
+  },
+  "plan_sha256": "4ae713e9d409040083c7fcc8edfc2b8a88ed7d057c949d0a8720cb93b537ca47",
+  "production_release_enabled": false,
+  "scene_count": 10,
+  "scope": "private_master_visual",
+  "season": "2026-27",
+  "seconds": 60,
+  "snapshot_id": "2026-27_GW15_20261208T084945294925Z_167db30cce",
+  "source_sha256": "4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707",
+  "typography_sha256": [
+    "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3",
+    "1b5f2da6f4cadce4c05b9ecebe3a6fcd374eb95ae443605e799f4c3287978939"
+  ],
+  "video_sha256": "346ab49e668e07e76574df0ce6ae1581f304246595d753baa9e8bead160001a0",
+  "voice_status": "script_ready_audio_not_generated",
+  "width": 3840
+}

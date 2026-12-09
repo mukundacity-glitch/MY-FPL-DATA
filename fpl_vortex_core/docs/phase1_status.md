@@ -456,3 +456,51 @@ and the selected Master Engine’s JSON/Parquet consumer read-back. In
 addition, the full V2.2 and V3 numerical replays were executed independently
 against their actual source receipts. The Branch-only changes neither add
 nor enable a publishing workflow.
+
+### Official gameweek check, live research path and media integration (Dec 9)
+
+- **Official FPL:** GW14 is finalized and GW15 is next. The GW15 deadline is
+  Dec 12 at 13:30 UTC. These facts are checked independently: automatic
+  capture counts a gameweek as complete only when FPL has finished and checked
+  it and every assigned fixture has a final scoreline. Provisional results
+  do not count. Previously unfinished rounds are tracked separately; a pending
+  match never changes the verified upcoming deadline. The current planning
+  windows are GW15, GW15–17, GW15–19, GW15–20 and GW15–22, with 10, 30, 50, 60
+  and 80 currently assigned fixtures respectively. These are schedule counts,
+  not claims about player-model availability.
+- The existing unified GW15 V3 edition failed its live roster/schedule check:
+  zero schedule changes; two price fields, four availability statuses and
+  four chance-of-playing fields changed. The original probabilities are
+  preserved, not silently admitted as current. The official validation is
+  limited to the measured calendar and roster fields; it does not validate
+  every model input. The separately labelled live research path regenerated
+  679 website-model player means and 160 team fixture-side forecasts from
+  the same official capture, and produced a legal generic £99.9m 4-3-3
+  Free Hit draft. That fallback comparison never replaces the selected V3
+  edition; a later feed with incompatible source ages was rejected.
+- Independently recomputed 5,520 Day 3 team odds and FDR comparisons across
+  240 archived fixtures (maximum absolute error 1.35e-14). This verifies the
+  selected math downstream of the original projected goal rates; it doesn't
+  recreate those rates and the full player feature model from live sources.
+- Verified the original starting-XI and captain solver on five real GW15–19
+  projection weeks for the same fixed generic squad: 330.5512 projected
+  captain-adjusted points; 550 legal XIs checked per week. No transfers or
+  chips assumed. The six-week Wildcard adapter accepts verified fixture and
+  roster evidence and handles blank/double weeks. The six-week replay cannot
+  be labelled historical parity because the matching archived official
+  player-eligibility roster is absent.
+- The verified unified Master bundle now drives the native 60-second 4K/40-fps
+  preview. It passed 2,400 frame timing checks, layout and motion checks. The
+  same episode ships a ten-scene pronunciation-normalized script and a local
+  synchronization gate. The earlier short Ryan samples remain the only
+  verified voice delivery; full-length audio was not sent to external TTS,
+  synthesized, posted or mislabelled.
+- Phase 1 remains in engineering review, not in migration. Live regeneration
+  of the selected Day 3 upstream features/model, independently matched
+  multiweek transfer/chip evidence and actual full-length spoken QA remain
+  open. None require waiting for GW15 to finish to continue engineering.
+
+This follow-through passed **295 regression tests**: 250 shared-core, 39
+original repository and six independent-data tests. It was verified against
+the live official calendar, the actual archived V3 edition and exact source
+receipts. The changes stay on the isolated MY-FPL-DATA Phase 1 branch.

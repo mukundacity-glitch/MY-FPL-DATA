@@ -112,7 +112,12 @@ def verify_motion(video, scenes_count, colors):
 
 def render(root,ledger,key,dest,fonts):
     root,ledger,dest=map(Path,(root,ledger,dest))
-    report,rows=scenes(ledger,key); seconds=6
+    report, rows = scenes(ledger, key)
+    return _render_rows(root, key, dest, fonts, report, rows)
+
+
+def _render_rows(root, key, dest, fonts, report, rows):
+    seconds=6
     dest.mkdir(parents=True,exist_ok=False)
     with TemporaryDirectory(dir=dest) as tmp:
         work=Path(tmp).resolve()

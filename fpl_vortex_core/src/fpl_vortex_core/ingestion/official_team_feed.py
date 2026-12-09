@@ -122,11 +122,9 @@ def capture(*, load=fetch):
     events = [dict(id=e["id"], deadline_time=e["deadline_time"], is_next=e["is_next"],
                    finished=e["finished"], data_checked=e["data_checked"]) for e in boot["events"]]
     teams = [dict(id=t["id"], code=t["code"], name=t["name"], short_name=t["short_name"]) for t in boot["teams"]]
-    through = 0
-    for gw in range(1,39):
-        if rounds[gw]["finished"] is not True or rounds[gw]["data_checked"] is not True:
-            break
-        through = gw
+    from .gameweek_clock import classify
+    status = classify(rounds,next_gw,fixtures,observed=end)
+    through = status["last_consecutive_complete"] or 0
     first_season_year = instant(rounds[1]["deadline_time"]).year
     actual = []
     for fixture in fixtures:
@@ -137,6 +135,9 @@ def capture(*, load=fetch):
     capture = dict(schema_version=1, source_kind="official_team_feed",
                    generated_at=end.isoformat(), source_snapshot_at=source_time.isoformat(),
                    through_gameweek=through, next_gameweek=next_gw,
+                   gameweek_status={"last_confirmed_complete":status["last_confirmed_complete"],
+                         "unfinished_after_deadline":status["unfinished_after_deadline"],
+                         "forecast_windows":status["forecast_windows"]},
                    period={"season": f"{first_season_year}-{(first_season_year+1)%100:02}"},
                    bootstrap={"events": events, "teams": teams}, fixtures=actual,
                    sources={
