@@ -15,9 +15,10 @@ from ..ingestion.official_team_feed import MAX_SOURCE_AGE
 from ..ingestion.original_day3_feature_evidence import capture_role_inputs
 from ..ingestion.point_in_time import instant
 from .day3_bps_shadow import evaluate
+from .remaining_fixture_inputs import build as build_fixture_inputs
 
-SCHEMA = "v3-official-input-bundle-v1"
-FILES = ("players.json", "bonus_inputs.json", "target_fixtures.json")
+SCHEMA = "v3-official-input-bundle-v2"
+FILES = ("players.json", "bonus_inputs.json", "target_fixtures.json", "remaining_fixture_inputs.json")
 PIN = re.compile(r"[0-9a-f]{64}")
 
 
@@ -57,14 +58,20 @@ def assemble(src, *, season, gameweek, now=None):
     bps, bps_report = evaluate(src)
     if set(json.loads(bps)) != {str(p["player_code"]) for p in players}:
         raise ValueError("Bonus evidence and model availability use different rosters")
+    remaining = build_fixture_inputs(players, src["remaining_fixtures"], fixtures,
+                                     gameweek=gameweek, deadline=src["deadline"])
     files = {"players.json": canonical(players), "bonus_inputs.json": bps,
-             "target_fixtures.json": canonical(fixtures)}
+             "target_fixtures.json": canonical(fixtures),
+             "remaining_fixture_inputs.json": canonical(remaining)}
     receipt = {
         "schema_version": SCHEMA, "scope": "private_input_capture_only",
         "season": season, "gameweek": gameweek, "cutoff": src["cutoff"], "deadline": src["deadline"],
         "snapshot_id": src["snapshot_id"], "source_sha256": src["source_sha256"],
         "players": len(players), "fixtures": len(fixtures), "settled_gameweeks": src["history_gws"],
         "bps_input_rows": bps_report["input_rows"], "unknown_role_count": src["unknown_role_count"],
+        "through_gameweek": 38, "remaining_confirmed_fixtures": len(remaining["confirmed"]),
+        "remaining_pending_fixtures": len(remaining["pending"]),
+        "remaining_player_fixture_rows": len(remaining["player_fixtures"]),
         "forecast_recomputed": False, "production_release_enabled": False,
         "sha256": {name: digest(data) for name, data in files.items()},
     }
@@ -91,6 +98,24 @@ def verify(path, *, season, gameweek, now=None):
         raw = member.read_bytes()
         if digest(raw) != receipt["sha256"][name] or len(json.loads(raw)) != count:
             raise ValueError("V3 input contents changed")
+    member = path / "remaining_fixture_inputs.json"
+    if member.is_symlink() or not member.is_file():
+        raise ValueError("Unsafe remaining fixture input member")
+    raw = member.read_bytes()
+    if digest(raw) != receipt["sha256"]["remaining_fixture_inputs.json"]:
+        raise ValueError("Remaining fixture input contents changed")
+    remaining = json.loads(raw)
+    rebuilt = build_fixture_inputs(
+        json.loads((path / "players.json").read_bytes()),
+        remaining["confirmed"] + remaining["pending"],
+        json.loads((path / "target_fixtures.json").read_bytes()),
+        gameweek=gameweek, deadline=receipt["deadline"],
+    )
+    if (remaining != rebuilt or receipt["through_gameweek"] != 38
+            or receipt["remaining_confirmed_fixtures"] != len(remaining["confirmed"])
+            or receipt["remaining_pending_fixtures"] != len(remaining["pending"])
+            or receipt["remaining_player_fixture_rows"] != len(remaining["player_fixtures"])):
+        raise ValueError("Remaining fixture input coverage or identity changed")
     return receipt
 
 

@@ -388,6 +388,16 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
             {k: f[k] for k in ("id", "team_h", "team_a", "kickoff_time")}
             for f in snapshot["fixtures"] if f["event"] == target
         ]
+    if include_recent_minutes and include_phase10_availability:
+        # All future fixtures, including unresolved assignments, from the same
+        # bracketed official capture. No prediction is made for an unknown date.
+        fixture_feature_input["remaining_fixtures"] = [
+            {k: f.get(k) for k in ("id", "event", "team_h", "team_a", "kickoff_time",
+                                   "started", "finished")}
+            for f in snapshot["fixtures"]
+            if f["event"] is None or f["event"] >= target
+            or (not f.get("started") and not f.get("finished"))
+        ]
     if include_bps_history:
         from ..adapters.day3_bps import FIELDS
         loaded = []

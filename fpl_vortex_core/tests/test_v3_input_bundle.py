@@ -16,6 +16,10 @@ def source():
         "rows": [{"player_id": 10, "player_code": 123, "team_id": 1, "phase10_availability_probability": .75},
                  {"player_id": 20, "player_code": 456, "team_id": 2, "phase10_availability_probability": 1.}],
         "target_fixtures": [{"id": 141, "team_h": 1, "team_a": 2, "kickoff_time": "2026-12-12T15:00:00Z"}],
+        "remaining_fixtures": [
+            {"id": 141, "event": 15, "team_h": 1, "team_a": 2, "kickoff_time": "2026-12-12T15:00:00Z", "started": False, "finished": False},
+            {"id": 142, "event": 17, "team_h": 2, "team_a": 1, "kickoff_time": "2026-12-27T15:00:00Z", "started": False, "finished": False},
+        ],
     }
 
 
@@ -30,6 +34,9 @@ class InputBundleTests(unittest.TestCase):
         files, receipt = bundle.assemble(source(), season="2026-27", gameweek=15, now=self.now)
         self.assertEqual(set(files), set(bundle.FILES))
         self.assertEqual(receipt["players"], 2)
+        self.assertEqual(receipt["through_gameweek"], 38)
+        self.assertEqual(receipt["remaining_confirmed_fixtures"], 2)
+        self.assertEqual(receipt["remaining_player_fixture_rows"], 4)
         self.assertFalse(receipt["production_release_enabled"])
         self.assertFalse(receipt["forecast_recomputed"])
 
@@ -48,6 +55,31 @@ class InputBundleTests(unittest.TestCase):
         bad["target_fixtures"][0]["team_a"] = 199
         with self.assertRaisesRegex(ValueError, "fixture"):
             bundle.assemble(bad, season="2026-27", gameweek=15, now=self.now)
+
+    def test_remaining_fixture_coverage_and_identity(self):
+        import json
+        data = source()
+        data["remaining_fixtures"].append(
+            {"id": 143, "event": 17, "team_h": 1, "team_a": 2, "kickoff_time": "2026-12-30T15:00:00Z", "started": False, "finished": False}
+        )
+        data["remaining_fixtures"].append(
+            {"id": 144, "event": None, "team_h": 1, "team_a": 2, "kickoff_time": None, "started": False, "finished": False}
+        )
+        files, receipt = bundle.assemble(data, season="2026-27", gameweek=15, now=self.now)
+        result = json.loads(files["remaining_fixture_inputs.json"])
+        self.assertEqual(receipt["remaining_pending_fixtures"], 1)
+        self.assertEqual(receipt["remaining_player_fixture_rows"], 6)
+        weeks = {(r["team_id"], r["gameweek"]): r for r in result["team_gameweeks"]}
+        self.assertEqual(weeks[1, 17]["fixture_ids"], [142, 143])
+        self.assertEqual(weeks[1, 16]["coverage"], "pending")
+        self.assertEqual(weeks[1, 38]["fixture_ids"], [])
+        data["remaining_fixtures"].pop()
+        files, _ = bundle.assemble(data, season="2026-27", gameweek=15, now=self.now)
+        weeks = {(r["team_id"], r["gameweek"]): r for r in json.loads(files["remaining_fixture_inputs.json"])["team_gameweeks"]}
+        self.assertEqual(weeks[1, 16]["coverage"], "blank")
+        data["remaining_fixtures"].append(data["remaining_fixtures"][0].copy())
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            bundle.assemble(data, season="2026-27", gameweek=15, now=self.now)
 
     def test_atomic_output_and_hash_validation(self):
         from unittest.mock import Mock
