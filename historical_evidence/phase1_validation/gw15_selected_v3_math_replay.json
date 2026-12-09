@@ -1,0 +1,98 @@
+{
+  "analytical_comparison": {
+    "analytical_fixture_rows": 3395,
+    "analytical_xpts_sha256": "3229b60042fdf3d6a9ac8123af3413d2c5d5db4fe5da7f11c4b132f65e8b10aa"
+  },
+  "generic_free_hit": {
+    "captain_adjusted_xpts": 66.61103347524636,
+    "formation": "3-4-3",
+    "total_cost": 100.0
+  },
+  "historical_eligibility_verified": false,
+  "live_upstream_generation_verified": false,
+  "original_analytical_replay": {
+    "bonus_draws": 4000,
+    "fields_per_row": 16,
+    "fixture_player_rows": 3395,
+    "fixtures": 50,
+    "frozen_inputs": [
+      "player features",
+      "role history",
+      "team projections",
+      "fixture rest days",
+      "team/league assist calibration"
+    ],
+    "max_errors": {
+      "appearance_points": 0.0,
+      "assist_points": 0.0,
+      "bonus_points": 0.0,
+      "bps_expected_score": 0.0,
+      "bps_score_sd": 0.0,
+      "clean_sheet_points": 1.734723475976807e-17,
+      "defcon_points": 2.463307335887066e-16,
+      "expected_assists": 0.0,
+      "expected_nonpenalty_goals": 0.0,
+      "expected_penalty_goals": 0.0,
+      "fixture_expected_points": 2.220446049250313e-16,
+      "goal_points": 0.0,
+      "goals_conceded_deduction": 3.469446951953614e-18,
+      "negative_event_deductions": 0.0,
+      "penalty_save_points": 0.0,
+      "save_points": 0.0
+    },
+    "mismatch_fields": {},
+    "outcome": "MATCH",
+    "snapshot_id": "2026-27_GW15_20261208T084945294925Z_167db30cce"
+  },
+  "original_fixture_return_replay": {
+    "compared_rows": 3395,
+    "draws_per_player_fixture": 1600,
+    "excluded_missing_role_rows": 0,
+    "fields_per_row": 9,
+    "fixture_rows": 3395,
+    "matched_positive_minutes": 1880,
+    "matched_rows": 3395,
+    "mismatch_fields": {},
+    "mismatch_rows": 0,
+    "outcome": "MATCHED_COMPARED_ROWS",
+    "snapshot_id": "2026-27_GW15_20261208T084945294925Z_167db30cce",
+    "support_independent_rows": 2470,
+    "upstream_feature_builder_replayed": false
+  },
+  "prepared_team_context": {
+    "active_news_rows": 0,
+    "context_comparisons": 2880,
+    "fixtures": 240,
+    "live_strength_generation_verified": false,
+    "source_hashes": {
+      "fixture_context_phase2": "e84fd6c01b95e5b599fca7bed52a6eba41b6fcae3153c7a4bdca8d2c8ded155c",
+      "team_context_raw": "46af6378b4f27bd4935e605a2d37b71ac9802c077e28c909fe544bf2cc5ccb35",
+      "team_news_overrides": "6feb2b88b8613ddea8cfc036f65c3a27b4e138cc455dbd00862a29954ff97344",
+      "team_strength_updated": "ecdd3cd01b702c9cf6530c7dd15d43c1129c20fa0922d7e7e573da8f6e1b87fb"
+    },
+    "status": "prepared_inputs_replayed"
+  },
+  "production_release_enabled": false,
+  "scope": "recomputed_original_selected_math_from_authenticated_prepared_edition",
+  "selected_edition_sha256": "98d7488740c8e2f13d7d9e45fe200c6766c6e8e9fe4b52da3fb01d7d8b02f192",
+  "source_hashes": {
+    "manifest": "1ac988a867baa671fdf191a4bcf0791d08bdbaa3b445dbf9e15cdda465db57a4",
+    "official_schedule": "4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707",
+    "player_fixture_forecast": "20f5e3226ef66007a8605b0bc137e942032dfca148f5281980211976f421c2eb",
+    "player_gameweek_forecast": "5aca2c0eb083d66355f630ff97a1ec2ffdd0cded7ab798d7cc4d5e8ad9cf693b",
+    "player_horizon_forecast": "4393bc0f47cbfa61fd34640ae5b547541d1f526144450545e49c69f5f28d8102",
+    "team_fdr": "7eb8e4564b58af9e365787e137b92323938051f8a1fac3cd9595d35f61affa25",
+    "team_probabilities": "e4ffc30652f17261c191041f5847f0a7335ba89dc31ef9685c9baf64480803f9",
+    "team_projected_goals": "15ebe8eb33b530dab70a5030f78ce13ffeabbfd3c28e7d4696dd0aba4d79fa6e"
+  },
+  "target_deadline": "2026-12-12T13:30:00+00:00",
+  "target_gameweek": 15,
+  "team_fixture_sides": 480,
+  "weekly_and_fixture_comparison": {
+    "fixture_distribution_rows_recomputed": 3395,
+    "fixture_distribution_sha256": "c728c6120b64e192546ebb4e1d8ed4d56db370c43b2bf00168ef9b7b78127f67",
+    "multiweek_quantiles_verified": false,
+    "weekly_distribution_rows_not_recomputed": 0,
+    "weekly_distribution_rows_recomputed": 679
+  }
+}

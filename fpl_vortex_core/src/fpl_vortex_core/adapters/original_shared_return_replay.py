@@ -52,7 +52,7 @@ def support_independent(app, p60, minutes):
             minutes >= 59*(app-p60)+90*p60 or minutes <= app-p60+60*p60)
 
 
-def audit(directory, *, notebook, file_hashes, role=None):
+def audit(directory, *, notebook, file_hashes, role=None, observe=None):
     """All replay comparisons are retrospective, not new pre-deadline forecasts.
     A caller-supplied role dataframe is restricted to player_code, minutes_played,
     recency_weight and must correspond to the same archived pre-deadline inputs.
@@ -113,6 +113,8 @@ def audit(directory, *, notebook, file_hashes, role=None):
         bad=[k for k,v in result.items() if not math.isclose(r[k],v,abs_tol=5e-9,rel_tol=1e-9)]
         if bad:
             mismatches.update(bad)
+        if observe is not None:
+            observe(key[0], key[1], {name:float(value) for name,value in result.items()})
         counts["mismatch_rows" if bad else "matched_rows"]+=1
         counts["support_independent_rows"]+=int(independent)
         counts["matched_positive_minutes"]+=int(not bad and r.expected_minutes>0)

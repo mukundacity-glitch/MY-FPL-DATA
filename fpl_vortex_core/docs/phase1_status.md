@@ -588,3 +588,67 @@ are unchanged.
 This settings-and-math revision passed 312 regression tests (267 shared-core,
 39 original repository, six independent-data). No audio was generated, no
 external TTS request was made, and no publishing workflows changed.
+
+### Selected V3 numerical chain
+
+A single nonpublishing replay now runs the selected GW15 math from the
+authenticated, previously prepared Day 3 edition, without rewriting timestamps
+or executing the production notebook. It reconstructs the original fixture
+returns and compares all nine statistics across **3,395 player-fixture rows**,
+with zero differences at the pinned tolerance. It also verifies **679
+single-fixture gameweek distributions**, their analytical fixture totals,
+the prepared team-context/goal-rate math, and the legal generic Free Hit
+draft. Multiweek quantiles are not inferred by adding percentiles.
+
+```bash
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.benchmark.selected_v3_math_replay \
+  --source AUTHORIZED_DEC8_ARCHIVE \
+  --pins historical_evidence/phase1_validation/master_v3_source_pins.json \
+  --roster independent_data/archive/latest.json.gz \
+  --roles AUTHORIZED_PINNED_ROLE_ARCHIVE --output LOCAL_SHADOW_OUTPUT
+```
+
+The committed receipt covers the full prepared-input numerical chain for
+that edition. It does not claim fresh live collection, new feature
+generation, historical Wildcard eligibility, model superiority, or
+publication approval. Presentation and voice settings are untouched.
+
+The original six-week Wildcard solver also ran successfully as a **generic
+prospective research test**: Dec 7 archived V2.2 xPts plus the genuine
+December 9 pre-deadline eligibility/price feed. All 679 player identities
+and 60 scheduled fixture identities matched; ten prices were newer than the
+forecast. The legal squad cost £99.9m. All six lineups and captaincy totals
+passed independent checks. The zero solver gap applies to its 218-player
+shortlist, not the entire eligible pool. This corroborates the original
+optimization math without pretending that the December 9 roster is the
+historical December 7 roster, or that the xPts were regenerated December 9.
+
+The selected V3 upstream producer still has no verified safe live math-only
+execution path. A new source capture may be admitted only after independently
+verifying freshness, model generation and pre-deadline eligibility; the
+replayed edition does not receive a new provenance timestamp.
+
+### Independent analytical and optimizer checks
+
+The same chained V3 replay also regenerates the original analytical xPts
+from pinned prepared inputs, rather than relying solely on summed published
+totals. It checked **3,395 player-fixtures × 16 values = 54,320** analytical
+comparisons without mismatch. Original fixture-wide BPS simulations used
+4,000 draws, and analytical xPts matched within 2.22e-16 absolute error.
+This is in addition to the 1,600-draw returns and 679 weekly distribution
+checks above. Prepared inputs still include original team projections,
+player features, authenticated role history, fixture rest days, and assist
+calibration; they were not regenerated from today’s live data.
+
+For the six-week Wildcard test, a separate enumeration checked all **550**
+legal starting XIs in each of the six weeks conditional on the selected
+£99.9m squad, including the best available captain. The six raw projected
+totals sum to **339.4117 xPts**. Global optimizer optimality is asserted only
+within the original 218-player shortlist. This prospective research run
+exercises the actual optimizer using authenticated eligibility and prices,
+but is distinct from a historical Dec 7 same-time roster replay.
+
+No approved colors, fonts, heading sizes, narration setting, or consumer
+workflow changed. Full regression: **320 tests passed** (275 shared-core,
+39 repository, six independent-data), plus the reproduced numerical chain
+and actual six-week research solve.
