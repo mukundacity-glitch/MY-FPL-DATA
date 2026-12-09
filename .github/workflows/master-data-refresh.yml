@@ -115,6 +115,50 @@ jobs:
                   "team_statistics/latest.csv": (stage / "context/club_statistics.csv").read_bytes(),
                   "workbook_views/latest.json.gz": (stage / "context/workbook_views.json.gz").read_bytes(),
               }
+              # Retain the last verified edition only after a successful new capture
+              # proves the substantive inputs and outputs are unchanged. Never reuse on failure.
+              clocks = {"generated_at", "observed_at", "effective_at",
+                        "market_as_of", "source_effective_at"}
+              def semantic(value):
+                  if isinstance(value, dict):
+                      return {k: semantic(v) for k, v in value.items() if k not in clocks}
+                  if isinstance(value, list):
+                      return [semantic(v) for v in value]
+                  return value
+
+              def unchanged():
+                  try:
+                      previous = json.loads((output / "player_statistics/receipt.json").read_bytes())
+                      packed = (output / "player_statistics/latest.json.gz").read_bytes()
+                      decoded = gzip.decompress(packed)
+                      if (sha256(packed).hexdigest() != previous["gzip_sha256"]
+                              or sha256(decoded).hexdigest() != previous["bundle_sha256"]):
+                          return False
+                      prior_research = rs.verify(output / "remaining_season")
+                      for stamp in (previous["generated_at"], previous["market_as_of"],
+                                    prior_research["generated_at"], prior_research["source_effective_at"]):
+                          if not timedelta(0) <= now - instant(stamp) <= timedelta(hours=12):
+                              return False
+                      for relative, body in files.items():
+                          if relative.endswith("receipt.json"):
+                              continue
+                          prior = (output / relative).read_bytes()
+                          if relative.endswith(".csv"):
+                              if prior != body:
+                                  return False
+                              continue
+                          if relative.endswith(".gz"):
+                              prior, body = gzip.decompress(prior), gzip.decompress(body)
+                          if semantic(json.loads(prior)) != semantic(json.loads(body)):
+                              return False
+                      return True
+                  except (OSError, EOFError, ValueError, KeyError, TypeError):
+                      return False
+
+              if unchanged():
+                  with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+                      print("Fresh capture verified unchanged data; reusing the last verified edition within 12 hours.", file=summary)
+                  raise SystemExit(0)
               for relative, body in files.items():
                   dest = output / relative
                   if not dest.is_file():
