@@ -11,7 +11,7 @@ from pathlib import Path
 from ..benchmark.fdr_cycle import canonical
 from ..ingestion.official_team_feed import ROUTES, coherent_pair, fetch
 from ..ingestion.point_in_time import instant
-from . import player_statistics, remaining_season, team_statistics
+from . import player_statistics, remaining_season, team_statistics, workbook_views
 
 SCHEMA = "fpl-v3-player-context-v1"
 
@@ -146,6 +146,13 @@ def export(data, output):
         if ((output/"club_statistics.json").read_bytes()!=clubs
                 or (output/"club_statistics.csv").read_bytes()!=csv):
             raise ValueError("Club content table did not round trip")
+    if "club_statistics" in data:
+        workbook=canonical(workbook_views.build(data))
+        workbook_gzip=gzip.compress(workbook,mtime=0)
+        player_statistics._atomic(output/"workbook_views.json.gz",workbook_gzip)
+        if gzip.decompress((output/"workbook_views.json.gz").read_bytes())!=workbook:
+            raise ValueError("Workbook views did not round trip")
+        receipt["workbook_views_gzip_sha256"]=sha256(workbook_gzip).hexdigest()
     player_statistics._atomic(output/"receipt.json",canonical(receipt))
     result=(output/"v3_player_context.json.gz").read_bytes()
     if sha256(result).hexdigest()!=receipt["gzip_sha256"] or gzip.decompress(result)!=raw:

@@ -13,3 +13,6 @@ remaining_season/*
 team_statistics/*
 !team_statistics/latest.json
 !team_statistics/latest.csv
+!workbook_views/
+workbook_views/*
+!workbook_views/latest.json.gz

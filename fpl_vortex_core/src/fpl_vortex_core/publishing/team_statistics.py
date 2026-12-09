@@ -181,8 +181,15 @@ def build(root, boot, fixtures, events, stats, research, *, history_load=None):
                 summed=fsum(vs) if metric.startswith("observed_xg") else sum(vs)
                 total[metric]=cell(summed,len(vs),n)
                 rates[metric]=cell(summed,len(vs),n,rate=True,percent=metric=="clean_sheets")
-            form=" ".join(map(_form,selected[-5:])) or "No matches"
-            views[key]=dict(matches_played=n,totals=total,per_match=rates,last_five=form)
+            recent=selected[-5:]
+            form_codes=list(map(_form,recent))
+            form=" ".join(form_codes) or "No matches"
+            last5=dict(played=len(recent),wins=form_codes.count("W"),draws=form_codes.count("D"),
+                       losses=form_codes.count("L"),goals_for=sum(r["goals"] for r in recent),
+                       goals_against=sum(r["goals_conceded"] for r in recent),
+                       points=sum(r["league_points"] for r in recent),
+                       clean_sheets=sum(r["clean_sheets"] for r in recent))
+            views[key]=dict(matches_played=n,totals=total,per_match=rates,last_five=form,last_five_summary=last5)
         next_fixtures=[]
         for gw in range(next_gw,min(39,next_gw+5)):
             rows=fixed[club,gw]

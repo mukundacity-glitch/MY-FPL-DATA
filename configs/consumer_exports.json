@@ -34,6 +34,14 @@
       "sha256_json_receipt_key": "json_sha256",
       "timestamp_receipt_key": "generated_at",
       "deadline_receipt_key": "target_deadline"
+    },
+    "analytics_workbook_views": {
+      "format": "json.gz",
+      "latest": "exports/workbook_views/latest.json.gz",
+      "scope": "read_only_workbook_parity_official_observations_research_rankings_and_explicit_blocks",
+      "refresh": "daily_with_private_v3_context",
+      "timestamp_json_path": "metadata.generated_at",
+      "publication_policy": "blocked_tabs_must_not_post_research_is_not_selected_v3"
     }
   },
   "production_release_enabled": false

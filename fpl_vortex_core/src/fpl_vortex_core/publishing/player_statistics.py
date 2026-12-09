@@ -191,6 +191,9 @@ def reconcile(boot, fixtures, event_bodies, *, observed):
         position_id = integer(p["element_type"], "position", 1, 4)
         price = integer(p["now_cost"], "price in tenths", 1, 1000)
         change = integer(p["cost_change_start"], "season price move in tenths", -999, 999)
+        event_move = p.get("cost_change_event")
+        if event_move is not None:
+            event_move = integer(event_move, "event price move in tenths", -999, 999)
         if price - change <= 0:
             raise ValueError("Nonpositive starting price")
         votes_in = integer(p["transfers_in_event"], "event transfers in")
@@ -238,6 +241,7 @@ def reconcile(boot, fixtures, event_bodies, *, observed):
             "availability_status": p["status"], "chance_of_playing_next_round_pct": chance,
             "price_gbp_m": price / 10, "ownership_pct": decimal(p["selected_by_percent"], "ownership", 0, 100),
             "price_pressure_pct": pressure, "season_price_delta_gbp_m": change / 10,
+            "event_price_delta_gbp_m": event_move / 10 if event_move is not None else None,
             "season_price_delta_pct": ratio(change, price-change, 100),
             "transfers_in_event": votes_in, "transfers_out_event": votes_out,
             "net_transfers_event": votes_in-votes_out, "transfers_in_season": season_in,
