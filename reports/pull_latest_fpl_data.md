@@ -1,0 +1,9 @@
+# Pull the latest FPL data into a consumer
+
+Source: private `mukundacity-glitch/MY-FPL-DATA`, branch `master-engine/phase-1-scaffold`. The machine-readable [consumer catalog](../configs/consumer_exports.json) is stable. This does not connect or modify a downstream repository.
+
+1. Use your existing read-only cross-repository GitHub credential (repository contents read). Keep credentials in the consumer's secrets, not in code, URLs, or logs. Don't place the branch's private exports in a public repository merely to make them readable.
+2. Resolve this branch to **one commit** per job, then read the files and any paired receipts from that commit. Do not mix generation times or assume the products are from an identical FPL capture just because they share a Git commit. For a join requiring a single FPL snapshot, compare the official source hashes; otherwise present separately with their respective scopes and timestamps.
+3. Use JSON for calculations, and the club CSV for display-ready tables. Verify compressed and decompressed hashes where a receipt is provided. For the club files, use the blob identities from the resolved Git tree. Check generation time and season on each product; for forecasts also enforce the target deadline. If a refresh is late or a field is marked unavailable, do not silently relabel a stale value as current or replace an unknown with zero.
+4. Player and club data are scheduled daily. The remaining-season forecast checks official fixture changes hourly and has a daily refresh when the schedule is unchanged. Schedule configuration is not a receipt; read the exported generated timestamp to see the last successful refresh.
+5. The pinned observed club xG covers 2026–27 GW1–14. Later incomplete coverage stays explicit, separate from future projected goals. The full-season forecasts are private research, not live selected V3 outputs or market odds. Live EO remains unavailable without representative verified evidence.

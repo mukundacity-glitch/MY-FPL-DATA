@@ -1,0 +1,40 @@
+{
+  "schema_version": "fpl-data-consumer-catalog-v1",
+  "repository": "mukundacity-glitch/MY-FPL-DATA",
+  "branch": "master-engine/phase-1-scaffold",
+  "access": "repository_contents_read_only",
+  "products": {
+    "official_player_statistics": {
+      "format": "json.gz",
+      "latest": "exports/player_statistics/latest.json.gz",
+      "receipt": "exports/player_statistics/receipt.json",
+      "scope": "official_settled_statistics_and_current_market_fields",
+      "refresh": "daily",
+      "sha256_compressed_receipt_key": "gzip_sha256",
+      "sha256_json_receipt_key": "bundle_sha256",
+      "timestamp_receipt_key": "generated_at"
+    },
+    "official_club_statistics": {
+      "format": "json",
+      "latest": "exports/team_statistics/latest.json",
+      "display_csv": "exports/team_statistics/latest.csv",
+      "scope": "official_settled_club_statistics_plus_pinned_observed_xg_and_labeled_research_fixture_references",
+      "refresh": "daily",
+      "timestamp_json_path": "metadata.generated_at",
+      "historical_xg_scope": "pinned_2026_27_gw01_to_gw14_not_a_live_feed",
+      "coverage_policy": "use_numeric_values_only_when_complete_keep_partial_status"
+    },
+    "remaining_season_research": {
+      "format": "json.gz",
+      "latest": "exports/remaining_season/latest.json.gz",
+      "receipt": "exports/remaining_season/receipt.json",
+      "scope": "research_player_and_team_forecasts_not_selected_v3_or_bookmaker_odds",
+      "refresh": "hourly_schedule_watch_plus_daily_refresh",
+      "sha256_compressed_receipt_key": "gzip_sha256",
+      "sha256_json_receipt_key": "json_sha256",
+      "timestamp_receipt_key": "generated_at",
+      "deadline_receipt_key": "target_deadline"
+    }
+  },
+  "production_release_enabled": false
+}
