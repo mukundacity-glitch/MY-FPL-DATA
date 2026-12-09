@@ -1,0 +1,9 @@
+# Day 3 V3 team context and prior checkpoint
+
+The isolated adapter reproduces the prior and opponent-adjusted current-signal functions from cell 5 of the archived Day 3 notebook (SHA-256 177d14c0a7058be21955552c5c9d0fc161b7e72486b2121eecb2d39f7a9b4380). It uses an explicit cutoff, two seasons of reciprocal match-side NPxG, penalty xG, set-play xG, big chances and red-card minutes, complete team context and supplied availability records. It returns venue baselines, preseason strengths/uncertainty, and current-season signals; it neither writes nor publishes forecasts.
+
+On the official bootstrap team roster captured at 2026-12-09T00:25:21.584037Z (original source SHA-256 0682883c365c647dd94ce30ef7e26c919a9f7cd2159b43b9c5f8bc83bbdf9151), comparison with the [previous season's 20-team roster](https://github.com/olbauday/FPL-Core-Insights/blob/268c38a3bf71f12c6fd8bc617e6a5f32ed0f91d2/data/2025-2026/teams.csv) (Git blob a2999ffab6f732f23d33d9d4a0c4a4bce13fa919) reproduced 17 continuing clubs and Coventry, Hull and Ipswich as promoted. Across 20 teams × 18 non-timestamp fields, all 360 matched the Dec 8 archived context at absolute tolerance 1e-12. The expected observation timestamp differs; the older file's timestamp was not copied.
+
+Three offline test cases cover a separately calculated symmetric 380-match league, reciprocal-side and future-match rejection, and club continuity despite changed IDs. This is **not** held-out predictive accuracy, historical availability reconstruction, or an attested live team forecast. The tested roster stage is distinct from fresh full-history and injury/suspension acquisition; do not admit a production forecast from roster agreement.
+
+The original 300-usable-match floor is a sanity threshold, not proof of complete previous-season coverage. A filtered replay must preserve the exact exclusions and source provenance; unavailable xG is never inferred.
