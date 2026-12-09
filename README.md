@@ -4,6 +4,8 @@ Find the latest player stats, club tables, fixture forecasts, and historical gam
 
 **Start here:** [Data by season and gameweek](docs/DATA_INDEX.md) · [Field dictionary](DATA_DICTIONARY.md) · [Pull from another repo](reports/pull_latest_fpl_data.md) · [V3 scope and readiness](reports/v3_player_context.md)
 
+**Graphics:** [FPL VORTEX Master Design v2 — native 4K](design_system/premium_4k/README.md) · [Renderer and preflight](design_system/premium_4k/USAGE.md)
+
 ## Latest downloads
 
 | What you need | Open the data | What it contains |
