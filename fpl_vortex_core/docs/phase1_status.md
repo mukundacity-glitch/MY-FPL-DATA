@@ -284,3 +284,73 @@ for declaring a finished engineering component. All cycle outputs are shadow.
    permits. Do not promote an alternative without independent matched evidence.
    Missing genuinely dated inputs or first-choice plans limit validation
    findings; they are not a reason to pause building adapters or media.
+
+## 2026-12-09 — Phase 1 engineering checkpoint
+
+This section supersedes older status statements above where they conflict.
+Engineering (Gate A) is open for the specific integration gaps below. Model
+promotion (Gate B) is separate: retain incumbents; research results do not
+alter formulas or block engineering. Downstream migration (Gate C) is locked.
+The December 16 shadow refresh is an ordinary scheduled check, not an
+engineering deadline. No existing workflow or source repository was modified.
+
+| # | Current result | Still needed for closure |
+|---|---|---|
+| 01 | Shadow architecture and shared versioned component digest. | Final integrated acceptance. |
+| 02 | Preserved candidate registry and original formulas. | Cross-check full consumer model coverage. |
+| 03 | Day 2 notebook phases mapped to isolated implementations. | Full notebook/source orchestration parity. |
+| 04 | Pinned exact WC/FH Ryan profiles and prior short private pilots. | Full-length voice is not authorized for this test. |
+| 05 | Shared design tokens verified in native 4K motion. | Exercise the same system across all templates and vertical layouts. |
+| 06 | Strict team/player contract and persisted JSON/Parquet verification. | Finish complete player and decision export joins. |
+| 07 | Both real shadow entries use strict release-independent feed admission: per-source time, paired skew, one complete official round-robin schedule, exact next deadline and persisted settlement replay. | Connect the same end-to-end proof through the remaining source adapters. |
+| 08 | Pinned original notebooks/scripts kept read-only; byte and AST comparisons used against exact originals. | Recover dependencies still missing access or original identity. |
+| 09A | Original Day 1 fixture xPts, seeded 1,600-draw returns, minutes distributions, captain/lineup and a same-position 1/3/5-GW free transfer are executable; original and independent oracles passed. | Validate the full upstream player features/goal-allocation data and production parity. |
+| 09B | Original xMins/xPts, differential/ownership rankings, all seven exposure outputs and 240 venue-specific fixture-quality comparisons are verified. | The separate standalone FSE identity and full enriched input construction are unverified; do not relabel the fixture-quality measure as FSE. |
+| 09C | Original Day 3 minutes, bonus ranks, legal XI and Dixon–Coles fixture calculations passed parity, including 260 archived intensity pairs. | Complete input-to-output player V2.7 simulation and Day 3 Decision V3.3 multiweek transfers/chips. |
+| 09D | Original notebook XI/captain stage verified on the real GW15 research draft, and exact Wildcard acquisition MILP exercised for six weeks on a controlled case. | Real multiweek incumbent acquisition inputs, full original Free Hit acquisition and chip timing. |
+| 09E | Original TypeScript xMins/xPts kernel runs on 679 real upcoming-GW inputs; 28,848 historical minute distributions verified. | Full cross-language website strategy, advanced simulation and data ingestion parity. |
+| 09F | Existing strength, scoring grid and 1/3/5/6/8-GW FDR horizons run on real inputs. Challenger stays separate. | Full calibrated production incumbent parity including original feeds and odds/fallback inputs. |
+| 09G | Original Shorts observed xG/xA and DEFCON report matched 260 numerical club metrics and all top-three contributor lists on 679 players/20 clubs. | Separately pinned YouTube forecast notebook returned not found through both authorized routes; exact upstream forecast/uncertainty parity not claimed. |
+| 10 | Normalized five typed settlement tables: 140 fixtures, 9,267 player-gameweeks and 9,267 player-fixtures. Independent totals: 12,796 points and 275,277 minutes. Archive coverage and retrospective player dimension timing are explicit. | More seasons, auditable historic prices/ownership/availability and versioned pre-deadline feature history. Outcomes are not forecast inputs. |
+| 11 | Existing 109-fixture team replay and verified official fixture outcomes; actual GW15 forecast rerun. | More genuine archived incumbent-vs-candidate paired origins and longer-horizon coverage. |
+| 12 | Real GW15 mean forecasts and preserved historical player benchmarks, plus original distributions on prepared Day 1 fixtures. | Complete live feature-to-probability outputs and multi-horizon coverage; no accuracy claim from unsettled forecasts. |
+| 13 | Existing one-deadline paired scorer, verified original lineup logic and six-week controlled Wildcard solver; one real one-week shadow draft. | Fully legal multiweek captain, transfer and chip replay using authenticated same-squad starting states and real point-in-time inputs. |
+| 14 | Retain incumbent; no challenger promoted. | Promotion remains independent and waits only for adequate matched evidence. |
+| 15 | Real team/horizon and player-mean JSON/Parquet, newly verified five settlement tables and one 15-player research decision sidecar. | Full canonical player distributions and multiweek transfer/chip tables; the one-round sidecar deliberately emits null recommendations. |
+| 16 | Existing short private Ryan pilots only. | Full-length fresh voice, pronunciation and scene synchronization remain unverified. No full script sent to Microsoft. |
+| 17 | Real fixture-driven 60-second native 4K/40-fps animation, 2,400 decoded frames, 160 bounds and 20 decoded movement checks. | Extend visuals to every requested consumer template, with editorial acceptance. |
+| 18 | Verified source and native media technical paths, not a fully narrated end-to-end run. | Connect all incumbent output, narration, scenes and failure recovery through a full episode. |
+| 19 | Existing isolated team/player shadow refresh and outcome evaluation exercised manually against real feeds; corruption and immutability checks tested. | First scheduled execution not yet observed; no live publishing. |
+| 20 | Independent formula, raw-outcome and technical checks recorded in this report and the accompanying receipts. | Final whole-engine acceptance audit after remaining Gate A gaps close. |
+
+Reproduce offline checks from the repository root with the
+`fpl_vortex_core[incumbent,parquet,media]` extras and a compatible Node runtime.
+Set `FPL_CORE_REPLAY_SOURCES` to the directory containing the 36 files pinned in
+`historical_evidence/core_replay/source_manifest.json` to include the full team replay.
+
+```sh
+PYTHONPATH=fpl_vortex_core/src python -m unittest discover -s fpl_vortex_core/tests -v
+PYTHONPATH=fpl_vortex_core/src python -m unittest discover -s tests -v
+PYTHONPATH=fpl_vortex_core/src python -m unittest discover -s independent_data -v
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.publishing.settlement_bundle \
+  --source independent_data/archive/latest.json.gz \
+  --source-sha256 4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707 \
+  --output LOCAL_RESEARCH_EXPORTS
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.publishing.decision_shadow \
+  --source independent_data/archive/latest.json.gz \
+  --source-sha256 4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707 \
+  --output LOCAL_RESEARCH_EXPORTS
+```
+
+The recorded prior branch checkpoint is `806ad41e36015b81111ba90c34dec75a69d59946`.
+The new changes are limited to the Phase 1 package, additive evidence and tests.
+There are no deleted files, changes to GitHub workflow files, downstream writes,
+or migrations.
+
+Latest complete offline test run: **252 passing**, comprising 207 core, 39
+existing repository and six existing independent-data tests; no skips. Python
+3.12 and PyArrow 19.0.1. The core historical replay used all 36 checksum-pinned
+fixtures/features files. Tests exercised previously failing source admission
+and corrupted-score rejection. The Day 1, Day 2, Day 3, WC/FH and xG/DEFCON
+results above are checks against their explicitly identified references,
+not assertions that a downstream job has migrated.

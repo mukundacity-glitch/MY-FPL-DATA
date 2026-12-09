@@ -47,6 +47,9 @@ class FdrCycleTests(unittest.TestCase):
             self.assertTrue(row["coverage_complete"])
             self.assertFalse(row["production_release_enabled"])
             self.assertEqual(cycle(folder,folder,settle_only=True,load_capture=lambda:(raw,outcome))["scored"],[])
+            (folder/"scores"/f"{fid}-1.json").write_bytes(canonical({**row,"goal_mae":0}))
+            with self.assertRaisesRegex(ValueError,"failed independent recalculation"):
+                cycle(folder,folder,settle_only=True,load_capture=lambda:(raw,outcome))
 
     def test_late_freeze_rejected_and_no_evaluation_of_open_round(self):
         report,outcome=sample()

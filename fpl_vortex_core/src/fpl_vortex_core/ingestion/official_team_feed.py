@@ -32,35 +32,96 @@ def fetch(route, *, timeout=15):
         observed = datetime.now(timezone.utc)
         origin = instant(parsedate_to_datetime(response.headers["Date"]).isoformat())
         age = int(response.headers.get("Age", "0"))
-    if (not raw or len(raw) > 8_000_000 or not 0 <= age <= 1800 or abs((observed-origin).total_seconds()) > 1800):
+    if (not raw or len(raw) > 8_000_000 or not 0 <= age <= 1800 or not -60 <= (observed-origin).total_seconds() <= 1800):
         raise ValueError("Bad or stale official FPL source")
     source = min(origin, observed - timedelta(seconds=age))
     return raw, observed, source
 
 
-def capture(*, load=fetch):
-    inputs = {}
-    for route in ROUTES:
-        raw, received, as_of = load(route)
-        if as_of > received or received - as_of > timedelta(minutes=30):
-            raise ValueError("Invalid or stale official FPL feed clock")
-        inputs[route] = (json.loads(raw), received, as_of, sha256(raw).hexdigest())
-    boot, time1, stamp1, digest1 = inputs["bootstrap-static/"]
-    fixtures, time2, stamp2, digest2 = inputs["fixtures/"]
-    if abs(time1 - time2) > timedelta(minutes=4):
-        raise ValueError("Official FPL observations are too far apart")
-    end = max(time1, time2)
-    source_time = min(stamp1, stamp2)
-    events = [dict(id=e["id"], deadline_time=e["deadline_time"], is_next=e["is_next"],
-                   finished=e["finished"], data_checked=e["data_checked"]) for e in boot["events"]]
+MAX_SOURCE_AGE = timedelta(minutes=30)
+MAX_PAIR_SKEW = timedelta(minutes=4)
+
+
+def checked_response(load, route, *, now=None):
+    """Check each response before it can enter either model, even via an injected loader."""
+    raw, observed, effective = load(route)
+    now = now or datetime.now(timezone.utc)
+    if (not isinstance(raw, bytes) or not 0 < len(raw) <= 8_000_000
+            or not all(isinstance(x, datetime) and x.utcoffset() is not None
+                       for x in (effective, observed, now))
+            or not effective <= observed <= now
+            or now - effective > MAX_SOURCE_AGE):
+        raise ValueError(f"Invalid or stale official FPL feed clock or bytes: {route}")
+    return raw, observed, effective
+
+
+def coherent_pair(load):
+    boot = checked_response(load, ROUTES[0])
+    fixtures = checked_response(load, ROUTES[1])
+    now = datetime.now(timezone.utc)
+    if (abs(boot[1] - fixtures[1]) > MAX_PAIR_SKEW
+            or abs(boot[2] - fixtures[2]) > MAX_PAIR_SKEW
+            or now - min(boot[2], fixtures[2]) > MAX_SOURCE_AGE):
+        raise ValueError("Official FPL observations are stale or too far apart")
+    return boot, fixtures
+
+
+def _ids(rows, key, label):
+    values = [row[key] for row in rows]
+    if any(type(i) is not int or i <= 0 for i in values) or len(set(values)) != len(values):
+        raise ValueError(f"Duplicate or invalid official {label} identifiers")
+    return set(values)
+
+
+def official_target(events, *, observed):
+    if _ids(events, "id", "gameweek") != set(range(1, 39)):
+        raise ValueError("Incomplete official season schedule")
     rounds = {e["id"]: e for e in events}
-    teams = [dict(id=t["id"], code=t["code"], name=t["name"], short_name=t["short_name"]) for t in boot["teams"]]
-    if sorted(rounds) != list(range(1,39)) or len(events) != 38 or len({t["id"] for t in teams}) != 20:
-        raise ValueError("Incomplete official season schedule or team roster")
+    deadlines = [instant(rounds[i]["deadline_time"]) for i in range(1, 39)]
+    if deadlines != sorted(set(deadlines)):
+        raise ValueError("Official gameweek deadlines are not strictly chronological")
     targets = [e["id"] for e in events if e["is_next"] is True]
     if len(targets) > 1:
         raise ValueError("Official FPL has multiple next gameweeks")
-    next_gw = targets[0] if targets else None
+    first_future = next((i for i, d in enumerate(deadlines, 1) if d > observed), None)
+    target = targets[0] if targets else None
+    if target != first_future:
+        raise ValueError("Official next gameweek does not match the earliest future deadline")
+    return rounds, target
+
+
+def coherent_schedule(bootstrap, fixtures, *, observed):
+    """Validate identities, fixture coverage and deadline without inventing fixtures for blanks."""
+    rounds, target = official_target(bootstrap["events"], observed=observed)
+    teams = _ids(bootstrap["teams"], "id", "team")
+    if teams != set(range(1, 21)):
+        raise ValueError("Incomplete official team roster")
+    _ids(fixtures, "id", "fixture")
+    pairs = set()
+    for row in fixtures:
+        home, away, event = row["team_h"], row["team_a"], row["event"]
+        if (type(home) is not int or type(away) is not int or home not in teams
+                or away not in teams or home == away or (home, away) in pairs
+                or (event is not None and (type(event) is not int or event not in rounds))):
+            raise ValueError("Invalid or duplicate official fixture pairing or gameweek")
+        pairs.add((home, away))
+    if len(pairs) != len(teams) * (len(teams) - 1):
+        raise ValueError("Incomplete official league fixture coverage")
+    return rounds, target
+
+
+def capture(*, load=fetch):
+    first, second = coherent_pair(load)
+    b, time1, stamp1 = first
+    f, time2, stamp2 = second
+    boot, fixtures = json.loads(b), json.loads(f)
+    digest1, digest2 = sha256(b).hexdigest(), sha256(f).hexdigest()
+    end = max(time1, time2)
+    source_time = min(stamp1, stamp2)
+    rounds, next_gw = coherent_schedule(boot, fixtures, observed=end)
+    events = [dict(id=e["id"], deadline_time=e["deadline_time"], is_next=e["is_next"],
+                   finished=e["finished"], data_checked=e["data_checked"]) for e in boot["events"]]
+    teams = [dict(id=t["id"], code=t["code"], name=t["name"], short_name=t["short_name"]) for t in boot["teams"]]
     through = 0
     for gw in range(1,39):
         if rounds[gw]["finished"] is not True or rounds[gw]["data_checked"] is not True:

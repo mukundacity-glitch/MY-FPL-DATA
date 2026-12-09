@@ -32,6 +32,17 @@ FILES = {
     "website_model_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/original_website.py",
     "player_means_export": "fpl_vortex_core/src/fpl_vortex_core/publishing/player_estimates_shadow.py",
     "player_evaluation_cycle": "fpl_vortex_core/src/fpl_vortex_core/benchmark/player_cycle.py",
+    "day1_player_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/original_day1.py",
+    "day1_decision_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/day1_squad.py",
+    "day2_exposure_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/day2_risk.py",
+    "day3_model_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/original_day3.py",
+    "wildcard_acquisition_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/original_wildcard_acquisition.py",
+    "wcfh_lineup_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/original_wcfh_plan.py",
+    "observed_xg_defcon_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/xg_defcon_observed.py",
+    "day2_fixture_quality_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/day2_fixture_quality.py",
+    "wcfh_shadow_decision_export": "fpl_vortex_core/src/fpl_vortex_core/publishing/decision_shadow.py",
+    "fixture_episode_renderer": "fpl_vortex_core/src/fpl_vortex_core/media/fixture_episode.py",
+    "historical_settlement_export": "fpl_vortex_core/src/fpl_vortex_core/publishing/settlement_bundle.py",
     "forecast_validation": "fpl_vortex_core/src/fpl_vortex_core/contracts/validation.py",
 }
 

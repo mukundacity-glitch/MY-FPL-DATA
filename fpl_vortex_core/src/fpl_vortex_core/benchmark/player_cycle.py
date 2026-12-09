@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .fdr_cycle import _write_once, canonical, HASH
 from .metrics import mae, rmse
-from ..ingestion.official_team_feed import fetch
+from ..ingestion.official_team_feed import fetch, checked_response, official_target
 from ..ingestion.point_in_time import instant
 from ..publishing.player_estimates_shadow import build_player_estimates
 
@@ -83,34 +83,69 @@ def _read_forecast(ledger,key):
     return json.loads(body)
 
 
+
+def _safe_index(index):
+    if index.is_symlink() or not index.is_file():
+        raise ValueError("Invalid frozen player index")
+    body = index.read_bytes()
+    pointer = json.loads(body)
+    if set(pointer) != {"sha256"} or canonical(pointer) != body:
+        raise ValueError("Invalid frozen player index")
+    digest = pointer["sha256"]
+    if not isinstance(digest, str) or not HASH.fullmatch(digest):
+        raise ValueError("Invalid frozen player index digest")
+    return digest
+
+
+def verify_player_score(ledger, key, forecast, scorepath):
+    """Reconcile an existing score to its frozen outcome and exact original calculation."""
+    if scorepath.is_symlink() or not scorepath.is_file():
+        raise ValueError("Invalid frozen player score file")
+    receipt = json.loads(scorepath.read_bytes())
+    digest = receipt.get("settlement_sha256")
+    if not isinstance(digest, str) or not HASH.fullmatch(digest):
+        raise ValueError("Invalid frozen player score outcome identity")
+    sourcepath = ledger/"outcomes"/(digest+".json.gz")
+    if sourcepath.is_symlink() or not sourcepath.is_file():
+        raise ValueError("Frozen player score outcome missing")
+    raw = gzip.decompress(sourcepath.read_bytes())
+    if sha256(raw).hexdigest() != digest:
+        raise ValueError("Frozen player score outcome changed")
+    frozen = json.loads(raw)
+    source = frozen["source"]
+    result = score_player_estimates(forecast, event=frozen["event"], outcomes=frozen,
+                                    settled_at=source["effective_at"])
+    if result is None or canonical(dict(result, forecast_sha256=key, settlement=source,
+                                         settlement_sha256=digest)) != canonical(receipt):
+        raise ValueError("Frozen player score failed independent recalculation")
+
+
 def player_cycle(root, ledger, *, load=fetch):
     ledger=Path(ledger)
-    raw, observed, source=load("bootstrap-static/")
+    raw, observed, source=checked_response(load,"bootstrap-static/")
     boot=json.loads(raw)
-    events = _keys(boot["events"],"id")
+    events, upcoming = official_target(boot["events"], observed=observed)
     first_year=instant(events[1]["deadline_time"]).year
     season=f"{first_year}-{(first_year+1)%100:02}"
     scored=[]
     for index in sorted((ledger/"index"/season).glob("*.json")):
-        pointer=json.loads(index.read_bytes())
-        key=pointer["sha256"]
-        if not isinstance(key,str) or not HASH.fullmatch(key):
-            raise ValueError("Invalid frozen player forecast digest")
-        scorepath=ledger/"scores"/f"{key}.json"
-        if scorepath.exists():
-            continue
+        key=_safe_index(index)
         forecast=_read_forecast(ledger,key)
         target=forecast["metadata"]["gameweek"]
         if forecast["metadata"]["season"]!=season or index.name!=f"{target:02}.json":
             raise ValueError("Player index does not match forecast")
+        scorepath=ledger/"scores"/f"{key}.json"
+        if scorepath.exists() or scorepath.is_symlink():
+            verify_player_score(ledger, key, forecast, scorepath)
+            continue
         event=events.get(target)
         if event is None or event["data_checked"] is not True or event["finished"] is not True:
             continue
-        live, when, effective=load(f"event/{target}/live/")
+        live, when, effective=checked_response(load,f"event/{target}/live/")
         result=score_player_estimates(forecast,event=event,outcomes=json.loads(live),settled_at=min(source,effective).isoformat())
         if result is not None:
             evidence=sha256(live).hexdigest()
-            immutable = {"event":target,"observed_at":when.isoformat(),
+            immutable = {"event":target,"observed_at":when.isoformat(),"effective_at":min(source,effective).isoformat(),
                          "bootstrap_sha256":sha256(raw).hexdigest(),"outcomes_sha256":evidence}
             slim = canonical({"event":event,"source":immutable,"elements":[
                 {"id":r["id"],"stats":{k:r["stats"][k] for k in ("total_points","minutes")}}
@@ -120,31 +155,29 @@ def player_cycle(root, ledger, *, load=fetch):
             report = dict(result,forecast_sha256=key,settlement=immutable,settlement_sha256=final_id)
             if _write_once(scorepath,canonical(report)):
                 scored.append(report)
-    upcoming=[r["id"] for r in events.values() if r["is_next"] is True]
-    if len(upcoming)>1:
-        raise ValueError("Invalid number of upcoming gameweeks")
     stored=None
     if upcoming:
-        index=ledger/"index"/season/f"{upcoming[0]:02}.json"
-        if index.is_file():
-            stored=json.loads(index.read_bytes())["sha256"]
+        index=ledger/"index"/season/f"{upcoming:02}.json"
+        if index.exists() or index.is_symlink():
+            stored=_safe_index(index)
             doc=_read_forecast(ledger,stored)
-            if doc["metadata"]["season"]!=season or doc["metadata"]["gameweek"]!=upcoming[0]:
+            if doc["metadata"]["season"]!=season or doc["metadata"]["gameweek"]!=upcoming:
                 raise ValueError("Frozen player forecast points to another edition")
         else:
             info=build_player_estimates(root,ledger/"bundles",load=load)
-            if info["gameweek"]!=upcoming[0] or info["season"]!=season:
+            if (info["gameweek"]!=upcoming or info["season"]!=season
+                    or instant(info["target_deadline"])!=instant(events[upcoming]["deadline_time"])):
                 raise ValueError("FPL advanced between captures; retry next scheduled check")
             stored=info["json_sha256"]
             src=ledger/"bundles"/stored/"player_estimates.json"
             body=src.read_bytes()
             if src.is_symlink() or sha256(body).hexdigest()!=stored:
                 raise ValueError("Player estimates changed before freezing")
-            if datetime.now(timezone.utc) >= instant(events[upcoming[0]]["deadline_time"]):
+            if datetime.now(timezone.utc) >= instant(events[upcoming]["deadline_time"]):
                 raise ValueError("Player estimates missed the verified deadline")
             _write_once(ledger/"forecasts"/(stored+".json.gz"),gzip.compress(body,mtime=0))
             _write_once(index,canonical({"sha256":stored}))
-    return dict(season=season,next_gameweek=upcoming[0] if upcoming else None,
+    return dict(season=season,next_gameweek=upcoming,
                 frozen_player_estimates_sha256=stored,scored=scored,production_release_enabled=False)
 
 

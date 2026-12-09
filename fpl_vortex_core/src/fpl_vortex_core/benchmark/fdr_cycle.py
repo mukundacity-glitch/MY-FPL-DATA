@@ -240,7 +240,22 @@ def cycle(root, ledger, *, settle_only=False, load_capture=capture, bundles=None
         report = read_frozen(forecast_id,ledger)
         for horizon in HORIZONS:
             path = ledger/"scores"/f"{forecast_id}-{horizon}.json"
-            if path.exists():
+            if path.exists() or path.is_symlink():
+                if path.is_symlink() or not path.is_file():
+                    raise ValueError("Invalid frozen FDR score file")
+                existing = json.loads(path.read_bytes())
+                digest = existing.get("settlement_sha256")
+                if not isinstance(digest, str) or not HASH.fullmatch(digest):
+                    raise ValueError("Invalid frozen FDR score settlement identity")
+                source = ledger/"sources"/f"{digest}.json.gz"
+                if source.is_symlink() or not source.is_file():
+                    raise ValueError("Frozen FDR score settlement missing")
+                body = source.read_bytes()
+                if _digest(body) != digest:
+                    raise ValueError("Frozen FDR score settlement changed")
+                if canonical(evaluate(report, json.loads(gzip.decompress(body)),
+                                      settlement_sha256=digest, horizon=horizon)) != canonical(existing):
+                    raise ValueError("Frozen FDR score failed independent recalculation")
                 continue
             receipt=evaluate(report,captured,settlement_sha256=capture_id,horizon=horizon)
             if receipt is not None:

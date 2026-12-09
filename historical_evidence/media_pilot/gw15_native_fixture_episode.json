@@ -1,0 +1,38 @@
+{
+  "scope": "private_visual_only",
+  "production_release_enabled": false,
+  "forecast_sha256": "5075575abfc88ad20cebee92a516d1dc341a4b56ce824bdf60c19f37d9662772",
+  "source_sha256": "958688dc939d35fc3a130a1c34d3b912c448b388c4eba4fd9ba7a11b1aad9f8f",
+  "model": "fdr_archived_strength_raw_v1",
+  "season": "2026-27",
+  "gameweek": 15,
+  "scene_count": 10,
+  "seconds": 60,
+  "decoded_frames": 2400,
+  "width": 3840,
+  "height": 2160,
+  "fps": 40,
+  "checked_bounds": 160,
+  "video_sha256": "47ceb10a3d83d0f5a5b4b91b7ebea6840eccea76faf763e7bed7480140a278f6",
+  "voice_status": "not_rendered_no_substitute",
+  "design_sha256": "6be3ab8f32bdc9742274ee7a1cbe723c7f8db5ed02c2ff7c00daca8206417a19",
+  "logo_sha256": "57f7f25c1c9cd50621db83baa796d88c34f4d6a03714e4dcf54bf16646dcbd9e",
+  "typography_sha256": [
+    "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3",
+    "1b5f2da6f4cadce4c05b9ecebe3a6fcd374eb95ae443605e799f4c3287978939"
+  ],
+  "fixtures": [
+    145,
+    147,
+    148,
+    149,
+    141,
+    142,
+    150,
+    143,
+    144,
+    146
+  ],
+  "checked_motion_samples": 20,
+  "scope_limits": "Private historical FDR shadow visual only; no fresh voice, captions, release or downstream integration."
+}
