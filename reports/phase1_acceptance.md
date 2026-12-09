@@ -64,12 +64,16 @@ bonus inputs and the joined fixture-level feature graph must still be
 verified together on one pre-deadline edition.
 
 
-The [real-data diagnostics](../historical_evidence/phase1_validation/day3_rates_source_diagnostic.json)
-pinned all 52 weekly shot files and covered the 520 league fixtures available
-in the two-season comparison. Of 679 archived players, 409 differed on
-weighted minutes at tolerance 1e-8, with a maximum gap of 306.16. The
-identity join also excluded 441 shots, including four penalties. These
-results do **not** establish Phase 10 input parity. Complete fixture file
-coverage does not guarantee complete player mapping or the original
-historical minute preparation. The research run was rejected and no
-fallback was promoted.
+The [two-season control](../historical_evidence/phase1_validation/day3_rates_source_diagnostic.json)
+pinned all 52 weekly shot files and covered 520 league fixtures. It did not
+match the original weighted minutes for 409 players. The identity join also
+excluded 441 shots, including four penalties, across that wider dataset.
+
+**The original archived player-rate input scope is now verified.** Restricting
+that exact comparison to 2026/27 GW1–14 reproduced all six fields for all 679
+players (4,074 comparisons), with the largest absolute difference
+2.28e-13 in effective minutes. See the [paired scope receipt](../historical_evidence/phase1_validation/day3_rates_source_scope.json).
+The wider run is a sensitivity control, not an unexplained parity failure.
+The observed scope applies to this archived edition only; it is not proof of
+a universal production setting, of a fresh V3 forecast, or of the remaining
+fixture, BPS and availability joins. The production gate remains closed.
