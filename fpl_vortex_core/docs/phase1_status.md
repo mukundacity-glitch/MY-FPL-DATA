@@ -1,5 +1,11 @@
 # Phase 1 execution status
 
+> Current scope (Dec 9): Phase 1 owns verified shared math plus saved
+> narration and presentation settings. Audio generation and full-length
+> voice QA are the responsibility of each future consumer repo at run
+> time; earlier audio acceptance notes below are historical, not gates.
+
+
 Only this master-engine branch is in scope. No downstream changes or merges.
 
 - Preserve original brand gold #CDA228, green #84D21C, cyan #14BFD1 and source-derived voice profiles.
@@ -553,3 +559,32 @@ Final regression for this checkpoint: 263 shared-core tests, 39 repository
 tests, and six independent-data tests (**308 passing**). Original model
 references, production workflows, other repositories and the Phase 2 lock
 are unchanged.
+
+### Shared settings and recovered long horizons
+
+- The saved, read-only presentation contract packages the original Ryan
+  settings, five FDR color bands, font families, and 4K heading/caption sizes.
+  It does not synthesize narration, render media, run GitHub workflows, or
+  migrate any repo. See [the consumer contract](shared_math_contract.md).
+- Recovered the Dec 7 original FPL timetable with all 380 source records and
+  pinned its canonical hash to the producer manifest. Its 240 upcoming
+  fixtures match the authenticated Day 1 V2.2 player forecast. The archived
+  analytical export packages 3,395 rows covering 1, 3, 5, 6 and 8 gameweeks:
+  636 players have complete projection inputs and 43 are explicitly blocked
+  in each horizon. Expected goals sum the original penalty and nonpenalty
+  model values; expected assists use the original analytical assist
+  component (three points per assist). No unavailable values, percentile
+  sums or later roster updates were inferred. These figures are historical
+  comparisons, not current V3 or permission for a transfer decision.
+- Remaining math validation: the selected Day 3 V3 original forecast still
+  needs a verified generation from fresh inputs. Read-only inspection found
+  that the original Day 3 runner compiles only under its verification mode
+  and runs media under its normal mode; the available model-only runner is
+  Day 1, not Day 3. No external run was started. The original six-week
+  Wildcard optimizer still lacks a matching timestamped player eligibility
+  feed; the recovered timetable is not a player roster. Full-length audio
+  is explicitly out of scope, not a reason to hold the math work.
+
+This settings-and-math revision passed 312 regression tests (267 shared-core,
+39 original repository, six independent-data). No audio was generated, no
+external TTS request was made, and no publishing workflows changed.

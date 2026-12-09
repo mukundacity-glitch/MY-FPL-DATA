@@ -79,3 +79,22 @@ evidence. No external challenger can replace an incumbent merely by being
 available. For data-only historical research, the OpenFootball warehouse
 contains final team match results, not FPL player points, odds, availability
 or authoritative historical deadlines.
+
+### Saved presentation settings (no media generation)
+
+The settings are portable configuration, not media or publishing approval.
+From the root, run:
+
+```bash
+PYTHONPATH=fpl_vortex_core/src python -m fpl_vortex_core.contracts.presentation
+```
+
+The command returns a digested JSON document with the saved FDR palette,
+cascading font families, native 4K title/section/card/table/caption sizes
+(100/72/54/44/36 px), safe zones and exact narration profiles. The existing
+design and voice source files remain the only values to edit; the bundle
+reads both rather than duplicating them. This command never contacts a
+voice provider or changes another repo. When a consumer is explicitly
+migrated, its own GitHub workflow can generate audio using the chosen shared
+profile; Phase 1 records settings only. Native 4K sizes are not an approval
+of text size/layout in 9:16 formats.
