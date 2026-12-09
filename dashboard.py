@@ -265,17 +265,19 @@ def graphic(path,p,media=None,*,allow_incomplete_preview=False):
         render_publishable(path,p.get('day3_fixture') or {},ROOT/'.media-cache'); return
     if p['kind']=='price_watch':
         render_price_watch(path,p,media,ROOT/'assets',allow_incomplete_preview=allow_incomplete_preview); return
-    p=social_panel(p); media=media or {}; rows=p['rows']; headers=p['headers']; im=Image.new('RGB',(1600,1120),'#0b0823'); d=ImageDraw.Draw(im)
-    d.rounded_rectangle((12,12,1588,1108),radius=28,outline='#883eff',width=4)
-    logo=Image.open(ROOT/'assets/logo.png').convert('RGB'); logo.thumbnail((350,95)); im.paste(logo,(32,25)); fit_text(d,p['title'],410,57,1145,46,bold=True); fit_text(d,p['subtitle'],410,111,1145,21,'#d6c9ff')
+    from design_system.theme import enabled, palette
+    theme = palette() if enabled() else {}
+    p=social_panel(p); media=media or {}; rows=p['rows']; headers=p['headers']; im=Image.new('RGB',(1600,1120),theme.get('canvas_primary','#0b0823')); d=ImageDraw.Draw(im)
+    d.rounded_rectangle((12,12,1588,1108),radius=28,outline=theme.get('primary_accent','#883eff'),width=4)
+    logo=Image.open(ROOT/'assets/logo.png').convert('RGB'); logo.thumbnail((350,95)); im.paste(logo,(32,25)); fit_text(d,p['title'],410,57,1145,46,bold=True); fit_text(d,p['subtitle'],410,111,1145,21,theme.get('secondary','#d6c9ff'))
     weights=[2.8 if h=='Player' else 2.5 if h=='Club' else 2.25 if h in ('Section','Insight') else 1.4 if h in ('Status','Coverage','Forecast source') or h.startswith('GW') else .8 if h=='Rank' else 1 for h in headers]; scale=1520/sum(weights); widths=[w*scale for w in weights]; xs=[40];
     for w in widths[:-1]: xs.append(xs[-1]+w)
-    d.rounded_rectangle((32,157,1568,214),radius=12,fill='#5425a8')
+    d.rounded_rectangle((32,157,1568,214),radius=12,fill=theme.get('elevated_surface','#5425a8'))
     for x,w,h in zip(xs,widths,headers): fit_text(d,h,x+8,185,w-12,23,bold=True)
-    if not rows: fit_text(d,'NO VERIFIED DATA — DO NOT POST',130,510,1340,44,'#d6c9ff',True)
+    if not rows: fit_text(d,'NO VERIFIED DATA — DO NOT POST',130,510,1340,44,theme.get('secondary','#d6c9ff'),True)
     row_h=min(62,790/max(1,len(rows))); club_idx=headers.index('Club') if 'Club' in headers else None
     for i,row in enumerate(rows):
-        y=225+i*row_h; d.rounded_rectangle((32,y,1568,y+row_h-4),radius=7,fill='#191534' if i%2==0 else '#231c45')
+        y=225+i*row_h; d.rounded_rectangle((32,y,1568,y+row_h-4),radius=7,fill=theme.get('card_surface','#191534') if i%2==0 else theme.get('elevated_surface','#231c45'))
         for j,(x,w,v) in enumerate(zip(xs,widths,row)):
             image=None
             if headers[j]=='Club': image=media.get(('club',v))
@@ -283,8 +285,8 @@ def graphic(path,p,media=None,*,allow_incomplete_preview=False):
             shift=0
             if image and row_h>=28:
                 image=image.copy(); image.thumbnail((min(54,int(row_h-6)),min(54,int(row_h-6)))); im.paste(image,(int(x+5),int(y+(row_h-image.height)/2)),image); shift=image.width+6
-            fit_text(d,v,x+8+shift,y+row_h/2,w-12-shift,24 if len(rows)<=12 else 20,'#b6ff65' if j==p['metric'] else 'white',j==p['metric'])
-    fit_text(d,'STAY UPDATED · Follow for daily FPL insights!',40,1055,850,24,'#b6ff65',True); footer=Image.open(ROOT/'assets/footer.png').convert('RGB'); footer.thumbnail((630,72)); im.paste(footer,(930,1023)); im.save(path)
+            fit_text(d,v,x+8+shift,y+row_h/2,w-12-shift,24 if len(rows)<=12 else 20,theme.get('primary_accent','#b6ff65') if j==p['metric'] else 'white',j==p['metric'])
+    fit_text(d,'STAY UPDATED · Follow for daily FPL insights!',40,1055,850,24,theme.get('primary_accent','#b6ff65'),True); footer=Image.open(ROOT/'assets/footer.png').convert('RGB'); footer.thumbnail((630,72)); im.paste(footer,(930,1023)); im.save(path)
 
 def write_workbook(path,reports):
     """XlsxWriter is the dependency used by the standalone GitHub runner."""
