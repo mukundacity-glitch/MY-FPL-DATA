@@ -1,0 +1,77 @@
+{
+  "all_source_fixtures": 3800,
+  "held_out_seasons": [
+    "2024-25",
+    "2025-26"
+  ],
+  "holdout": {
+    "expanding_league_poisson": {
+      "fixtures": 760,
+      "goals_rmse": 1.184139714914557,
+      "wdl_brier": 0.6548779515960959,
+      "wdl_log_loss": 1.080904345576352
+    },
+    "shrunk_team_poisson": {
+      "fixtures": 760,
+      "goals_rmse": 1.16150457064454,
+      "wdl_brier": 0.6366181705443021,
+      "wdl_log_loss": 1.0567940404469802
+    },
+    "validation_selected_blend": {
+      "fixtures": 760,
+      "goals_rmse": 1.1563367043138437,
+      "wdl_brier": 0.6335118454822348,
+      "wdl_log_loss": 1.051823052317937
+    }
+  },
+  "holdout_by_season": {
+    "2024-25": {
+      "fixtures": 380,
+      "goals_rmse": 1.2055288264412019,
+      "wdl_brier": 0.6288020466520777,
+      "wdl_log_loss": 1.0451166449404692
+    },
+    "2025-26": {
+      "fixtures": 380,
+      "goals_rmse": 1.1049567394726827,
+      "wdl_brier": 0.638221644312392,
+      "wdl_log_loss": 1.0585294596954051
+    }
+  },
+  "initial_fit_seasons": [
+    "2016-17",
+    "2017-18",
+    "2018-19",
+    "2019-20",
+    "2020-21",
+    "2021-22"
+  ],
+  "limitations": [
+    "Only team scorelines, not player forecasts or rule scoring",
+    "Assumes results become observable by the following match day; historical delivery receipts unavailable",
+    "No same-date scores used; no closing odds, retrospective xG, or claimed past FPL deadline snapshots",
+    "Same rows for the simple comparators; original FDR is not reproduced over these older seasons",
+    "Selection is research-only; no model is promoted"
+  ],
+  "mode": "research_only_team_results_date_ordered",
+  "production_release_enabled": false,
+  "promotion_allowed": false,
+  "reference_method": "https://doi.org/10.1111/1467-9876.00065",
+  "selected": {
+    "league_weight": 0.09999999999999998,
+    "local_weight": 0.9,
+    "low_score_rho": 0.0,
+    "objective": "validation wdl log loss"
+  },
+  "validation_seasons": [
+    "2022-23",
+    "2023-24"
+  ],
+  "validation_selected": {
+    "fixtures": 760,
+    "goals_rmse": 1.2671357606566294,
+    "wdl_brier": 0.5825440709401603,
+    "wdl_log_loss": 0.9800359911798368
+  },
+  "warmup_replay_fixtures": 2270
+}

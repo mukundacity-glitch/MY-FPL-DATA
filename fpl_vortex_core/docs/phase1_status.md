@@ -392,3 +392,67 @@ archive and original FDR replay files). The raw source distributions stay in
 the read-only archive. This branch contains the code and verified receipts,
 not private manager records. The read-only consumer API verifies both formats
 against the intended immutable content digest.
+
+### Unified math and broader historical evidence
+
+- The first single selected engine is `fpl_vortex_core.master`, profile
+  `vortex-master-shadow-v1`. It joins **one original Day 3 V3 forecast
+  generation** across the team and player stages; the independent 2026/27
+  roster and schedule were already captured before that forecast. It rejects
+  mixed generations, model identities, future outcomes and corrupted exports.
+  The selected original WC/FH acquisition uses only the selected V3 player
+  projections. The generic, non-personal Free Hit draft was £100.0m in a
+  3-4-3, 66.6110 captain-adjusted xPts. A separate exhaustive search checked
+  550 legal XIs in that selected squad; it does not establish global squad
+  optimality or live predictive accuracy. Read-back verified 3,395 player
+  fixture rows, 679 player-GW rows, 1,358 player horizon rows, 480 team-fixture
+  sides and 100 team horizon rows in JSON and typed Parquet.
+- Independently replayed all 3,395 original Day 3 V3 player return distributions
+  using the pinned kernel, original inputs, 1,600 draws per fixture and the
+  recovered current-season role-history path, matching every compared field.
+  The archived Dec 7 Day 1 V2.2 package is **separate**: all 15,264 ready goal/assist allocations,
+  analytical xPts and fixture distributions reproduced using the separately
+  pinned two-season role-history path. The other 1,032 rows were explicitly
+  blocked by the original source and were not filled. This does not
+  prove every upstream data collector or forecast-builder stage can run live.
+- Internal-source audit rehashed 130 files (121 unique, nine duplicate pairs)
+  without copying known duplicates. See the internal math inventory for any
+  remaining gaps. Website chip scheduling matched the pinned TypeScript; the
+  workbench is not a measured multiweek manager-decision backtest.
+- The licensed OpenFootball outcome archive contains **3,800 actual Premier
+  League results over ten completed seasons, 2016/17–2025/26**, and 34 club
+  identities. It can materialize an offline SQLite warehouse with provenance.
+  It's team results only, not a ten-season FPL player feature dataset. Weights
+  fit on 2022/23–2023/24 after six earlier seasons; the 760 held-out fixtures
+  in 2024/25–2025/26 gave W/D/L log loss **1.05182** for the selected blend,
+  **1.05679** for simple team Poisson and **1.08090** for venue/league Poisson.
+  Validation selected zero Dixon–Coles correction. This compares research
+  baselines, not unobserved ten-season Vortex/FPL Review/OpenFPL predictions.
+  No challenger was promoted.
+- On the separate 11-gameweek internal FDR replay, the chronological fit/
+  embargo/holdout check did not beat the better venue comparator. The
+  pre-registered player/decision promotion criteria are unchanged. See the
+  external method and rights audits: licensing alone does not unlock matched,
+  leakage-free player histories. FPL Review's public methodology was reviewed,
+  with no proprietary source or data copied.
+- The shared brand palette and exact Ryan voice profiles remain pinned. The
+  available short private Ryan pilots, graphics and 60-second native 4K
+  animation are approval samples, not full narrated acceptance. The existing
+  team/player refresh and accuracy check remains isolated; no publication,
+  downstream migration or other repository change is enabled.
+
+Remaining engineering: reproducible live feature ingestion and model generation
+for the entire selected profile, exact parity on the remaining consumer
+kernels and original manager/chip inputs, wider authorized player history and
+seasonal scoring contracts, and full-length narrated end-to-end validation.
+Statistical challenger promotion is separate from this list; the shared
+engine does not wait for a challenger to win or for the next gameweek.
+
+Acceptance test run: **277 passing** (232 shared-core, 39 original repository,
+six independent-data tests). This includes the actual authorized V3 source
+folder, the 36 pinned historical replay inputs, the verified ten-season
+warehouse database, no-same-day-outcome leakage, corrupted file rejection
+and the selected Master Engine’s JSON/Parquet consumer read-back. In
+addition, the full V2.2 and V3 numerical replays were executed independently
+against their actual source receipts. The Branch-only changes neither add
+nor enable a publishing workflow.

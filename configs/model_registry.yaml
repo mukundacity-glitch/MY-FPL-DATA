@@ -56,5 +56,12 @@
       "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
       "production_eligible": false
     }
-  ]
+  ],
+  "selected_shadow_profile": {
+    "id": "vortex-master-shadow-v1",
+    "implementation": "fpl_vortex_core.master:PROFILE",
+    "policy": "Use only the named shared component choices. Internal references and external challengers cannot silently substitute.",
+    "auto_promote": false,
+    "downstream_migration_enabled": false
+  }
 }

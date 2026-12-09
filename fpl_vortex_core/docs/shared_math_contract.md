@@ -53,3 +53,29 @@ Readiness for live downstream use is a separate gate: validate the current
 consumer's required models and input sources, reject stale and mixed editions,
 then migrate that consumer explicitly. No consumer should silently replace a
 missing current verified package with past figures or a research model.
+
+## Single selected Master Engine
+
+New consumers should start with the **single** versioned read contract
+`fpl_vortex_core.master.read(path, expected_sha256=...)`. It verifies the
+content-addressed JSON and every typed Parquet table. It returns one selected
+Vortex snapshot; readers do not select or substitute local model formulas.
+
+The current shadow profile uses the owner’s original **Day 3 V3** player
+forecasts and their matching Vortex team goal, FDR and probability stages.
+It checks the precise common fixture-generation timestamp and official
+deadline. The selected player projections feed the original WC/FH Free Hit
+solver. Captaincy, chip multipliers and transfer deductions are available
+through the same season-specific rules. An untouched internal V2.2 Day 1
+pipeline and other models remain comparison/rollback references, not fallback
+paths. These choices are engineering defaults for a coherent shadow run, not
+claims of statistical superiority or permission to upgrade production.
+
+A separate [external data audit](external_data_audit.md) and
+[external mathematical code audit](external_math_audit.md) describe rights
+and candidate methods. [Internal inventory](internal_math_inventory.md)
+lists what is already preserved and what still lacks dependency or parity
+evidence. No external challenger can replace an incumbent merely by being
+available. For data-only historical research, the OpenFootball warehouse
+contains final team match results, not FPL player points, odds, availability
+or authoritative historical deadlines.

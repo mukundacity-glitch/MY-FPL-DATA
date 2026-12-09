@@ -1,6 +1,7 @@
 {
   "archived_forecast_at": "2026-12-08T08:49:44.233207+00:00",
-  "content_address": "1e622e48fb34bce656c37f54999d74a24dcc5dc9c19c3492e0fb8a5dd66d6726",
+  "content_address": "6dcb464dd70d468432354025a9758a3300ceeed106d9742c7cbf9213360c4ee4",
+  "fixture_generated_at": "2026-12-08T08:42:33.050545+00:00",
   "forecast_snapshot_id": "2026-27_GW15_20261208T084945294925Z_167db30cce",
   "gameweek": 15,
   "horizon_quantiles_available": false,
@@ -37,8 +38,8 @@
       "rows": 3395
     },
     "player_gameweek": {
-      "json_sha256": "7fd374c6feda19c78c83e229194f9ce75ced6957f4b3723885367c0330bdf26b",
-      "parquet_sha256": "379a3942196f0a253da0b4e178155bb0f26d373c9cba3fcdcfa16cf1bc55cdcd",
+      "json_sha256": "23c7f031a408d52253b32faf23acf064654b093c04df073068fca7e637a0bd10",
+      "parquet_sha256": "30555d66c0054c69f63dd5c80a0538cdcffe520aecfd75ae9bf6c4980d45cafa",
       "rows": 679
     },
     "player_horizon": {

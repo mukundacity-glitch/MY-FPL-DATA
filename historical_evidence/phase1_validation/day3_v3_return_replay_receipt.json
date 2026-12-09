@@ -1,0 +1,19 @@
+{
+  "snapshot_id": "2026-27_GW15_20261208T084945294925Z_167db30cce",
+  "fixture_rows": 3395,
+  "compared_rows": 3395,
+  "excluded_missing_role_rows": 0,
+  "mismatch_rows": 0,
+  "matched_rows": 3395,
+  "support_independent_rows": 2470,
+  "matched_positive_minutes": 1880,
+  "mismatch_fields": {},
+  "draws_per_player_fixture": 1600,
+  "fields_per_row": 9,
+  "outcome": "MATCHED_COMPARED_ROWS",
+  "upstream_feature_builder_replayed": false,
+  "core_commit": "268c38a3bf71f12c6fd8bc617e6a5f32ed0f91d2",
+  "role_blob_map_sha256": "b11fd7fb0b5664f375463f1a7c37b7e438477676811856476a27f64ad941778c",
+  "role_observations": 7304,
+  "role_source_is_inferred_predeadline_commit": true
+}
