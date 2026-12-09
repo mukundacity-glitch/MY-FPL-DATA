@@ -81,6 +81,24 @@ class InputBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             bundle.assemble(data, season="2026-27", gameweek=15, now=self.now)
 
+    def test_auto_edition_is_derived_from_the_single_capture(self):
+        from unittest.mock import Mock
+        actual = bundle.assemble
+        def frozen(src, *, season, gameweek):
+            self.assertEqual((season, gameweek), ("2026-27", 15))
+            return actual(src, season=season, gameweek=gameweek, now=self.now)
+        readback = bundle.verify
+        def verified(path, *, season, gameweek):
+            return readback(path, season=season, gameweek=gameweek, now=self.now)
+        capture = Mock(return_value=source())
+        with tempfile.TemporaryDirectory() as temp, patch.object(bundle, "assemble", side_effect=frozen), patch.object(bundle, "verify", side_effect=verified):
+            with self.assertRaisesRegex(ValueError, "both"):
+                bundle.generate(Path(temp) / "invalid", season="2026-27", capture=capture)
+            capture.assert_not_called()
+            report = bundle.generate(Path(temp) / "auto", capture=capture)
+            self.assertEqual((report["season"], report["gameweek"]), ("2026-27", 15))
+            capture.assert_called_once()
+
     def test_atomic_output_and_hash_validation(self):
         from unittest.mock import Mock
         actual = bundle.assemble

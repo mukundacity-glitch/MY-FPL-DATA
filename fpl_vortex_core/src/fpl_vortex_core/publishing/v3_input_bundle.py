@@ -119,11 +119,15 @@ def verify(path, *, season, gameweek, now=None):
     return receipt
 
 
-def generate(output, *, season, gameweek, capture=capture_role_inputs):
+def generate(output, *, season=None, gameweek=None, capture=capture_role_inputs):
     output = Path(output)
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new snapshot directory")
+    if (season is None) != (gameweek is None):
+        raise ValueError("Specify both season and gameweek, or derive both from the same capture")
     src = capture(include_recent_minutes=True, include_bps_history=True, include_phase10_availability=True)
+    if season is None:
+        season, gameweek = src["day3_bps"]["season"], src["target_gw"]
     files, receipt = assemble(src, season=season, gameweek=gameweek)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".v3-inputs-") as tmp:
@@ -139,11 +143,17 @@ def generate(output, *, season, gameweek, capture=capture_role_inputs):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--season", required=True)
-    cli.add_argument("--gameweek", type=int, required=True)
+    cli.add_argument("--season")
+    cli.add_argument("--gameweek", type=int)
+    cli.add_argument("--auto", action="store_true", help="Derive the edition from the one coherent official capture")
     cli.add_argument("--output", required=True, type=Path)
     cli.add_argument("--verify-only", action="store_true")
     args = cli.parse_args()
+    if args.auto:
+        if args.verify_only or args.season is not None or args.gameweek is not None:
+            cli.error("--auto is for generation without an explicit edition")
+    elif args.season is None or args.gameweek is None:
+        cli.error("Specify --season and --gameweek, or --auto")
     function = verify if args.verify_only else generate
     result = function(args.output, season=args.season, gameweek=args.gameweek)
     print(f"Verified {result['players']} player input rows for GW{result['gameweek']}. No forecast or release was produced.")
