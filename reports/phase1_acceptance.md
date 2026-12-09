@@ -62,3 +62,14 @@ penalties. Official role evidence, club context and these isolated math
 stages are not a complete fresh selected forecast; availability features,
 bonus inputs and the joined fixture-level feature graph must still be
 verified together on one pre-deadline edition.
+
+
+The [real-data diagnostics](../historical_evidence/phase1_validation/day3_rates_source_diagnostic.json)
+pinned all 52 weekly shot files and covered the 520 league fixtures available
+in the two-season comparison. Of 679 archived players, 409 differed on
+weighted minutes at tolerance 1e-8, with a maximum gap of 306.16. The
+identity join also excluded 441 shots, including four penalties. These
+results do **not** establish Phase 10 input parity. Complete fixture file
+coverage does not guarantee complete player mapping or the original
+historical minute preparation. The research run was rejected and no
+fallback was promoted.
