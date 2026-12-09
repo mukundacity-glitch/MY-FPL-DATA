@@ -1,0 +1,29 @@
+{
+  "status": "incomplete",
+  "sources": {
+    "football_data": {
+      "status": "verified",
+      "receipt": {
+        "source": "football_data_settled_outcomes",
+        "source_url": "https://football-data.co.uk/mmz4281/2526/E0.csv",
+        "retrieved_at": "2026-12-09T02:50:54.978616+00:00",
+        "source_sha256": "3e3a8352f9ada6789c508d6ca184424421fed56a30400904a4a327c583407e62",
+        "season": "2025-26",
+        "league": "EPL",
+        "scope": "supplementary_research_only",
+        "feature_pre_deadline_verified": false,
+        "production_release_enabled": false,
+        "model_promotion_allowed": false,
+        "research_sha256": "cc922e76872f2055a9a63c2dfc126db3a2382ea85a30da2644febf153dc09e5a",
+        "rows": 380
+      }
+    },
+    "understat": {
+      "status": "unavailable",
+      "reason": "Understat did not return fixture JSON (maintenance or endpoint unavailable)"
+    }
+  },
+  "paid_actor_called": false,
+  "production_release_enabled": false,
+  "checked_at": "2026-12-09T02:50:58.056193+00:00"
+}
