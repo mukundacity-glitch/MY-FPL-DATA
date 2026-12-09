@@ -1,0 +1,61 @@
+name: Prepare private selected V3 inputs (no publishing)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/v3-private-input-preview.yml'
+      - 'fpl_vortex_core/src/fpl_vortex_core/publishing/v3_input_bundle.py'
+      - 'fpl_vortex_core/src/fpl_vortex_core/adapters/day3_phase10_availability.py'
+      - 'fpl_vortex_core/src/fpl_vortex_core/ingestion/original_day3_feature_evidence.py'
+      - 'fpl_vortex_core/tests/test_v3_input_bundle.py'
+  workflow_dispatch:
+    inputs:
+      season:
+        description: Official FPL season (for example 2026-27)
+        required: true
+        type: string
+      gameweek:
+        description: Exact next official gameweek
+        required: true
+        type: number
+permissions:
+  contents: read
+concurrency:
+  group: private-v3-input-preview
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: fpl_vortex_core/src:.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e './fpl_vortex_core[fdr]'
+      - name: Verify selected input contracts
+        run: |
+          python -m unittest discover -s fpl_vortex_core/tests -p test_v3_input_bundle.py -v
+          python -m unittest discover -s fpl_vortex_core/tests -p test_day3_phase10_availability.py -v
+      - name: Capture and verify one fresh official snapshot
+        if: github.event_name == 'workflow_dispatch' && github.event.repository.private
+        env:
+          TARGET_SEASON: ${{ inputs.season }}
+          TARGET_GAMEWEEK: ${{ inputs.gameweek }}
+        run: |
+          set -euo pipefail
+          python -m fpl_vortex_core.publishing.v3_input_bundle \
+            --season "$TARGET_SEASON" --gameweek "$TARGET_GAMEWEEK" --output "$RUNNER_TEMP/v3-input-preview"
+          python -m fpl_vortex_core.publishing.v3_input_bundle \
+            --season "$TARGET_SEASON" --gameweek "$TARGET_GAMEWEEK" --output "$RUNNER_TEMP/v3-input-preview" --verify-only
+      - name: Retain inputs privately (not a forecast release)
+        if: github.event_name == 'workflow_dispatch' && github.event.repository.private
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-model-inputs-only
+          path: ${{ runner.temp }}/v3-input-preview/
+          if-no-files-found: error
+          retention-days: 3

@@ -1,0 +1,74 @@
+from datetime import datetime, timezone
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from fpl_vortex_core.publishing import v3_input_bundle as bundle
+
+
+def source():
+    return {
+        "snapshot_id": "a"*64, "stage": "OFFICIAL_DAY3_ROLE_INPUTS_ONLY", "target_gw": 15,
+        "cutoff": "2026-12-09T20:00:00Z", "deadline": "2026-12-12T13:30:00Z",
+        "source_sha256": {"bootstrap-static/": "b"*64, "fixtures/": "c"*64},
+        "day3_bps": {"season": "2026-27"}, "history_gws": [14], "unknown_role_count": 0,
+        "rows": [{"player_id": 10, "player_code": 123, "team_id": 1, "phase10_availability_probability": .75},
+                 {"player_id": 20, "player_code": 456, "team_id": 2, "phase10_availability_probability": 1.}],
+        "target_fixtures": [{"id": 141, "team_h": 1, "team_a": 2, "kickoff_time": "2026-12-12T15:00:00Z"}],
+    }
+
+
+class InputBundleTests(unittest.TestCase):
+    def setUp(self):
+        self.fake_bps = patch.object(bundle, "evaluate", return_value=(b'{"123":{},"456":{}}', {"input_rows": 2}))
+        self.fake_bps.start()
+        self.addCleanup(self.fake_bps.stop)
+        self.now = datetime(2026, 12, 9, 20, 10, tzinfo=timezone.utc)
+
+    def test_one_verified_capture_not_production(self):
+        files, receipt = bundle.assemble(source(), season="2026-27", gameweek=15, now=self.now)
+        self.assertEqual(set(files), set(bundle.FILES))
+        self.assertEqual(receipt["players"], 2)
+        self.assertFalse(receipt["production_release_enabled"])
+        self.assertFalse(receipt["forecast_recomputed"])
+
+    def test_wrong_edition_or_after_deadline_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "requested|Requested"):
+            bundle.assemble(source(), season="2026-27", gameweek=16, now=self.now)
+        with self.assertRaisesRegex(ValueError, "requested|Requested"):
+            bundle.assemble(source(), season="2026-27", gameweek=15,
+                            now=datetime(2026, 12, 13, tzinfo=timezone.utc))
+
+    def test_different_roster_and_invalid_fixtures_rejected(self):
+        with patch.object(bundle, "evaluate", return_value=(b'{"123":{},"789":{}}', {"input_rows": 2})):
+            with self.assertRaisesRegex(ValueError, "different rosters"):
+                bundle.assemble(source(), season="2026-27", gameweek=15, now=self.now)
+        bad = source()
+        bad["target_fixtures"][0]["team_a"] = 199
+        with self.assertRaisesRegex(ValueError, "fixture"):
+            bundle.assemble(bad, season="2026-27", gameweek=15, now=self.now)
+
+    def test_atomic_output_and_hash_validation(self):
+        from unittest.mock import Mock
+        actual = bundle.assemble
+        def frozen(src, *, season, gameweek):
+            return actual(src, season=season, gameweek=gameweek, now=self.now)
+        capture = Mock(return_value=source())
+        readback = bundle.verify
+        def verified(path, *, season, gameweek):
+            return readback(path, season=season, gameweek=gameweek, now=self.now)
+        with tempfile.TemporaryDirectory() as temp, patch.object(bundle, "assemble", side_effect=frozen), \
+                patch.object(bundle, "verify", side_effect=verified):
+            dest = Path(temp) / "snapshot"
+            report = bundle.generate(dest, season="2026-27", gameweek=15, capture=capture)
+            capture.assert_called_once_with(include_recent_minutes=True, include_bps_history=True,
+                                            include_phase10_availability=True)
+            self.assertEqual(report, bundle.verify(dest, season="2026-27", gameweek=15))
+            with self.assertRaisesRegex(ValueError, "new snapshot"):
+                bundle.generate(dest, season="2026-27", gameweek=15, capture=capture)
+            with self.assertRaisesRegex(ValueError, "Stale"):
+                readback(dest, season="2026-27", gameweek=15, now=datetime(2026, 12, 9, 21, tzinfo=timezone.utc))
+            (dest/"players.json").write_text("[]")
+            with self.assertRaisesRegex(ValueError, "changed"):
+                bundle.verify(dest, season="2026-27", gameweek=15)
