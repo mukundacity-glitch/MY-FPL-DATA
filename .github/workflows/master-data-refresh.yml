@@ -1,0 +1,146 @@
+name: FPL DATA refresh
+run-name: FPL DATA refresh · ${{ github.event_name }} · ${{ inputs.request_id || 'scheduled' }}
+
+on:
+  schedule:
+    - cron: '0 3,15 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Optional consumer correlation ID
+        type: string
+        required: false
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/master-data-refresh.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-fpl-data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      PYTHONPATH: fpl_vortex_core/src:.
+      EXPORT_REF: master-engine/phase-1-scaffold
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master-engine/phase-1-scaffold
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install existing master-engine dependencies
+        run: python -m pip install -e './fpl_vortex_core[fdr]'
+      - name: Check existing data and export contracts
+        run: |
+          set -euo pipefail
+          for test in player_statistics remaining_season v3_player_context team_statistics workbook_views; do
+            python -m unittest discover -s fpl_vortex_core/tests -p "test_${test}.py"
+          done
+      - name: Capture coherent observations and refresh verified catalog exports
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import gzip
+          import json
+          import os
+          import shutil
+          from datetime import datetime, timezone, timedelta
+          from hashlib import sha256
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from fpl_vortex_core.ingestion.official_team_feed import ROUTES, coherent_pair, fetch
+          from fpl_vortex_core.ingestion.point_in_time import instant
+          from fpl_vortex_core.publishing import player_statistics as ps, remaining_season as rs
+          from fpl_vortex_core.publishing import team_statistics as ts, v3_player_context as ctx
+
+          root = Path.cwd()
+          pair = dict(zip(ROUTES, coherent_pair(fetch), strict=True))
+          research = rs.build(root, load=pair.__getitem__)
+          events = {}
+          stats = ps.capture(live_load=pair.__getitem__, settled_sink=events)
+          observed = json.loads(ps.canonical(stats))
+          context = ctx.compose(observed, research)
+          history = lambda route: fetch(route, max_source_age=int(ts.HISTORY_AGE.total_seconds()))
+          clubs = ts.build(root, json.loads(pair["bootstrap-static/"][0]),
+                           json.loads(pair["fixtures/"][0]), events, stats, research,
+                           history_load=history)
+          context["club_statistics"] = clubs
+          context["metadata"]["club_statistics"] = clubs["metadata"]
+          now = datetime.now(timezone.utc)
+          if now >= instant(research["metadata"]["target_deadline"]):
+              raise ValueError("Target deadline crossed during refresh")
+          if now - min(source[2] for source in pair.values()) > timedelta(minutes=30):
+              raise ValueError("Official source capture expired during refresh")
+          if research["metadata"]["production_release_enabled"] is not False:
+              raise ValueError("Research export must not be substituted for selected forecasts")
+          with TemporaryDirectory() as temp:
+              stage = Path(temp)
+              pointer = ps.export(stats, stage / "players")
+              verified = ps.verify_export(stage / "players")
+              raw = (stage / "players" / pointer["bundle_sha256"] / "player_statistics.json").read_bytes()
+              compressed = gzip.compress(raw, mtime=0)
+              receipt = dict(verified["metadata"])
+              receipt.pop("non_null_counts")
+              receipt.update(bundle_sha256=pointer["bundle_sha256"], csv_sha256=pointer["files"]["csv"],
+                             gzip_sha256=sha256(compressed).hexdigest())
+              if sha256(gzip.decompress(compressed)).hexdigest() != receipt["bundle_sha256"]:
+                  raise ValueError("Player export checksum mismatch")
+              rs.export(research, stage / "research")
+              rs.verify(stage / "research")
+              ctx.export(context, stage / "context")
+              output = root / "exports"
+              files = {
+                  "player_statistics/latest.json.gz": compressed,
+                  "player_statistics/receipt.json": (json.dumps(receipt, indent=2, sort_keys=True)+"\n").encode(),
+                  "remaining_season/latest.json.gz": (stage / "research/latest.json.gz").read_bytes(),
+                  "remaining_season/receipt.json": (stage / "research/receipt.json").read_bytes(),
+                  "team_statistics/latest.json": (stage / "context/club_statistics.json").read_bytes(),
+                  "team_statistics/latest.csv": (stage / "context/club_statistics.csv").read_bytes(),
+                  "workbook_views/latest.json.gz": (stage / "context/workbook_views.json.gz").read_bytes(),
+              }
+              for relative, body in files.items():
+                  dest = output / relative
+                  if not dest.is_file():
+                      raise ValueError(f"Missing existing catalog product: {relative}")
+                  ps._atomic(dest, body)
+                  if dest.read_bytes() != body:
+                      raise ValueError(f"Export read-back differs: {relative}")
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              print(f"Verified official player and club observations: {receipt['season']} GW{receipt['next_gameweek']}; {receipt['player_count']} players.", file=summary)
+              print(f"Research reference forecasts through GW{research['metadata']['last_gameweek']}; not selected production forecasts.", file=summary)
+              print("No external content delivery, media generation or model promotion.", file=summary)
+          PY
+      - name: Commit only verified catalog products
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- exports/player_statistics/latest.json.gz exports/player_statistics/receipt.json \
+            exports/remaining_season/latest.json.gz exports/remaining_season/receipt.json \
+            exports/team_statistics/latest.json exports/team_statistics/latest.csv \
+            exports/workbook_views/latest.json.gz
+          if git diff --cached --quiet; then
+            echo 'No catalog change; retaining existing edition.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh verified FPL DATA catalog [skip ci]'
+          # Never force-push or overwrite another master's concurrent update.
+          git push origin "HEAD:refs/heads/${EXPORT_REF}"
