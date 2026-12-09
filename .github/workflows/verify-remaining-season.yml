@@ -1,0 +1,44 @@
+name: Verify remaining-season forecast
+on:
+  push:
+    branches: [master-engine/phase-1-scaffold]
+    paths:
+      - '.github/workflows/verify-remaining-season.yml'
+      - 'fpl_vortex_core/src/fpl_vortex_core/publishing/remaining_season.py'
+      - 'fpl_vortex_core/src/fpl_vortex_core/adapters/original_website.py'
+      - 'fpl_vortex_core/src/fpl_vortex_core/adapters/fdr_planner.py'
+      - 'fpl_vortex_core/tests/test_remaining_season.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: remaining-season-forecast-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: fpl_vortex_core/src:.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install -e './fpl_vortex_core[fdr]'
+      - run: python -m unittest discover -s fpl_vortex_core/tests -p test_remaining_season.py
+      - name: Compute and verify the current forecast package
+        run: |
+          python -m fpl_vortex_core.publishing.remaining_season --output /tmp/remaining-season
+          python -m fpl_vortex_core.publishing.remaining_season --output /tmp/remaining-season --verify-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-remaining-season-research
+          path: /tmp/remaining-season/
+          if-no-files-found: error
+          retention-days: 7

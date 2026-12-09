@@ -5,3 +5,7 @@
 player_statistics/*
 !player_statistics/latest.json.gz
 !player_statistics/receipt.json
+!remaining_season/
+remaining_season/*
+!remaining_season/latest.json.gz
+!remaining_season/receipt.json

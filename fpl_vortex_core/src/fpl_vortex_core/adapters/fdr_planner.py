@@ -45,7 +45,7 @@ def _rollup(team, start, horizon, picks, unresolved, unassigned):
     }
 
 
-def plan(root, path, *, expected_sha256, now=None, historical_replay=False, venue_blend=False):
+def plan(root, path, *, expected_sha256, now=None, historical_replay=False, venue_blend=False, through_gameweek=None):
     """Return team rollups; never treat an unknown kickoff or unassigned match as a result."""
     path = Path(path)
     evidence = fdr_archive_evidence(path, expected_sha256=expected_sha256, allow_pending=True)
@@ -58,7 +58,10 @@ def plan(root, path, *, expected_sha256, now=None, historical_replay=False, venu
     fetched = instant(evidence["effective_at"])
     now = instant(now) if now is not None else datetime.now(timezone.utc)
     start = payload["fdr_target_gameweek"]
-    end = min(start + max(HORIZONS) - 1, 38)
+    if through_gameweek is not None and (type(through_gameweek) is not int
+                                         or not start <= through_gameweek <= 38):
+        raise ValueError("Invalid final forecast gameweek")
+    end = through_gameweek or min(start + max(HORIZONS) - 1, 38)
     deadline = instant(payload["target_deadline"])
     if now < observed:
         raise ValueError("Archive comes from the future")

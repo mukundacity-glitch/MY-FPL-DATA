@@ -33,6 +33,7 @@ registerHooks({ resolve(s,ctx,next) {
   return next(s.startsWith('./') && !s.endsWith('.ts') ? s + '.ts' : s,ctx);
 }});
 const {computePlayerXPts,computePositionPriors} = await import('./xpts.ts');
+const {expectedFixturePoints} = await import('./playerModel.ts');
 const p=JSON.parse(readFileSync(0,'utf8'));
 if (p.kind === 'historical-minutes') {
   const {estimateMinutesDistribution}=await import('./minutes.ts');
@@ -41,12 +42,24 @@ if (p.kind === 'historical-minutes') {
 } else {
 const priors=computePositionPriors(p.players);
 const teams=new Map(p.teams.map(t=>[t.id,t]));
-const out=p.players.map(el=>{
-  const bd=computePlayerXPts(el,p.target_gameweek,p.fixtures,teams,p.completed_events,0,priors);
-  return {player_id:el.id,gameweek:p.target_gameweek,xpts:bd.xPts,
+const start = p.target_gameweek;
+function one(el, gw, detailed) {
+  const bd=computePlayerXPts(el,gw,p.fixtures,teams,p.completed_events,gw-start,priors);
+  const result = {player_id:el.id,gameweek:gw,xpts:bd.xPts,
     expected_minutes:bd.fixtureModels.reduce((a,f)=>a+f.minutes.expectedMinutes,0),
     fixture_count:bd.fixtureCount};
-});
+  if (detailed) result.fixtures=bd.fixtureModels.map(f=>{
+    const points=expectedFixturePoints(f);
+    return {fixture_id:f.fixtureId,expected_minutes:f.minutes.expectedMinutes,
+            xg:f.goals90*f.minutes.expectedMinutes/90,
+            xa:f.assists90*f.minutes.expectedMinutes/90,
+            xpts:Object.values(points).reduce((a,v)=>a+v,0)};
+  });
+  return result;
+}
+const out = p.through_gameweek === undefined ? p.players.map(el=>one(el,start,false)) :
+  Array.from({length:p.through_gameweek-start+1},(_,i)=>i+start)
+  .flatMap(gw=>p.players.map(el=>one(el,gw,true)));
 process.stdout.write(JSON.stringify(out));
 }
 """
@@ -97,12 +110,15 @@ class OriginalWebsitePlayer:
         if not teams or not _ids(p["players"], "player"):
             raise ValueError("Missing players or teams")
         _ids(p["fixtures"], "fixture")
+        end = p.get("through_gameweek", gw)
+        if type(end) is not int or not gw <= end <= 38:
+            raise ValueError("Invalid final player forecast gameweek")
         for f in p["fixtures"]:
             if f["team_h"] not in teams or f["team_a"] not in teams or f["team_h"] == f["team_a"]:
                 raise ValueError("Invalid fixture participants")
             if f["event"] is not None and (type(f["event"]) is not int or not 1 <= f["event"] <= 38):
                 raise ValueError("Invalid fixture gameweek")
-            if f["event"] == gw and any(type(f.get(k)) is not int or not 1 <= f[k] <= 5
+            if f["event"] is not None and gw <= f["event"] <= end and any(type(f.get(k)) is not int or not 1 <= f[k] <= 5
                                         for k in ("team_h_difficulty", "team_a_difficulty")):
                 raise ValueError("Invalid fixture difficulty")
         for el in p["players"]:
