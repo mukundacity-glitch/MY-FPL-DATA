@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "repository": "mukundacity-glitch/MY-FPL-DATA",
+  "entrypoint_ref": "main",
+  "graphics": {
+    "version": "2.0.0",
+    "profile": "fpl-vortex-premium-4k",
+    "path": "design_system/premium_4k",
+    "tokens": "design_system/premium_4k/tokens.json",
+    "guide": "design_system/premium_4k/README.md",
+    "renderer": "design_system/premium_4k/preflight.py",
+    "slide_px": [3840, 2160],
+    "thumbnail_px": [1280, 720],
+    "pin_policy": "Pin a reviewed main commit for the entire graphics folder and bundled fonts."
+  },
+  "snapshots": {
+    "ref": "master-engine/phase-1-scaffold",
+    "maximum_age_hours": 30,
+    "product_catalog": "configs/consumer_exports.json",
+    "products": {
+      "players": {
+        "file": "exports/player_statistics/latest.json.gz",
+        "receipt": "exports/player_statistics/receipt.json",
+        "schema": 1, "use": "official_player_observations", "root": "players"
+      },
+      "clubs": {
+        "file": "exports/team_statistics/latest.json",
+        "csv": "exports/team_statistics/latest.csv",
+        "schema": "content-team-statistics-v1", "use": "club_observations_with_labeled_research_references", "root": "teams"
+      },
+      "fixtures_research": {
+        "file": "exports/remaining_season/latest.json.gz",
+        "receipt": "exports/remaining_season/receipt.json",
+        "schema": 1, "use": "private_research_only", "root": "team_fixture_forecasts"
+      },
+      "workbook_review": {
+        "file": "exports/workbook_views/latest.json.gz",
+        "schema": "fpl-player-analytics-content-v1", "use": "private_workbook_review_and_research_only", "root": "views"
+      }
+    }
+  },
+  "selected_v3": "not_released_by_this_contract",
+  "market_odds": "no_live_bookmaker_feed_in_this_contract",
+  "production_workflows_changed": false
+}

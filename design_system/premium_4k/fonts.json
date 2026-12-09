@@ -1,0 +1,48 @@
+{
+  "source": "https://github.com/google/fonts/tree/1179807583d55291a13604e30b6affd988d08bb4/ofl",
+  "license": "SIL OFL 1.1; each family’s full license accompanies the files",
+  "fonts": [
+    {
+      "file": "bebasneue/BebasNeue-Regular.ttf",
+      "family": "Bebas Neue",
+      "weight": "400",
+      "git_blob": "c328c6e08b20a20a1de47d823e007ee73812a438"
+    },
+    {
+      "file": "barlowcondensed/BarlowCondensed-SemiBold.ttf",
+      "family": "Barlow Condensed",
+      "weight": "600",
+      "git_blob": "9df66576492bee4bd0559066825472808fa98adc"
+    },
+    {
+      "file": "barlowcondensed/BarlowCondensed-Bold.ttf",
+      "family": "Barlow Condensed",
+      "weight": "700",
+      "git_blob": "9e480f467d703009e3abfce290b2ec2b7d24e188"
+    },
+    {
+      "file": "inter/Inter[opsz,wght].ttf",
+      "family": "Inter",
+      "weight": "100 900",
+      "git_blob": "047c92f6e2212473dc436020afed689527076d44"
+    },
+    {
+      "file": "barlow/Barlow-SemiBold.ttf",
+      "family": "Barlow",
+      "weight": "600",
+      "git_blob": "7c974a4aa67c689a4b2a844b48f624cb4eeaa6bd"
+    },
+    {
+      "file": "barlow/Barlow-Bold.ttf",
+      "family": "Barlow",
+      "weight": "700",
+      "git_blob": "2f20cbe667ca5cd871410dc50dc4b1a30c1d6267"
+    },
+    {
+      "file": "oswald/Oswald[wght].ttf",
+      "family": "Oswald",
+      "weight": "200 700",
+      "git_blob": "d1a3b9cb1325bf20b3a06ef9849d21c411212a3b"
+    }
+  ]
+}

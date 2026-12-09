@@ -1,5 +1,10 @@
 # MY-FPL-DATA — FPL Vortex analytics
 
+## Shared FPL Vortex source for other repos
+
+- [Consumer guide](consumer/README.md) · [Machine-readable catalog](consumer/consumer.json) · [Premium native 4K graphics v2](design_system/premium_4k/README.md)
+- For a render, pin a reviewed graphics commit and pull one validated data snapshot. The catalog distinguishes official observations, private research, and unreleased selected V3. No downstream repo or workflow is linked automatically.
+
 This repository runs the original Vortex player prediction model and publishes a complete workbook, 13 social graphics and 39 text files every 30 minutes (:07 and :37 UTC, GitHub Actions best-effort). No X or YouTube posting is performed.
 
 ## Exact original model
