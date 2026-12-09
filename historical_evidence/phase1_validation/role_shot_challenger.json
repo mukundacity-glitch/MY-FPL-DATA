@@ -1,0 +1,1267 @@
+{
+  "scope": "retrospective_research_not_actual_pre_deadline_editions",
+  "training_season": "2025-2026",
+  "held_out_season": "2026-2027",
+  "archive_sha256": {
+    "2025-2026-GW01-03.json": "96e3fea4b73eb3b25f2b68166a2a366d8d3f8215714e14315ec10dcca299548b",
+    "2025-2026-GW04-06.json": "6ca6ef39789aace7a90d72db2bcf4563dbdefc977c8ccdb64437877d24227c72",
+    "2025-2026-GW07-09.json": "41125d8e185804bb2c9c03682f082997b57a188368c36cd0a5158c068da0f5ca",
+    "2025-2026-GW10-12.json": "b74211707849075120597f31580e59c6d0d3101d5b9b88791d26cbc160a95a1b",
+    "2025-2026-GW13-15.json": "1aba08cbf7854dc4d279a74945bcabb7cb638db46912968b17505be9fa18de5e",
+    "2025-2026-GW16-18.json": "3b3dec6a1edf758f09280c08d46416353340d5b9af620c3860a9fed0bb1342d1",
+    "2025-2026-GW19-21.json": "24952b3c96b2b81034827ad1a349ec4291413c832fd3107fe01dbbb5d5d945d2",
+    "2025-2026-GW22-24.json": "fd5e7c1a1fc7af6b690eaf84cdfc8013c54116316cf5e09bdfd1f7f6c0e48981",
+    "2025-2026-GW25-27.json": "4878916cff84cb9dc0b3a16e5d452fe7fdfe333c35c1398fdc0be029977b1298",
+    "2025-2026-GW28-30.json": "4132cb13a65a91ebad52e447d9f0cc5d7953c136457de218b93679fc7d08caa2",
+    "2025-2026-GW31-33.json": "2ef6319e7276871f7758426b8f3475082f1b43d03895e6dbd9d88c0602166795",
+    "2025-2026-GW34-36.json": "23f9c6132b55c04f8e4312d49e37ca025c71e17f8e69eadc8af670da6554519f",
+    "2025-2026-GW37-38.json": "7ae52630ed162f10716f2d6776b49283601d4730f4459ea593a37da9e3991be3",
+    "2026-2027-GW01-03.json": "887b660a5dd79c9a301305b2916babeb09dedb3f93dabfb42a2b55b6ff8936d7",
+    "2026-2027-GW04-06.json": "de9922064507405f8f1cca404a672ad84f7f625e3a3c74799cf7232a4f131f95",
+    "2026-2027-GW07-09.json": "e3c59dcbb2fa316f52b678fbe85bafcc308527f6be608315d7c35e0fb6d28837",
+    "2026-2027-GW10-12.json": "35090aea5a220211ccd4552e78b6654c2232fe6c1ba2963f922496c9ad4273b7",
+    "2026-2027-GW13-14.json": "c409b17404cf12af6be6e177ce1f62468981ea02d80ba80e77f7610aa44d4c4d",
+    "manifest.json": "a588908d1d9bf46100c4de66432a6ee91f82f263aa4add36182c3806f05987da"
+  },
+  "calendar_sha256": "7bf26434ab1d4a7358adbf59a60990897532ccb0eb5d91fc66526a9a591ea6f6",
+  "minutes": {
+    "selection": {
+      "scheme": "lowest 2025/26 three-state log loss",
+      "chosen_decay_prior": [
+        0.65,
+        0.5
+      ],
+      "validation": [
+        [
+          0.545762411215011,
+          [
+            0.85,
+            0.5
+          ]
+        ],
+        [
+          0.5517604564818291,
+          [
+            0.65,
+            0.2
+          ]
+        ],
+        [
+          0.5302426919422917,
+          [
+            0.65,
+            0.5
+          ]
+        ],
+        [
+          0.5403945951081599,
+          [
+            0.65,
+            1.0
+          ]
+        ],
+        [
+          0.5617211466211596,
+          [
+            0.75,
+            0.2
+          ]
+        ],
+        [
+          0.5349629129209216,
+          [
+            0.75,
+            0.5
+          ]
+        ],
+        [
+          0.5378521565398631,
+          [
+            0.75,
+            1.0
+          ]
+        ],
+        [
+          0.5781576271069063,
+          [
+            0.85,
+            0.2
+          ]
+        ],
+        [
+          0.5409381869771696,
+          [
+            0.85,
+            1.0
+          ]
+        ],
+        [
+          0.5603492068717963,
+          [
+            0.94,
+            0.5
+          ]
+        ]
+      ],
+      "incumbent_style_decay_prior": [
+        0.85,
+        0.5
+      ]
+    },
+    "held_out_gameweeks": {
+      "4": 616,
+      "5": 652,
+      "6": 656,
+      "7": 659,
+      "8": 667,
+      "9": 667,
+      "10": 668,
+      "11": 669,
+      "12": 670,
+      "13": 672,
+      "14": 674
+    },
+    "held_out_baseline": {
+      "all": {
+        "rows": 7270,
+        "state_log_loss": 0.601487813995855,
+        "p60_brier": 0.10114012755181019,
+        "xmins_mae": 13.346349805303483,
+        "xmins_rmse": 24.092850916783668
+      },
+      "previous_60_plus": {
+        "rows": 2257,
+        "state_log_loss": 0.666272531368368,
+        "p60_brier": 0.16081571408657847,
+        "xmins_mae": 19.029150320687556,
+        "xmins_rmse": 29.156577039174575
+      },
+      "previous_dnp": {
+        "rows": 3895,
+        "state_log_loss": 0.40646888637855655,
+        "p60_brier": 0.03956360650841366,
+        "xmins_mae": 6.687529041251221,
+        "xmins_rmse": 16.712748276670375
+      },
+      "previous_cameo": {
+        "rows": 1118,
+        "state_log_loss": 1.150127899827354,
+        "p60_brier": 0.1951944662414859,
+        "xmins_mae": 25.072670120832736,
+        "xmins_rmse": 32.94380590913942
+      }
+    },
+    "held_out_candidate": {
+      "all": {
+        "rows": 7270,
+        "state_log_loss": 0.5871659901028554,
+        "p60_brier": 0.09717423228081148,
+        "xmins_mae": 15.72195680364113,
+        "xmins_rmse": 23.100137676317768
+      },
+      "previous_60_plus": {
+        "rows": 2257,
+        "state_log_loss": 0.6458621268823445,
+        "p60_brier": 0.15386338247563575,
+        "xmins_mae": 21.571937969923482,
+        "xmins_rmse": 27.909390759098635
+      },
+      "previous_dnp": {
+        "rows": 3895,
+        "state_log_loss": 0.401522725636723,
+        "p60_brier": 0.0365584581826586,
+        "xmins_mae": 9.704931441511611,
+        "xmins_rmse": 16.07052501098701
+      },
+      "previous_cameo": {
+        "rows": 1118,
+        "state_log_loss": 1.1154337310548044,
+        "p60_brier": 0.193910393392249,
+        "xmins_mae": 24.874824686642206,
+        "xmins_rmse": 31.586084843665684
+      }
+    },
+    "ci95_baseline_minus_candidate": {
+      "state_log_loss": [
+        0.009689037410657343,
+        0.019384496459254563
+      ],
+      "p60_brier": [
+        0.002751092672007897,
+        0.005202999298701747
+      ],
+      "xmins_mae": [
+        -2.5771225150576242,
+        -2.204785982194406
+      ]
+    },
+    "training_coverage": [
+      {
+        "gameweek": 1,
+        "status": "insufficient_history"
+      },
+      {
+        "gameweek": 2,
+        "status": "insufficient_history"
+      },
+      {
+        "gameweek": 3,
+        "status": "insufficient_history"
+      },
+      {
+        "gameweek": 4,
+        "status": "scored",
+        "players_scored": 752,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 0,
+        "supported_history_rounds": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "gameweek": 5,
+        "status": "scored",
+        "players_scored": 752,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 0,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "gameweek": 6,
+        "status": "scored",
+        "players_scored": 752,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 0,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "gameweek": 7,
+        "status": "scored",
+        "players_scored": 752,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 0,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "gameweek": 8,
+        "status": "scored",
+        "players_scored": 752,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 0,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "gameweek": 9,
+        "status": "scored",
+        "players_scored": 752,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 0,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "gameweek": 10,
+        "status": "scored",
+        "players_scored": 752,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 0,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "gameweek": 11,
+        "status": "scored",
+        "players_scored": 752,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 0,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "gameweek": 12,
+        "status": "scored",
+        "players_scored": 752,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 3,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "gameweek": 13,
+        "status": "scored",
+        "players_scored": 752,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 0,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "gameweek": 14,
+        "status": "scored",
+        "players_scored": 752,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 3,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "gameweek": 15,
+        "status": "scored",
+        "players_scored": 755,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 1,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      {
+        "gameweek": 16,
+        "status": "scored",
+        "players_scored": 755,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 1,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "gameweek": 17,
+        "status": "scored",
+        "players_scored": 758,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 10,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      {
+        "gameweek": 18,
+        "status": "scored",
+        "players_scored": 759,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 5,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ]
+      },
+      {
+        "gameweek": 19,
+        "status": "scored",
+        "players_scored": 760,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 5,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ]
+      },
+      {
+        "gameweek": 20,
+        "status": "scored",
+        "players_scored": 770,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 10,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "gameweek": 21,
+        "status": "scored",
+        "players_scored": 775,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 6,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      {
+        "gameweek": 22,
+        "status": "scored",
+        "players_scored": 780,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 6,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ]
+      },
+      {
+        "gameweek": 23,
+        "status": "scored",
+        "players_scored": 790,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 6,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ]
+      },
+      {
+        "gameweek": 24,
+        "status": "scored",
+        "players_scored": 796,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 9,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ]
+      },
+      {
+        "gameweek": 25,
+        "status": "scored",
+        "players_scored": 802,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 0,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "gameweek": 26,
+        "status": "skipped_blank_or_double_round"
+      },
+      {
+        "gameweek": 27,
+        "status": "scored",
+        "players_scored": 808,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 1,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ]
+      },
+      {
+        "gameweek": 28,
+        "status": "scored",
+        "players_scored": 817,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 1,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          27
+        ]
+      },
+      {
+        "gameweek": 29,
+        "status": "scored",
+        "players_scored": 817,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 1,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          27,
+          28
+        ]
+      },
+      {
+        "gameweek": 30,
+        "status": "scored",
+        "players_scored": 818,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 2,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          27,
+          28,
+          29
+        ]
+      },
+      {
+        "gameweek": 31,
+        "status": "skipped_blank_or_double_round"
+      },
+      {
+        "gameweek": 32,
+        "status": "scored",
+        "players_scored": 819,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 4,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          27,
+          28,
+          29,
+          30
+        ]
+      },
+      {
+        "gameweek": 33,
+        "status": "skipped_blank_or_double_round"
+      },
+      {
+        "gameweek": 34,
+        "status": "skipped_blank_or_double_round"
+      },
+      {
+        "gameweek": 35,
+        "status": "scored",
+        "players_scored": 820,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 6,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          27,
+          28,
+          29,
+          30,
+          32
+        ]
+      },
+      {
+        "gameweek": 36,
+        "status": "skipped_blank_or_double_round"
+      },
+      {
+        "gameweek": 37,
+        "status": "scored",
+        "players_scored": 822,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 8,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          27,
+          28,
+          29,
+          30,
+          32,
+          35
+        ]
+      },
+      {
+        "gameweek": 38,
+        "status": "scored",
+        "players_scored": 826,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 1,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          27,
+          28,
+          29,
+          30,
+          32,
+          35,
+          37
+        ]
+      }
+    ],
+    "held_out_coverage": [
+      {
+        "gameweek": 1,
+        "status": "insufficient_history"
+      },
+      {
+        "gameweek": 2,
+        "status": "insufficient_history"
+      },
+      {
+        "gameweek": 3,
+        "status": "insufficient_history"
+      },
+      {
+        "gameweek": 4,
+        "status": "scored",
+        "players_scored": 616,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 3,
+        "supported_history_rounds": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "gameweek": 5,
+        "status": "scored",
+        "players_scored": 652,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 8,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "gameweek": 6,
+        "status": "scored",
+        "players_scored": 656,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 0,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "gameweek": 7,
+        "status": "scored",
+        "players_scored": 659,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 1,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "gameweek": 8,
+        "status": "scored",
+        "players_scored": 667,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 1,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "gameweek": 9,
+        "status": "scored",
+        "players_scored": 667,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 1,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "gameweek": 10,
+        "status": "scored",
+        "players_scored": 668,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 2,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "gameweek": 11,
+        "status": "scored",
+        "players_scored": 669,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 2,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "gameweek": 12,
+        "status": "scored",
+        "players_scored": 670,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 1,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "gameweek": 13,
+        "status": "scored",
+        "players_scored": 672,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 2,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "gameweek": 14,
+        "status": "scored",
+        "players_scored": 674,
+        "missing_targets": 0,
+        "target_rows_not_known_in_prior_roster": 2,
+        "supported_history_rounds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      }
+    ],
+    "model_promotion_allowed": false
+  },
+  "shot_volume": {
+    "features_base": [
+      "venue",
+      "rolling_goals_for_against",
+      "rolling_xg_for_against"
+    ],
+    "additional_feature": "rolling_total_shots_for_against",
+    "training_team_sides": 580,
+    "held_out_team_sides": 200,
+    "held_out_gameweeks": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "base": {
+      "poisson_log_loss": 1.4544590280744278,
+      "goals_rmse": 1.1292754332035766
+    },
+    "with_shots": {
+      "poisson_log_loss": 1.4750059700304963,
+      "goals_rmse": 1.1538479595139732
+    },
+    "poisson_log_loss_ci95_base_minus_shots": [
+      -0.03596734995432545,
+      -0.0019361833422483143
+    ],
+    "model_promotion_allowed": false
+  },
+  "selected_v3_changed": false,
+  "production_release_enabled": false
+}

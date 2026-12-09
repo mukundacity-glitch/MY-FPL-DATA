@@ -324,11 +324,13 @@ def fetch_uncached(route):
     return raw,now,min(date,now-timedelta(seconds=age))
 
 
-def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc)):
+def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False):
     """Brackets complete settled official history with two rounds of fresh reads.
     Return only role/availability/DEFCON evidence. These are not final forecast
     features: rates and BPS, prior/context and phase-10 adjustments remain separate.
     """
+    if type(include_recent_minutes) is not bool:
+        raise ValueError("Expected a boolean history selection")
     def source(route):
         value=load(route)
         raw,observed,effective=checked_response(lambda _:value,route,now=clock())
@@ -367,7 +369,15 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
         rows.append({'player_id':pid,'player_code':p['player_code'],'team_id':p['team_id'],'position':p['position'],
             'role':role,'season_minutes':p['minutes'],'season_dc':p['actions'],'dc_per90':p['rate90'],
             'availability':p['availability'],'availability_reason':p['availability_reason']})
+        if include_recent_minutes:
+            rows[-1]['recent_fixture_minutes'] = p['recent_minutes'] if role is not None else None
+    fixture_feature_input = {}
+    if include_recent_minutes:
+        fixture_feature_input["target_fixtures"] = [
+            {k: f[k] for k in ("id", "team_h", "team_a", "kickoff_time")}
+            for f in snapshot["fixtures"] if f["event"] == target
+        ]
     return {'snapshot_id':digest({'utc':now.isoformat(),'hashes':{k:x[3] for k,x in before.items()}}),
         'target_gw':target,'deadline':snapshot['deadline'],'cutoff':now.isoformat(),
         'source_sha256':{k:x[3] for k,x in before.items()},'history_gws':history,'stage':'OFFICIAL_DAY3_ROLE_INPUTS_ONLY',
-        'unknown_role_count':sum(r['role'] is None for r in rows),'rows':rows}
+        'unknown_role_count':sum(r['role'] is None for r in rows),'rows':rows, **fixture_feature_input}
