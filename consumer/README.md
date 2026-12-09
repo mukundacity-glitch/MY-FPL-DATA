@@ -2,6 +2,13 @@
 
 Start with [consumer.json](consumer.json) on **main**. It is the machine-readable entry point: it tells each content repo exactly where to read the shared 4K profile and each dataset. This does not connect, deploy or publish any downstream content.
 
+## Table of contents
+
+- [Graphics](#graphics-one-source-of-truth)
+- [Data products](#data-one-frozen-snapshot-per-content-run)
+- [Access and pull](#pull-a-snapshot)
+- [External-source review](#external-source-decision-2026-12-09)
+
 ## Graphics: one source of truth
 
 - Use [Premium 4K v2](../design_system/premium_4k/README.md) for new native landscape FPL VORTEX slides. Render at **3840 × 2160**, sRGB, not an upscale of a sample. Thumbnails use their distinct 1280 × 720 contract. Existing portrait and 8K deliverables are not silently converted.
@@ -19,6 +26,8 @@ Start with [consumer.json](consumer.json) on **main**. It is the machine-readabl
 
 The catalog points to the current validated export branch. Resolve it once each run and fetch all requested products and receipts from that exact commit. The reader checks the Git blob, expected schema and season, freshness (30 hours max), forecast target and deadline, and source receipt digests where provided. It fetches all products before creating a new snapshot directory and writes `snapshot-lock.json` for reproducibility. It never fetches secrets, commits upstream, or publishes.
 
+## Pull a snapshot
+
 Use an approved GitHub App installation token or fine-grained PAT limited to **MY-FPL-DATA → Contents: Read**. Store it in the consumer repo's secure secret store as `FPL_DATA_READ_TOKEN` and pass it only as an environment variable. One repo's default Actions token is not authorized to read a different private repo. The reader does not create or broaden any access.
 
 Example, from the consumer repo after placing the pinned source checkout in `shared-vortex` (replace season and GW with the job’s validated target):
@@ -29,6 +38,8 @@ python shared-vortex/consumer/pull.py \
   --season 2026-27 --gameweek 15 \
   --output .vortex-input/run-001
 ```
+
+After the pull succeeds, use the files in the new output directory. Keep `snapshot-lock.json` with the content run. If access fails, verify repository authorization and token scope first. If validation fails, check the requested season, gameweek and snapshot age; do not bypass the checks. Do not commit the token or private snapshot files to a public repository.
 
 Explicit review only: add `--allow-research --product fixtures_research` or `--product workbook_review` with an expected `--gameweek`. Never publish those fields as selected V3 or market data. Official field access is not authorization to activate a workflow. If a required source is blocked, stale, null, partial, or from a different GW, stop or omit that field as appropriate. Never fill it from a screenshot, old output, or a competing model. Lock the one selected snapshot and graphics commit for the whole series.
 
