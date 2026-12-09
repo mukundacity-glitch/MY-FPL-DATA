@@ -42,6 +42,25 @@ class FreshReadiness(unittest.TestCase):
             self.run_checks(compare_hash="other")
 
 
+    def test_exhausted_official_timeout_writes_blocked_receipt(self):
+        from contextlib import redirect_stdout
+        import io
+        import sys
+        from urllib.error import URLError
+
+        with TemporaryDirectory() as temp, patch.object(sys, "argv", ["phase1_check", "--bundle", "bundle",
+                  "--roster", "roster", "--sha256", "edition", "--output", temp]), \
+             patch.object(phase1_check, "run", side_effect=URLError(TimeoutError())), \
+             redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(phase1_check.main(), 2)
+            result = json.loads(output.getvalue())
+            self.assertEqual(result["reason_codes"], ["official_source_unavailable"])
+            self.assertFalse(result["production_release_enabled"])
+            receipts = list(Path(temp).glob("checks/*/receipt.json"))
+            self.assertEqual(len(receipts), 1)
+            self.assertEqual(json.loads(receipts[0].read_bytes()), result)
+
+
 class RealComparisonTables(unittest.TestCase):
     def test_real_official_capture_roundtrips_and_wrong_digest_fails(self):
         import os

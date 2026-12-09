@@ -6,6 +6,8 @@ import gzip
 from hashlib import sha256
 import json
 import re
+from time import sleep
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from .point_in_time import instant
@@ -21,17 +23,30 @@ def _json_bytes(value):
 
 
 def fetch(route, *, timeout=15):
-    """Return original response bytes and a conservative independently observed source time."""
+    """Return actual fresh source bytes; retry only temporary failures of official GETs."""
     if route not in ROUTES and not re.fullmatch(r"event/(?:[1-9]|[12][0-9]|3[0-8])/live/",route):
         raise ValueError("Unsupported official FPL source")
     request = Request(BASE + route, headers={"User-Agent": "FPL Vortex shadow research"})
-    with urlopen(request, timeout=timeout) as response:
-        if response.geturl() != BASE + route:
-            raise ValueError("Unexpected official FPL redirect")
-        raw = response.read(8_000_001)
-        observed = datetime.now(timezone.utc)
-        origin = instant(parsedate_to_datetime(response.headers["Date"]).isoformat())
-        age = int(response.headers.get("Age", "0"))
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                if response.geturl() != BASE + route:
+                    raise ValueError("Unexpected official FPL redirect")
+                raw = response.read(8_000_001)
+                observed = datetime.now(timezone.utc)
+                origin = instant(parsedate_to_datetime(response.headers["Date"]).isoformat())
+                age = int(response.headers.get("Age", "0"))
+            break
+        except (URLError, TimeoutError, ConnectionResetError) as error:
+            if isinstance(error, HTTPError):
+                transient = error.code in (500, 502, 503, 504) and not (error.headers and error.headers.get("Retry-After"))
+            elif isinstance(error, URLError):
+                transient = isinstance(error.reason, (TimeoutError, ConnectionResetError))
+            else:
+                transient = True
+            if not transient or attempt == 2:
+                raise
+            sleep(1 << attempt)
     if (not raw or len(raw) > 8_000_000 or not 0 <= age <= 1800 or not -60 <= (observed-origin).total_seconds() <= 1800):
         raise ValueError("Bad or stale official FPL source")
     source = min(origin, observed - timedelta(seconds=age))

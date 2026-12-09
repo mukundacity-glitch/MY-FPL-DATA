@@ -4,9 +4,11 @@ The original selected bundle and fresh comparison have different scopes.
 Passing the comparison can never authorize release of the selected profile.
 """
 import argparse
+from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
+from urllib.error import URLError
 
 from ..benchmark.fdr_cycle import _write_once, canonical
 from ..contracts.presentation import assemble
@@ -61,8 +63,16 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--budget-tenths", type=int, default=1000)
     a = p.parse_args()
-    result = run(a.root, a.bundle, a.roster, a.output,
-                 expected_sha256=a.sha256, budget_tenths=a.budget_tenths)
+    try:
+        result = run(a.root, a.bundle, a.roster, a.output,
+                     expected_sha256=a.sha256, budget_tenths=a.budget_tenths)
+    except (URLError, TimeoutError, ConnectionResetError) as error:
+        result = dict(schema_version="phase1-fresh-readiness-v1", status="blocked",
+                      reason_codes=["official_source_unavailable"], error_class=type(error).__name__,
+                      observed_at=datetime.now(timezone.utc).isoformat(),
+                      production_release_enabled=False, model_promotion_allowed=False)
+        raw = canonical(result)
+        _write_once(a.output / "checks" / sha256(raw).hexdigest() / "receipt.json", raw + b"\n")
     print(json.dumps(result, indent=2, allow_nan=False))
     return 2 if result["status"] == "blocked" else 0
 
