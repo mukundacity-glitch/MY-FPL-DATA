@@ -7,6 +7,9 @@ on:
       - 'fpl_vortex_core/src/fpl_vortex_core/publishing/v3_player_context.py'
       - 'fpl_vortex_core/src/fpl_vortex_core/validation/phase1_check.py'
       - 'fpl_vortex_core/tests/test_v3_player_context.py'
+      - 'fpl_vortex_core/src/fpl_vortex_core/publishing/team_statistics.py'
+      - 'fpl_vortex_core/tests/test_team_statistics.py'
+      - 'historical_data/team_xg/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +34,7 @@ jobs:
           node-version: '24'
       - run: python -m pip install -e './fpl_vortex_core[fdr]'
       - run: python -m unittest discover -s fpl_vortex_core/tests -p test_v3_player_context.py
+      - run: python -m unittest discover -s fpl_vortex_core/tests -p test_team_statistics.py
       - run: python -m fpl_vortex_core.publishing.v3_player_context --output /tmp/v3-player-context
       - uses: actions/upload-artifact@v4
         with:

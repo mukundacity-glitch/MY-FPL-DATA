@@ -296,7 +296,7 @@ def source_receipt(route, response):
             "effective_at": effective.isoformat(), "sha256": sha256(raw).hexdigest()}
 
 
-def capture(*, live_load=fetch, history_load=None):
+def capture(*, live_load=fetch, history_load=None, settled_sink=None):
     boot_source, fix_source = coherent_pair(live_load)
     boot, fixtures = json.loads(boot_source[0]), json.loads(fix_source[0])
     observed = max(boot_source[1], fix_source[1])
@@ -323,6 +323,8 @@ def capture(*, live_load=fetch, history_load=None):
         raise ValueError("Official deadline crossed during refresh; recapture")
     result["metadata"].update(sources=ledger, generated_at=generated.isoformat(),
                               market_as_of=boot_source[2].isoformat())
+    if settled_sink is not None:
+        settled_sink.update(events)
     return result
 
 

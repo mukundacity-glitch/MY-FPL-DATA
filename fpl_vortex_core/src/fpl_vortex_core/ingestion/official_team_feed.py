@@ -24,7 +24,7 @@ def _json_bytes(value):
 
 def fetch(route, *, timeout=15, max_source_age=1800):
     """Return actual fresh source bytes; retry only temporary failures of official GETs."""
-    if route not in ROUTES and not re.fullmatch(r"event/(?:[1-9]|[12][0-9]|3[0-8])/live/",route):
+    if route not in ROUTES and not re.fullmatch(r"(?:event/(?:[1-9]|[12][0-9]|3[0-8])/live|element-summary/[1-9][0-9]{0,5})/",route):
         raise ValueError("Unsupported official FPL source")
     request = Request(BASE + route, headers={"User-Agent": "FPL Vortex shadow research"})
     for attempt in range(3):

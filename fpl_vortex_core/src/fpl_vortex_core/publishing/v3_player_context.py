@@ -11,7 +11,7 @@ from pathlib import Path
 from ..benchmark.fdr_cycle import canonical
 from ..ingestion.official_team_feed import ROUTES, coherent_pair, fetch
 from ..ingestion.point_in_time import instant
-from . import player_statistics, remaining_season
+from . import player_statistics, remaining_season, team_statistics
 
 SCHEMA = "fpl-v3-player-context-v1"
 
@@ -115,10 +115,17 @@ def compose(stats, research, *, cohort=None, selected_admission=None):
 def build(root, *, load=fetch, history_load=None, cohort=None, selected_admission=None):
     pair = dict(zip(ROUTES, coherent_pair(load), strict=True))
     research = remaining_season.build(root, load=pair.__getitem__)
-    stats = player_statistics.capture(live_load=pair.__getitem__, history_load=history_load)
+    events = {}
+    stats = player_statistics.capture(live_load=pair.__getitem__, history_load=history_load, settled_sink=events)
     # Decimals are normalized with the same writer the verified player table uses.
-    return compose(json.loads(player_statistics.canonical(stats)), research, cohort=cohort,
-                   selected_admission=selected_admission)
+    context = compose(json.loads(player_statistics.canonical(stats)), research, cohort=cohort,
+                      selected_admission=selected_admission)
+    history = history_load or (lambda route: fetch(route, max_source_age=int(team_statistics.HISTORY_AGE.total_seconds())))
+    club_tables = team_statistics.build(root, json.loads(pair["bootstrap-static/"][0]),
+                json.loads(pair["fixtures/"][0]), events, stats, research, history_load=history)
+    context["club_statistics"] = club_tables
+    context["metadata"]["club_statistics"] = club_tables["metadata"]
+    return context
 
 
 def export(data, output):
@@ -129,6 +136,16 @@ def export(data, output):
     receipt=dict(data["metadata"], bundle_sha256=sha256(raw).hexdigest(),
                  gzip_sha256=sha256(compressed).hexdigest())
     player_statistics._atomic(output/"v3_player_context.json.gz",compressed)
+    if "club_statistics" in data:
+        clubs=canonical(data["club_statistics"])
+        csv=team_statistics.content_csv(data["club_statistics"])
+        receipt["club_statistics_json_sha256"]=sha256(clubs).hexdigest()
+        receipt["club_statistics_csv_sha256"]=sha256(csv).hexdigest()
+        player_statistics._atomic(output/"club_statistics.json",clubs)
+        player_statistics._atomic(output/"club_statistics.csv",csv)
+        if ((output/"club_statistics.json").read_bytes()!=clubs
+                or (output/"club_statistics.csv").read_bytes()!=csv):
+            raise ValueError("Club content table did not round trip")
     player_statistics._atomic(output/"receipt.json",canonical(receipt))
     result=(output/"v3_player_context.json.gz").read_bytes()
     if sha256(result).hexdigest()!=receipt["gzip_sha256"] or gzip.decompress(result)!=raw:
