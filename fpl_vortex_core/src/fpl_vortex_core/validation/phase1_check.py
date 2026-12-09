@@ -16,9 +16,10 @@ from ..ingestion.master_live_admission import run as verify_selected
 from ..ingestion.official_team_feed import ROUTES, coherent_pair, fetch
 from ..live_comparison import run as compare_fresh
 from ..publishing.comparison_tables import export_tables
+from ..publishing import v3_player_context
 
 
-def run(root, bundle, pinned_roster, output, *, expected_sha256, load=fetch, budget_tenths=1000):
+def run(root, bundle, pinned_roster, output, *, expected_sha256, load=fetch, budget_tenths=1000, with_player_context=False):
     """Run both tests against one coherent official capture, retaining evidence."""
     root, output = Path(root), Path(output)
     replies = dict(zip(ROUTES, coherent_pair(load), strict=True))
@@ -49,6 +50,9 @@ def run(root, bundle, pinned_roster, output, *, expected_sha256, load=fetch, bud
         "production_release_enabled": False,
         "model_promotion_allowed": False,
     }
+    if with_player_context:
+        context=v3_player_context.build(root, load=replies.__getitem__, selected_admission=selected)
+        report["v3_player_context"]=v3_player_context.export(context, output/"v3-player-context")
     raw = canonical(report)
     _write_once(output / "checks" / sha256(raw).hexdigest() / "receipt.json", raw + b"\n")
     return report
@@ -62,10 +66,12 @@ def main():
     p.add_argument("--roster", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--budget-tenths", type=int, default=1000)
+    p.add_argument("--with-player-context", action="store_true")
     a = p.parse_args()
     try:
         result = run(a.root, a.bundle, a.roster, a.output,
-                     expected_sha256=a.sha256, budget_tenths=a.budget_tenths)
+                     expected_sha256=a.sha256, budget_tenths=a.budget_tenths,
+                     with_player_context=a.with_player_context)
     except (URLError, TimeoutError, ConnectionResetError) as error:
         result = dict(schema_version="phase1-fresh-readiness-v1", status="blocked",
                       reason_codes=["official_source_unavailable"], error_class=type(error).__name__,
