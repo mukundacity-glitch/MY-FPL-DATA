@@ -177,6 +177,9 @@ def build(root, *, load=fetch):
                      "unresolved_fixtures": len(signature["pending"]),
                      "player_coverage": dict(Counter(p["coverage"] for p in players)),
                      "team_xa_available": False,
+                     "team_probability_interpretation": "conditional_point_estimates_not_parameter_uncertainty",
+                     "team_fdr_interpretation": "ordinal_display_bands_not_calibrated_forecast_metrics",
+                     "market_odds_status": "not_used",
                      "assumptions": "Frozen current-roster scenario. Future lineups, transfers and health are unknown; xg and xa are model expected goals/assists using blended rates, not observed or shot-quality provider values. Team xPts means league points. Team and players use separate existing research kernels."},
         "schedule": signature, "team_fixture_forecasts": team_rows, "player_gameweek_forecasts": players,
     }
