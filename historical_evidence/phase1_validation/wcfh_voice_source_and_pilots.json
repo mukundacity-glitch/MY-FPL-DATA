@@ -1,0 +1,79 @@
+{
+  "source": "legacy_benchmarks/v1/notebooks/WC_FH_source.ipynb",
+  "source_sha256": "d4f52f1987e6c80b9983b5a951886075d484cddb6f6ef49ae73af1f784507ae9",
+  "canonical_config": "configs/voice_narration.yaml",
+  "config_sha256": "9b94acd2166badc6549822505e74425f401f3e484f716af64f33b00355bb5240",
+  "notebook_cells_zero_based": [
+    1,
+    17,
+    20
+  ],
+  "voice": "en-GB-RyanNeural",
+  "default": [
+    "+7%",
+    "+0Hz",
+    "+0%"
+  ],
+  "animated": [
+    "+16%",
+    "+4Hz",
+    "+0%"
+  ],
+  "music_gain": 0.08,
+  "profile_field_order": [
+    "rate",
+    "pitch",
+    "volume"
+  ],
+  "limits": "Short private pilots only. Not verification of full-length synchronization, perceived pronunciation, or actual music mix. No new synthesis.",
+  "pilots": {
+    "default": {
+      "sha256": "0070ded3792fbfd0f5af4ee0bf6578ec96efec830c6e1374fad907b68b2ce7b6",
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160,
+          "avg_frame_rate": "40/1",
+          "nb_frames": "296"
+        },
+        {
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "avg_frame_rate": "0/0",
+          "nb_frames": "348"
+        },
+        {
+          "codec_type": "subtitle",
+          "avg_frame_rate": "0/0",
+          "nb_frames": "5"
+        }
+      ]
+    },
+    "animated": {
+      "sha256": "e694016c6086ce5148947bf4f8a312934108a15695f547fa53c5e87e5be42022",
+      "streams": [
+        {
+          "codec_type": "video",
+          "width": 3840,
+          "height": 2160,
+          "avg_frame_rate": "40/1",
+          "nb_frames": "273"
+        },
+        {
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "avg_frame_rate": "0/0",
+          "nb_frames": "321"
+        },
+        {
+          "codec_type": "subtitle",
+          "avg_frame_rate": "0/0",
+          "nb_frames": "5"
+        }
+      ]
+    }
+  }
+}
