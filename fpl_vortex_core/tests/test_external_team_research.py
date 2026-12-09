@@ -101,3 +101,57 @@ class ExternalTeamResearch(unittest.TestCase):
             self.assertEqual(x["sources"]["understat"]["status"], "unavailable")
             self.assertFalse((Path(tmp) / "understat").exists())
             billed.assert_not_called()
+
+    def test_csv_market_and_stats_are_optional_and_form_excludes_cutoff_day(self):
+        raw = results().replace(b",B365H", b",B365H,HS,HST,AvgH,AvgD,AvgA,AvgCH,AvgCD,AvgCA")
+        raw = raw.replace(b",1.55", b",1.55,11,5,2.7,3.1,3.2,2.8,3.3,3.4")
+        rows = e.normalize_outcomes_2526(raw)
+        self.assertEqual(rows[0]["match_stats"]["home_shots_on_target"], 5)
+        self.assertIsNone(rows[0]["match_stats"]["away_corners"])
+        self.assertEqual(rows[0]["archived_market_average"]["closing"]["home"], 2.8)
+        self.assertFalse(rows[0]["archived_market_average"]["observation_time_verified"])
+        self.assertEqual(e.recent_result_form(rows,"Club0",before_date="2025-11-01")["matches"],0)
+        self.assertEqual(e.recent_result_form(rows,"Club0",before_date="2025-11-02")["matches"],5)
+
+    def test_understat_player_per90_and_assigned_match_shots(self):
+        p = dict(id="123",player_name="Example",team_title="Club 1, Club 2",time="180",
+                 games="4",xG="1.2",xA=".4",npxG="1.0")
+        # This mirrors the documented numeric form with a leading zero.
+        p["xA"] = "0.4"
+        r = e.normalize_understat_players(json.dumps({"players":[p]}).encode())[0]
+        self.assertEqual(r["xg_per90"], .6)
+        self.assertEqual(r["xa_per90"], .2)
+        self.assertEqual(r["provider_team_label"],"Club 1, Club 2")
+        s = dict(id="12345",match_id="910",minute="10",X="0.85",Y="0.6",xG="0.27",
+                 situation="OpenPlay",shotType="RightFoot",result="MissedShots")
+        raw = json.dumps({"shots":{"h":[s],"a":[]}}).encode()
+        self.assertEqual(e.normalize_understat_shots(raw,match_id=910)[0]["body_part"],"RightFoot")
+        with self.assertRaisesRegex(ValueError,"wrong Understat"):
+            e.normalize_understat_shots(raw,match_id=911)
+
+    def test_bigballs_saved_payload_has_no_network_or_paid_fields(self):
+        with TemporaryDirectory() as tmp, patch.object(e, "_read") as mock:
+            f=Path(tmp)/"free.json"
+            f.write_text(json.dumps({"data":{"home":{"team_id":"club_1","total_shots":13,
+                                                 "expected_goals":2.1},"away":None}}))
+            opts=dict(match_id="test_match",expected_season="2026-27",observed_at="2026-12-08T10:00:00Z")
+            with self.assertRaisesRegex(ValueError,"rights"):
+                e.import_bigballs_statistics(tmp,f,rights_verified=False,**opts)
+            rec=e.import_bigballs_statistics(tmp,f,rights_verified=True,**opts)
+            d=json.loads((Path(tmp)/rec["research_sha256"]/"research.json").read_bytes())
+            self.assertEqual(d["rows"][0]["total_shots"],13)
+            self.assertNotIn("expected_goals",d["rows"][0])
+            mock.assert_not_called()
+
+    def test_pitchapi_saved_match_is_local_and_provider_identifiers_remain_separate(self):
+        shot = dict(id="s_b",player={"id":"p_c"},team_id="t_d",x=94,y=34,expected_goals=.75)
+        payload = {"data":{"match_id":"m_a","periods":[{"period":"FIRST_HALF","shots":[shot]}]}}
+        src = "https://api.pitchapi.dev/v1/matches/m_a/shots"
+        with TemporaryDirectory() as tmp, patch.object(e,"_read") as mock:
+            path=Path(tmp)/"pitch.json"
+            path.write_text(json.dumps(payload))
+            x=e.import_pitch_shots(tmp,path,source_url=src,expected_season="2026-27",
+                                   observed_at="2026-12-08T10:00:00Z")
+            self.assertEqual(x["rows"],1)
+            self.assertFalse(x["feature_pre_deadline_verified"])
+            mock.assert_not_called()

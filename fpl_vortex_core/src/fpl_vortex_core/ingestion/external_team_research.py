@@ -95,12 +95,47 @@ def normalize_outcomes_2526(raw):
             raise ValueError("Invalid, duplicate or inconsistent settled result")
         fixtures.add((home, away))
         teams.update((home, away))
+        stats = {name: _integer(rec[key].strip(), 0, 200) if rec.get(key, "").strip() else None
+                 for name,key in (("home_shots","HS"),("away_shots","AS"),
+                     ("home_shots_on_target","HST"),("away_shots_on_target","AST"),
+                     ("home_corners","HC"),("away_corners","AC"),("home_yellows","HY"),
+                     ("away_yellows","AY"),("home_reds","HR"),("away_reds","AR"))}
+        for side in ("home", "away"):
+            a, b = stats[side+"_shots"], stats[side+"_shots_on_target"]
+            if a is not None and b is not None and b > a:
+                raise ValueError("Shots on target exceed total shots")
+        def odds(keys):
+            numbers = [float(rec[key]) if rec.get(key, "").strip() else None for key in keys]
+            if any(x is not None and (not math.isfinite(x) or x <= 1.) for x in numbers):
+                raise ValueError("Invalid archive market observation")
+            return dict(zip(("home", "draw", "away"), numbers))
         rows.append(dict(date=date.isoformat(), home_team=home, away_team=away,
-                         home_goals=home_goals, away_goals=away_goals, result=result))
+                         home_goals=home_goals, away_goals=away_goals, result=result,
+                         match_stats=stats,
+                         archived_market_average={"pre_closing": odds(("AvgH","AvgD","AvgA")),
+                                                  "closing": odds(("AvgCH","AvgCD","AvgCA")),
+                                                  "observation_time_verified": False}))
     if len(rows) != 380 or len(teams) != 20 or fixtures != {(h, a) for h in teams for a in teams if h != a}:
         raise ValueError("Incomplete 2025/26 Premier League fixture ledger")
     return sorted(rows, key=lambda row: (row["date"], row["home_team"], row["away_team"]))
 
+
+def recent_result_form(ledger, team, *, before_date, matches=5):
+    """Compute form only from strictly earlier dates in the Football-Data ledger."""
+    cutoff = datetime.strptime(before_date, "%Y-%m-%d").date()
+    if type(matches) is not int or not 1 <= matches <= 38:
+        raise ValueError("Form window must be 1–38 matches")
+    team = _name(team)
+    if team not in {r[k] for r in ledger for k in ("home_team", "away_team")}:
+        raise ValueError("Unknown Football-Data team; map an exact provider identity first")
+    eligible = [r for r in ledger if team in (r["home_team"],r["away_team"])
+                and datetime.strptime(r["date"], "%Y-%m-%d").date() < cutoff]
+    scored = sorted(eligible,key=lambda r:r["date"])[-matches:]
+    goals = [(r["home_goals"],r["away_goals"]) if r["home_team"]==team else
+             (r["away_goals"],r["home_goals"]) for r in scored]
+    return dict(team=team,matches=len(goals),goals_for=sum(a for a,_ in goals),
+                goals_against=sum(b for _,b in goals),
+                points=sum(3 if a>b else 1 if a==b else 0 for a,b in goals))
 
 def normalize_apify_table(raw, *, expected_season):
     year = _season(expected_season)
@@ -121,6 +156,8 @@ def normalize_apify_table(raw, *, expected_season):
         out.append(dict(team=club, played=played, points=_integer(row["points"], -30, 3*played),
                         understat_team_xg=_metric(row["xG"], 600),
                         understat_team_xga=_metric(row["xGA"], 600),
+                        understat_team_npxg=_metric(row["npxG"], 600) if row.get("npxG") is not None else None,
+                        understat_team_ppda=_metric(row["ppda"], 10000) if row.get("ppda") is not None else None,
                         understat_team_expected_points=_metric(row["xPts"], 3*played + .02)))
     return sorted(out, key=lambda row: row["team"])
 
@@ -224,14 +261,107 @@ def normalize_understat_fixtures(raw, *, expected_season):
     return sorted(rows, key=lambda row: (row["source_date"], row["understat_fixture_id"]))
 
 
+def _numeric_string(value):
+    if isinstance(value, str) and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value):
+        return float(value)
+    return value
+
+
+def normalize_understat_players(raw):
+    """League-season totals from the same public response, not gameweek forecasts."""
+    obj = json.loads(raw)
+    players = obj["players"]
+    if not isinstance(players, list) or not 0 < len(players) <= 1500:
+        raise ValueError("Missing or unexpected Understat players table")
+    seen, rows = set(), []
+    for p in players:
+        pid = _integer(p["id"], 1, 10**10)
+        if pid in seen:
+            raise ValueError("Duplicate Understat player")
+        seen.add(pid)
+        mins = _integer(p["time"], 0, 4500)
+        xg = _metric(_numeric_string(p["xG"]), 200)
+        xa = _metric(_numeric_string(p["xA"]), 200)
+        npxg = _metric(_numeric_string(p["npxG"]), 200)
+        if npxg > xg + .001:
+            raise ValueError("Non-penalty xG exceeds total player xG")
+        rows.append(dict(understat_player_id=pid, player_name=_name(p["player_name"]),
+                         provider_team_label=_name(p["team_title"]), appearances=_integer(p["games"], 0, 38),
+                         minutes=mins, xg=xg, xa=xa, npxg=npxg,
+                         xg_per90=90*xg/mins if mins else None, xa_per90=90*xa/mins if mins else None))
+    return sorted(rows, key=lambda r:r["understat_player_id"])
+
+
+def normalize_understat_shots(raw, *, match_id):
+    """Accept a held Understat match JSON export. Never batch-scrape matches."""
+    match_id = _integer(match_id, 1, 10**10)
+    shots = json.loads(raw)["shots"]
+    if not isinstance(shots, dict) or set(shots) != {"h","a"} or not all(isinstance(x,list) for x in shots.values()):
+        raise ValueError("Invalid Understat shot sides")
+    seen, rows = set(), []
+    for side in ("h","a"):
+        for s in shots[side]:
+            sid = _integer(s["id"],1,10**10)
+            if sid in seen or _integer(s["match_id"],1,10**10) != match_id:
+                raise ValueError("Duplicate shot or wrong Understat match")
+            seen.add(sid)
+            rows.append(dict(understat_match_id=match_id,understat_shot_id=sid,side=side,
+                             minute=_integer(s["minute"],0,150),
+                             x_fraction=_metric(_numeric_string(s["X"]),1),
+                             y_fraction=_metric(_numeric_string(s["Y"]),1),
+                             xg=_metric(_numeric_string(s["xG"]),1),
+                             situation=_name(s["situation"]),body_part=_name(s["shotType"]),
+                             result=_name(s["result"])))
+    if not 0 < len(rows) <= 150:
+        raise ValueError("No shots or implausible match size")
+    return sorted(rows,key=lambda s:(s["minute"],s["understat_shot_id"]))
+
+
+def import_understat_shots(output, payload, *, expected_season, match_id, observed_at):
+    _season(expected_season)
+    match_id = _integer(match_id,1,10**10)
+    with Path(payload).open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not 0 < len(raw) <= MAX_BYTES:
+        raise ValueError("Missing or oversized Understat shot export")
+    return _bundle(f"https://understat.com/match/{match_id}", raw,
+                   normalize_understat_shots(raw,match_id=match_id), output,
+                   source="understat_manual_shots_season_declared_not_joined",
+                   season=expected_season, observed_at=observed_at)
+
 def collect_understat(output, *, expected_season):
     year = _season(expected_season)
     url = UNDERSTAT_PUBLIC + year
     raw, _ = _read(Request(url, headers={"User-Agent": "FPL Vortex research", "Accept": "application/json"}),
                    timeout=20, allowed_urls={url})
-    return _bundle(url, raw, normalize_understat_fixtures(raw, expected_season=expected_season), output,
-                   source="understat_observed_fixture_xg", season=expected_season,
-                   observed_at=datetime.now(timezone.utc).isoformat())
+    return _understat_league_bundle(Path(output), raw, expected_season=expected_season,
+                                   observed_at=datetime.now(timezone.utc).isoformat())
+
+
+def import_understat_league(output, payload, *, expected_season, observed_at):
+    with Path(payload).open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not 0 < len(raw) <= MAX_BYTES:
+        raise ValueError("Missing or oversized Understat league export")
+    return _understat_league_bundle(Path(output),raw,expected_season=expected_season,observed_at=observed_at)
+
+
+def _understat_league_bundle(output, raw, *, expected_season, observed_at):
+    url = UNDERSTAT_PUBLIC + _season(expected_season)
+    when = instant(observed_at)
+    fixtures = normalize_understat_fixtures(raw, expected_season=expected_season)
+    if any(r["source_date"] > when.date().isoformat() for r in fixtures):
+        raise ValueError("Understat marked a future date as settled")
+    receipt = _bundle(url, raw, fixtures, output / "fixtures",
+                      source="understat_observed_fixture_xg", season=expected_season, observed_at=when.isoformat())
+    try:
+        players = normalize_understat_players(raw)
+    except (KeyError, TypeError, ValueError):
+        receipt["player_season_totals"] = {"status":"unavailable"}
+    else:
+        receipt["player_season_totals"] = _bundle(url, raw, players, output / "players",
+             source="understat_observed_player_season_totals", season=expected_season, observed_at=when.isoformat())
+    return receipt
 
 
 def refresh_sources(output, *, xg_season):
@@ -256,6 +386,41 @@ def refresh_sources(output, *, xg_season):
     return result
 
 
+def import_bigballs_statistics(output, payload, *, match_id, expected_season, observed_at, rights_verified):
+    """Read only an already-authorized file; never call a keyed BigBallsData endpoint."""
+    from .bigballs_research import parse_free_statistics
+
+    _season(expected_season)
+    if not isinstance(match_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", match_id):
+        raise ValueError("Invalid BigBallsData match ID")
+    if rights_verified is not True:
+        raise ValueError("Verify your rights to use this BigBallsData export")
+    with Path(payload).open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not 0 < len(raw) <= MAX_BYTES:
+        raise ValueError("Missing or oversized BigBallsData export")
+    rows = parse_free_statistics(json.loads(raw),match_id=match_id,
+                                 observed_at=instant(observed_at),rights_verified=rights_verified)
+    return _bundle("https://bigballsdata.com/openapi.json",raw,rows,output,
+                   source="bigballsdata_free_team_counts_season_declared_not_joined",
+                   season=expected_season,observed_at=observed_at)
+
+def import_pitch_shots(output, payload, *, source_url, expected_season, observed_at):
+    """Import a captured PitchAPI shot response without sending a request."""
+    from .pitch_api_research import parse_match_shots, parse_shot
+
+    _season(expected_season)
+    with Path(payload).open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not 0 < len(raw) <= MAX_BYTES:
+        raise ValueError("Missing or oversized PitchAPI export")
+    if source_url.endswith("/shots"):
+        rows = parse_match_shots(raw, source_url)
+    else:
+        rows = [parse_shot(raw, source_url)]
+    return _bundle(source_url, raw, rows, output, source="pitchapi_shots_season_declared_not_joined",
+                   season=expected_season, observed_at=observed_at)
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     commands = p.add_subparsers(dest="action", required=True)
@@ -263,6 +428,30 @@ def main():
     refresh = commands.add_parser("refresh", help="Free independent Football-Data and Understat fetches")
     refresh.add_argument("--season", required=True)
     refresh.add_argument("--output", type=Path, required=True)
+    league = commands.add_parser("understat-league-import")
+    league.add_argument("--season",required=True)
+    league.add_argument("--payload",type=Path,required=True)
+    league.add_argument("--observed-at",required=True)
+    league.add_argument("--output",type=Path,required=True)
+    shots = commands.add_parser("understat-shots-import")
+    shots.add_argument("--season",required=True)
+    shots.add_argument("--match-id",required=True)
+    shots.add_argument("--payload",type=Path,required=True)
+    shots.add_argument("--observed-at",required=True)
+    shots.add_argument("--output",type=Path,required=True)
+    big = commands.add_parser("bigballs-import")
+    big.add_argument("--season",required=True)
+    big.add_argument("--match-id",required=True)
+    big.add_argument("--payload",type=Path,required=True)
+    big.add_argument("--observed-at",required=True)
+    big.add_argument("--output",type=Path,required=True)
+    big.add_argument("--rights-verified",action="store_true")
+    pitch = commands.add_parser("pitchapi-import")
+    pitch.add_argument("--season",required=True)
+    pitch.add_argument("--source-url",required=True)
+    pitch.add_argument("--payload",type=Path,required=True)
+    pitch.add_argument("--observed-at",required=True)
+    pitch.add_argument("--output",type=Path,required=True)
     offline = commands.add_parser("apify-import")
     run = commands.add_parser("apify-run", help="Manual Actor execution that may incur charges")
     for sub in (offline, run):
@@ -276,6 +465,18 @@ def main():
         receipt = collect_outcomes(a.output)
     elif a.action == "refresh":
         receipt = refresh_sources(a.output, xg_season=a.season)
+    elif a.action == "understat-league-import":
+        receipt = import_understat_league(a.output,a.payload,expected_season=a.season,
+                                         observed_at=a.observed_at)
+    elif a.action == "understat-shots-import":
+        receipt = import_understat_shots(a.output,a.payload,expected_season=a.season,
+                                        match_id=a.match_id,observed_at=a.observed_at)
+    elif a.action == "pitchapi-import":
+        receipt = import_pitch_shots(a.output,a.payload,source_url=a.source_url,
+                                    expected_season=a.season,observed_at=a.observed_at)
+    elif a.action == "bigballs-import":
+        receipt = import_bigballs_statistics(a.output,a.payload,match_id=a.match_id,
+                  expected_season=a.season,observed_at=a.observed_at,rights_verified=a.rights_verified)
     elif a.action == "apify-import":
         receipt = import_apify(a.output, a.payload, expected_season=a.season, observed_at=a.observed_at)
     else:
