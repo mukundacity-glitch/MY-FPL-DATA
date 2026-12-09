@@ -41,6 +41,8 @@ FILES = {
     "observed_xg_defcon_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/xg_defcon_observed.py",
     "day2_fixture_quality_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/day2_fixture_quality.py",
     "wcfh_shadow_decision_export": "fpl_vortex_core/src/fpl_vortex_core/publishing/decision_shadow.py",
+    "archived_day1_v3_forecast_export": "fpl_vortex_core/src/fpl_vortex_core/publishing/day1_v3_archive.py",
+    "freehit_acquisition_bridge": "fpl_vortex_core/src/fpl_vortex_core/adapters/original_freehit_acquisition.py",
     "fixture_episode_renderer": "fpl_vortex_core/src/fpl_vortex_core/media/fixture_episode.py",
     "historical_settlement_export": "fpl_vortex_core/src/fpl_vortex_core/publishing/settlement_bundle.py",
     "forecast_validation": "fpl_vortex_core/src/fpl_vortex_core/contracts/validation.py",

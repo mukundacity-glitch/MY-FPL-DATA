@@ -11,6 +11,7 @@ from itertools import combinations
 import json
 
 from ..ingestion.point_in_time import instant
+from ..contracts.fpl_scoring import score_manager_picks
 
 SQUAD = {"GK": 2, "DEF": 5, "MID": 5, "FWD": 3}
 
@@ -114,14 +115,12 @@ def _score(plan, state, market, outcome, deadline, observed):
     if not squad <= outcome.keys():
         raise ValueError("Missing official player outcomes")
     lineup = _lineup(picks, bench, market, outcome)
-    effective_captain = captain if outcome[captain]["minutes"] > 0 else (
-        vice if outcome[vice]["minutes"] > 0 else None)
-    points = sum(outcome[p]["points"] for p in lineup)
-    captain_bonus = 0 if effective_captain is None else outcome[effective_captain]["points"]
-    hits = max(0, len(trades) - number(state["free_transfers"], 1, 5)) * 4
-    return {"gross_points": points + captain_bonus, "hit_points": hits,
-            "net_points": points + captain_bonus - hits, "bank_tenths": cash,
-            "scoring_xi": sorted(lineup), "effective_captain": effective_captain}
+    final_bench = sorted(squad-set(lineup))
+    verdict = score_manager_picks(state["season"], lineup, final_bench, captain=captain, vice=vice,
+                                  outcomes=outcome, transfers_made=len(trades),
+                                  free_transfers=number(state["free_transfers"], 1, 5))
+    verdict.pop("captain_bonus")
+    return {**verdict, "bank_tenths": cash, "scoring_xi": sorted(lineup)}
 
 
 def score_transfer_pair(state, incumbent, challenger, settlement, *, receipts):

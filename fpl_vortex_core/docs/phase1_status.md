@@ -354,3 +354,41 @@ fixtures/features files. Tests exercised previously failing source admission
 and corrupted-score rejection. The Day 1, Day 2, Day 3, WC/FH and xG/DEFCON
 results above are checks against their explicitly identified references,
 not assertions that a downstream job has migrated.
+
+### Shared math/data priority and authentic V3 package
+
+Voice, graphics and publishing are not active work for the current
+math/data request. See [the shared math/data contract](shared_math_contract.md)
+for reproducible reads, maturity labels, exact component identities and what
+future consumers must verify before use.
+
+A checksum-pinned original V3 research package from December 8 was recovered
+read-only. Its forecast is before the verified GW15 deadline. Normalized and
+cross-checked **3,395 player-fixture forecasts over GW15–19**, **679 GW15 player
+totals** and **1,358 player horizon rows** (three and five gameweeks). All three
+JSON/Parquet tables round-tripped and their source hashes and export counts
+are in `historical_evidence/phase1_validation/day1_v3_export_receipt.json`.
+Its original forecast quantiles are distinct from analytical xPts, and
+unavailable multiweek distributions remain null. This is the original V3
+archive, not a new prospective model run or proof that the full V3 pipeline
+can yet regenerate the batch. Do not conflate it with the older independently
+verified Day 1 kernel.
+
+The exact Free Hit acquisition from the pinned WC/FH notebook also executed
+on 679 real archived GW15 website-model projections: legal £99.3m draft,
+4-4-2, captain-adjusted 59.68 xPts, solver gap approximately 0.000595. It did not
+assume press-conference verification. Provenance differs from the notebook's
+original forecast producer; full origin-to-optimizer parity is not claimed.
+
+The same season-specific authority now applies captain and vice substitution
+multipliers, Triple Captain, Bench Boost and points deductions. The existing
+paired transfer evaluator uses it without changing its legal-substitution
+selection. Chip availability and transfer rollover remain manager-state
+inputs, not guessed from final player totals.
+
+Math/data follow-through: **259 passing** (214 core, 39 existing repository,
+six existing independent-data tests; no skips, including the authorized V3
+archive and original FDR replay files). The raw source distributions stay in
+the read-only archive. This branch contains the code and verified receipts,
+not private manager records. The read-only consumer API verifies both formats
+against the intended immutable content digest.

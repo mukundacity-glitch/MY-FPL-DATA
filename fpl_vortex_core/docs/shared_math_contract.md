@@ -1,0 +1,55 @@
+# MY-FPL-DATA shared math and data
+
+This repository is the home for season-specific FPL scoring, forecast model
+adapters and data contracts. The Phase 1 branch is isolated. The original
+consumers have not switched to it. Do not treat the shadow exports below as an
+active production replacement.
+
+## What a consumer can read
+
+| Data | Entry point | Availability |
+|---|---|---|
+| Credited 2026/27 player-fixture scoring | `fpl_vortex_core.contracts.fpl_scoring.score_fixture` | Tested against 9,267 actual player-fixture records. Call once per fixture, including doubles. |
+| Captaincy, chips and transfer deductions | `fpl_vortex_core.contracts.fpl_scoring.score_manager_picks` | Takes a legal post-auto-substitution XI and official gameweek outcomes. Does not infer chip eligibility, price changes, or squad history. |
+| Settled fixtures, players, clubs and outcomes | `fpl_vortex_core.publishing.settlement_bundle.verify_settlement` | Immutable JSON and typed Parquet. Takes a matching source SHA-256. The player dimensions are as-of the archive capture, not historical roster assignments. |
+| Team expected goals, clean sheets and fixture difficulty | `fpl_vortex_core.publishing.bundle.verify_bundle` on bundles written by `export_fdr_horizons` | Fixture-level coverage plus 1/3/5/6/8-gameweek research totals. Includes incomplete-schedule flags. |
+| Original V3 player forecasts | `fpl_vortex_core.publishing.day1_v3_archive.read_bundle` | Provenance-bound fixture xPts, xMins, xG/xA, probabilities and quantiles; GW15 weekly totals; 3/5-week totals. Archived V3, not a live API or proof that the full upstream generator runs in this repo. |
+| Current official-feed website-kernel comparison | `fpl_vortex_core.publishing.player_estimates_shadow.build_player_estimates` | Mean xPts and xMins only; no quantiles are inferred. |
+| Working legacy and incumbent math | `fpl_vortex_core.adapters` and the original versioned sources | Exact parity scope for each adapter is in [the status report](phase1_status.md). Don't use one adapter's predictions as another's without evidence that their models are the same. |
+| WC/FH research lineup | `fpl_vortex_core.publishing.decision_shadow.build_decision` | Legal one-round draft with xPts, XI, bench, captain and vice. It is not a user's transfer or chip recommendation. |
+
+For each export, preserve the season, target gameweek and deadline, the source
+SHA-256, the exact model identity and the content digest. The
+`fpl_vortex_core.contracts.shared_bundle.shared_manifest` digest identifies the
+code/configuration used by the shared engine. Historical evidence has its
+original digest; don't recompute and relabel it after changing the engine.
+
+## Read an immutable export from a consumer
+
+Install or check out this package from an explicitly pinned revision and use
+the paths to the local artifacts provisioned to that consumer. No GitHub
+branch, Drive location, secret, workflow or public API is implicitly required
+by the readers.
+
+```python
+from fpl_vortex_core.publishing.day1_v3_archive import read_bundle
+from fpl_vortex_core.publishing.settlement_bundle import verify_settlement
+
+archived = read_bundle(local_v3_bundle, expected_sha256=recorded_content_digest)
+player_fixtures = archived["tables"]["player_fixture"]
+actuals = verify_settlement(local_settlement_bundle, expected_source_sha256=recorded_source_digest)
+official_points = actuals["tables"]["player_fixture_outcomes"]
+```
+
+Archived input probabilities are not outcomes. Keep analytical xPts
+(`analytical_xpts`) separate from simulation means (`return_mc_mean`). Do not
+add percentiles between fixtures to invent gameweek or horizon risk. Leave
+unverified horizon quantiles, manager-state decisions and missing statistics
+null. Track provenance by explicit season, gameweek, fixture ID and player ID.
+The settlement data can be used for scoring or chronological validation; it
+cannot fill pre-deadline historical features.
+
+Readiness for live downstream use is a separate gate: validate the current
+consumer's required models and input sources, reject stale and mixed editions,
+then migrate that consumer explicitly. No consumer should silently replace a
+missing current verified package with past figures or a research model.
