@@ -14,6 +14,7 @@ import hashlib
 import math
 import json
 from .official_team_feed import fetch, checked_response, coherent_schedule, MAX_PAIR_SKEW,MAX_SOURCE_AGE
+from .settled_player_lines import fixture_lines
 API_ROOT="https://fantasy.premierleague.com/api"
 OFFICIAL_DIFFICULTY_FIELDS={"team_h_difficulty","team_a_difficulty"}
 VERSION="DAY3-LIVE-EVIDENCE-V3-SCOPED"
@@ -211,25 +212,14 @@ def build_evidence(bootstrap: dict[str, Any], fixtures: list[dict[str, Any]],
             minutes = number(stats.get("minutes"), "official minutes")
             actions = number(stats.get("defensive_contribution"), "official DC")
             starts = number(stats.get("starts"), "official starts")
-            explained_minutes = 0.0
-            fixture_ids: set[int] = set()
-            for match in element.get("explain", []):
-                fixture_id = int(match["fixture"])
-                if fixture_id not in fixture_map or fixture_id in fixture_ids:
-                    raise RuntimeError("Unknown or repeated player-history fixture")
-                fixture_ids.add(fixture_id)
-                if int(fixture_map[fixture_id].get("event") or 0) != gameweek:
-                    raise RuntimeError("Player history belongs to the wrong Gameweek")
-                match_stats = {item["identifier"]: item for item in match["stats"]}
-                match_minutes = number(match_stats.get("minutes", {}).get("value", 0), "fixture minutes")
-                if match_minutes > 90:
-                    raise RuntimeError("Per-fixture player minutes exceed 90")
-                explained_minutes += match_minutes
-                award = number(match_stats.get("defensive_contribution", {}).get("points", 0), "DC award")
-                if award not in {0, 2}:
-                    raise RuntimeError("DC award violates the verified per-fixture scoring rule")
-                observations[player_id].append({"fixture_id": fixture_id, "minutes": match_minutes,
-                                                "dc_hit": int(award > 0), "gameweek": gameweek})
+            try:
+                lines = list(fixture_lines(element.get("explain", []), fixture_map, gameweek,
+                                           reconcile_points=False))
+            except ValueError as error:
+                raise RuntimeError(str(error)) from error
+            observations[player_id].extend({k: v for k, v in line.items() if k not in {"points", "score_counts"}}
+                                           for line in lines)
+            explained_minutes = sum(line["minutes"] for line in lines)
             if not math.isclose(explained_minutes, minutes, abs_tol=1e-6):
                 raise RuntimeError(f"Player {player_id} GW{gameweek}: minutes do not reconcile")
             event_totals[player_id].append({"gameweek": gameweek, "minutes": minutes, "dc": actions, "starts": starts})

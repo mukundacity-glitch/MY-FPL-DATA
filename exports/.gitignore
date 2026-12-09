@@ -1,3 +1,7 @@
 *
 !.gitignore
 !README.md
+!player_statistics/
+player_statistics/*
+!player_statistics/latest.json.gz
+!player_statistics/receipt.json

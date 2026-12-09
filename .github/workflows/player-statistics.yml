@@ -1,0 +1,44 @@
+name: Verify official FPL player statistics
+
+on:
+  push:
+    branches: [master-engine/phase-1-scaffold]
+    paths:
+      - '.github/workflows/player-statistics.yml'
+      - 'fpl_vortex_core/src/fpl_vortex_core/**'
+      - 'fpl_vortex_core/tests/test_player_statistics.py'
+      - 'automation/refresh_player_statistics.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: player-statistics-verification
+  cancel-in-progress: false
+
+jobs:
+  verify-and-refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: fpl_vortex_core/src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check player-table contracts before data collection
+        run: python -m unittest discover -s fpl_vortex_core/tests -p test_player_statistics.py
+      - name: Refresh and read back the official tables
+        run: |
+          python -m fpl_vortex_core.publishing.player_statistics --output player-statistics
+          python -m fpl_vortex_core.publishing.player_statistics --output player-statistics --verify-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-fpl-player-statistics
+          path: player-statistics/
+          if-no-files-found: error
+          retention-days: 7

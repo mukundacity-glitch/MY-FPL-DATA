@@ -22,7 +22,7 @@ def _json_bytes(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
 
 
-def fetch(route, *, timeout=15):
+def fetch(route, *, timeout=15, max_source_age=1800):
     """Return actual fresh source bytes; retry only temporary failures of official GETs."""
     if route not in ROUTES and not re.fullmatch(r"event/(?:[1-9]|[12][0-9]|3[0-8])/live/",route):
         raise ValueError("Unsupported official FPL source")
@@ -47,7 +47,8 @@ def fetch(route, *, timeout=15):
             if not transient or attempt == 2:
                 raise
             sleep(1 << attempt)
-    if (not raw or len(raw) > 8_000_000 or not 0 <= age <= 1800 or not -60 <= (observed-origin).total_seconds() <= 1800):
+    if (not raw or len(raw) > 8_000_000 or not 0 <= age <= max_source_age
+            or not -60 <= (observed-origin).total_seconds() <= max_source_age):
         raise ValueError("Bad or stale official FPL source")
     source = min(origin, observed - timedelta(seconds=age))
     return raw, observed, source
@@ -57,7 +58,7 @@ MAX_SOURCE_AGE = timedelta(minutes=30)
 MAX_PAIR_SKEW = timedelta(minutes=4)
 
 
-def checked_response(load, route, *, now=None):
+def checked_response(load, route, *, now=None, max_age=MAX_SOURCE_AGE):
     """Check each response before it can enter either model, even via an injected loader."""
     raw, observed, effective = load(route)
     now = now or datetime.now(timezone.utc)
@@ -65,7 +66,7 @@ def checked_response(load, route, *, now=None):
             or not all(isinstance(x, datetime) and x.utcoffset() is not None
                        for x in (effective, observed, now))
             or not effective <= observed <= now
-            or now - effective > MAX_SOURCE_AGE):
+            or now - effective > max_age):
         raise ValueError(f"Invalid or stale official FPL feed clock or bytes: {route}")
     return raw, observed, effective
 
