@@ -1,0 +1,345 @@
+{
+  "version": 1,
+  "canvas_px": [
+    3840,
+    2160
+  ],
+  "token_source": "design_tokens.json",
+  "templates": {
+    "player_card": {
+      "slots": [
+        {
+          "binding": "title",
+          "grid": [
+            0,
+            0,
+            12,
+            1
+          ],
+          "type": "title"
+        },
+        {
+          "binding": "player_identity",
+          "grid": [
+            0,
+            1,
+            4,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "projection_and_horizon",
+          "grid": [
+            4,
+            1,
+            7,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "source_and_as_of",
+          "grid": [
+            0,
+            11,
+            12,
+            1
+          ],
+          "type": "caption"
+        }
+      ],
+      "presentation_rule": "Use player ID and club at snapshot; distinguish estimate from absence."
+    },
+    "player_comparison": {
+      "slots": [
+        {
+          "binding": "title",
+          "grid": [
+            0,
+            0,
+            12,
+            1
+          ],
+          "type": "title"
+        },
+        {
+          "binding": "left_player",
+          "grid": [
+            0,
+            1,
+            6,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "right_player",
+          "grid": [
+            6,
+            1,
+            6,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "source_and_as_of",
+          "grid": [
+            0,
+            11,
+            12,
+            1
+          ],
+          "type": "caption"
+        }
+      ],
+      "presentation_rule": "Use the same metric, unit and gameweek horizon for both players."
+    },
+    "fdr_table": {
+      "slots": [
+        {
+          "binding": "title",
+          "grid": [
+            0,
+            0,
+            12,
+            1
+          ],
+          "type": "title"
+        },
+        {
+          "binding": "club_and_badge",
+          "grid": [
+            0,
+            1,
+            2,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "fixtures",
+          "grid": [
+            2,
+            1,
+            9,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "average_fdr",
+          "grid": [
+            11,
+            1,
+            1,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "source_and_as_of",
+          "grid": [
+            0,
+            11,
+            12,
+            1
+          ],
+          "type": "caption"
+        }
+      ],
+      "presentation_rule": "Club badges only in first column. Label rated fixtures with tier and opponent; unrated or blank is not tier 3. Sort by comparable average ascending."
+    },
+    "squad_formation": {
+      "slots": [
+        {
+          "binding": "title",
+          "grid": [
+            0,
+            0,
+            12,
+            1
+          ],
+          "type": "title"
+        },
+        {
+          "binding": "pitch_and_starting_xi",
+          "grid": [
+            0,
+            1,
+            9,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "bench_and_budget",
+          "grid": [
+            9,
+            1,
+            3,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "source_and_as_of",
+          "grid": [
+            0,
+            11,
+            12,
+            1
+          ],
+          "type": "caption"
+        }
+      ],
+      "presentation_rule": "Show the selected legal formation, captain and vice captain; display actual user budget."
+    },
+    "transfer_animation": {
+      "slots": [
+        {
+          "binding": "title",
+          "grid": [
+            0,
+            0,
+            12,
+            1
+          ],
+          "type": "title"
+        },
+        {
+          "binding": "outgoing",
+          "grid": [
+            0,
+            1,
+            5,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "direction",
+          "grid": [
+            5,
+            1,
+            2,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "incoming",
+          "grid": [
+            7,
+            1,
+            5,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "source_and_as_of",
+          "grid": [
+            0,
+            11,
+            12,
+            1
+          ],
+          "type": "caption"
+        }
+      ],
+      "presentation_rule": "Reveal outgoing then incoming on measured narration cues. Static fallback labels OUT and IN. Show costs and projected net gain over the same horizon."
+    },
+    "statistical_chart": {
+      "slots": [
+        {
+          "binding": "title",
+          "grid": [
+            0,
+            0,
+            12,
+            1
+          ],
+          "type": "title"
+        },
+        {
+          "binding": "plot_with_axes",
+          "grid": [
+            0,
+            1,
+            9,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "legend_and_units",
+          "grid": [
+            9,
+            1,
+            3,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "source_and_as_of",
+          "grid": [
+            0,
+            11,
+            12,
+            1
+          ],
+          "type": "caption"
+        }
+      ],
+      "presentation_rule": "Show axes, units, sample window and a textual series legend. Break lines across missing observations."
+    },
+    "planning_board": {
+      "slots": [
+        {
+          "binding": "title",
+          "grid": [
+            0,
+            0,
+            12,
+            1
+          ],
+          "type": "title"
+        },
+        {
+          "binding": "gameweek_actions",
+          "grid": [
+            0,
+            1,
+            9,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "budget_and_hits",
+          "grid": [
+            9,
+            1,
+            3,
+            10
+          ],
+          "type": "table_cell"
+        },
+        {
+          "binding": "source_and_as_of",
+          "grid": [
+            0,
+            11,
+            12,
+            1
+          ],
+          "type": "caption"
+        }
+      ],
+      "presentation_rule": "Use actual gameweek IDs up to ten; distinguish blanks and doubles, free transfers and hit costs."
+    }
+  }
+}

@@ -8,6 +8,9 @@
 
 Only this master-engine branch is in scope. No downstream changes or merges.
 
+See the [current five-checkpoint acceptance matrix](../../reports/phase1_acceptance.md)
+and [requested master layout](master_layout.md).
+
 
 ## Stages 1–2: canonical data acceptance and shadow release
 

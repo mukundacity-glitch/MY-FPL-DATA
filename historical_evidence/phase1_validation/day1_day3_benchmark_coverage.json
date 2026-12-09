@@ -1,0 +1,59 @@
+{
+  "admissible_comparisons": 0,
+  "editions": [
+    {
+      "forecast_sha256": "1e46558ecbe8e57bcffeecabafaa3a79ca08d92120ee25a64ce38e685ab4fc2a",
+      "forecast_timestamp": "2026-12-07T10:28:43.693017+00:00",
+      "gameweeks": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "manifest_sha256": "c579f5a88440159e8cd76cedcfae820821cbb49510bbc9d08e571363538208c4",
+      "model_version": "VORTEX-V2.2-PLAYER-XPTS-HARDENED-DISTRIBUTION",
+      "unique_forecasts": 16296
+    },
+    {
+      "forecast_sha256": "20f5e3226ef66007a8605b0bc137e942032dfca148f5281980211976f421c2eb",
+      "forecast_timestamp": "2026-12-08T08:49:44.233207+00:00",
+      "gameweeks": [
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "manifest_sha256": "1ac988a867baa671fdf191a4bcf0791d08bdbaa3b445dbf9e15cdda465db57a4",
+      "model_version": "VORTEX-V3-LIVE-ROLE-VERIFIED-DEFCON",
+      "unique_forecasts": 3395
+    }
+  ],
+  "overlapping_fixture_player_keys": 3395,
+  "promotion_allowed": false,
+  "reason_codes": [
+    "different_frozen_source_editions",
+    "overlap_has_no_settled_outcome_at_check"
+  ],
+  "scope": "evidence coverage check; no head-to-head accuracy inferred"
+}
