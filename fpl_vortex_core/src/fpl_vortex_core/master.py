@@ -7,6 +7,9 @@ from math import fsum, isclose, isfinite
 from pathlib import Path
 
 from .adapters.original_freehit_acquisition import run_freehit
+from .adapters.day3_team_goal_components import project as project_goal_components
+from .adapters.day3_team_odds import replay as replay_team_odds
+from .adapters.day3_news_context import verify_prepared_inputs
 from .benchmark.fdr_cycle import _write_once, canonical
 from .contracts.fpl_scoring import SEASON, score_fixture, score_manager_picks, transfer_hit_points
 from .contracts.shared_bundle import shared_manifest
@@ -90,6 +93,13 @@ def normalize_team_sources(sources, schedule, *, start, season, archived_at, fix
                     or instant(row["data_snapshot_timestamp"]) != observed
                     or not stamp <= instant(row["source_timestamp"]) <= archived_at):
                 raise ValueError("Joined team components do not belong to the same Vortex snapshot")
+        # Verify that archived goal rates still follow the selected original
+        # equations. The context/strength/uncertainty inputs remain provenance
+        # dependencies, not values reconstructed from a later official feed.
+        _agree(_finite(g["home_lambda_uncertainty"]),_finite(g["away_lambda_uncertainty"]))
+        rebuilt = project_goal_components(g,fixture_uncertainty=g["home_lambda_uncertainty"])
+        for metric,value in rebuilt.items():
+            _agree(value,_finite(g[metric]))
         w,d,l = (_finite(p[k],hi=1) for k in ("home_win_probability","draw_probability","away_win_probability"))
         _agree(fsum((w,d,l)),1.0)
         base = dict(season=season,gameweek=identity[0],fixture_id=fid,kickoff_utc=instant(fx["kickoff_time"]).isoformat())
@@ -106,6 +116,7 @@ def normalize_team_sources(sources, schedule, *, start, season, archived_at, fix
                  opponent_id=fx[f"team_{other[0]}"],projected_goals=lam,projected_goals_against=against,
                  clean_sheet_probability=cs,win_probability=win,draw_probability=d,loss_probability=lose,
                  expected_league_points=3*win+d,attack_fdr=atk,defence_fdr=df,overall_fdr=(atk+df)/2))
+    replay_team_odds(sources["team_projected_goals"],sources["team_probabilities"],sources["team_fdr"])
     return sorted(fdr_rows,key=lambda r:(r["gameweek"],r["fixture_id"],r["team_id"]))
 
 
@@ -139,8 +150,10 @@ def build(root, source_folder, pins, roster_schedule, *, budget_tenths=1000):
         raise ValueError("Roster was not available before the selected Vortex edition")
     teams = _keyed(base["bootstrap"]["teams"],"id")
     roster = _keyed(base["bootstrap"]["elements"],"id")
-    team_rows = normalize_team_sources({k:_decode(folder/(k+".json"),pins[k]) for k in TEAM_NAMES},
-                                       base,start=start,season=season,archived_at=cutoff,
+    components = {k:_decode(folder/(k+".json"),pins[k]) for k in TEAM_NAMES}
+    prepared = verify_prepared_inputs(folder,_decode(folder/"manifest.json",pins["manifest"]),
+                                      components["team_projected_goals"])
+    team_rows = normalize_team_sources(components,base,start=start,season=season,archived_at=cutoff,
                                        fixture_generated_at=instant(info["fixture_generated_at"]))
     sides={(r["fixture_id"],r["team_id"]) for r in team_rows}
     for r in players["tables"]["player_fixture"]:
@@ -177,7 +190,7 @@ def build(root, source_folder, pins, roster_schedule, *, budget_tenths=1000):
                  original_forecast_frozen_at=cutoff.isoformat(), fixture_generated_at=info["fixture_generated_at"],
                  roster_observed_at=roster_at.isoformat(),
                  selected_math=PROFILE, shared_contract_sha256=shared["contract_sha256"],source_sha256=dict(pins),
-                 production_release_enabled=False, model_promotion_allowed=False,
+                 production_release_enabled=False, model_promotion_allowed=False, prepared_team_inputs=prepared,
                  limits=["pre-deadline research replay, not live output",
                          "no authenticated personal team state or chip recommendation",
                          "candidate benchmarks do not swap any selected formula"]),

@@ -504,3 +504,52 @@ This follow-through passed **295 regression tests**: 250 shared-core, 39
 original repository and six independent-data tests. It was verified against
 the live official calendar, the actual archived V3 edition and exact source
 receipts. The changes stay on the isolated MY-FPL-DATA Phase 1 branch.
+
+### Selected-math and multiweek replay follow-through
+
+- Master admission now recalculates the original Day 3 Phase 3 home/away
+  goal components and structural ranges, and independently checks the
+  downstream Phase 4 odds/FDR. The real GW15 package matches 3,120 Phase 3
+  measurements across 240 fixtures exactly (those include the original
+  prepared strength/context fields and frozen uncertainty). An otherwise
+  identical package with an altered context multiplier or FDR rating fails.
+- The paired multiweek scorer checks the same pre-deadline market, separate
+  pinned receipts, the same initial squad and full state continuity. Wildcard
+  acquisitions persist; Free Hit restores the original squad and cash;
+  both preserve saved transfers. Chips are bounded by their original half
+  of the season and consecutive Free Hits are refused. A club move may leave
+  a carried squad over the club limit until its next transfer. The initial
+  squad must be legal; an initial grandfathered state is not inferred.
+  The [official FPL chip rules](https://www.premierleague.com/en/news/4679879/whats-happening-with-fpl-chips-in-202627)
+  and [official club-transfer exception](https://www.premierleague.com/en/news/4536241/what-happens-when-you-have-four-players-from-one-club-in-your-fpl-squad)
+  are the rule references.
+- The two-round tests use genuine settled GW13/14 official player results
+  to verify the mechanics against independent sums. The comparison squads,
+  transfer paths and gameweek prices in that test are counterfactual, not
+  historical manager decisions. Authentic Dec 7 forecasts do cover six
+  rounds, but the corresponding timed official eligibility/price snapshot
+  could not be verified in the read-only source archives. No roster was
+  made up from expected minutes; the original six-week Wildcard historical
+  replay is not certified on that basis.
+- No production workflows or repositories were changed. End-to-end
+  regeneration of selected V3 from current upstream sources, historical
+  decision validation using a matched roster, and full-length Ryan speech
+  verification remain separate open checks. None warrants replacing the
+  selected model with the comparison stack or waiting for live results to
+  continue engineering.
+
+When the four genuine Phase 2 support tables are present, Master now checks
+their content hashes against the pinned original manifest, validates the
+fixture-side input chronology, and verifies that Phase 3 consumed the exact
+venue-specific club strengths and context multipliers. The Dec 8 archived
+edition reproduced 2,880 fixture-context comparisons across all 240 fixtures;
+all its team-news rows were explicitly inactive. Nonneutral overrides were
+tested separately, not claimed to have happened in the original. Bundles
+without any of the supporting frames explicitly report evidence absence;
+partly supplied or corrupt frames are rejected. This does not regenerate the
+venue strengths, underlying sample weights or news from a live provider.
+
+Final regression for this checkpoint: 263 shared-core tests, 39 repository
+tests, and six independent-data tests (**308 passing**). Original model
+references, production workflows, other repositories and the Phase 2 lock
+are unchanged.

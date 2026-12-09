@@ -129,6 +129,13 @@ class TransferReplayTests(TestCase):
         with self.assertRaisesRegex(ValueError, "pinned challenger digest"):
             score_transfer_pair(state, base, challenge, outcome, receipts=fixed)
 
+    def test_state_capture_after_plan_submission_is_rejected(self):
+        state,base,challenge,outcome=sample()
+        pins=fixture_receipts(state,base,challenge,outcome)
+        pins["state"]["captured_at"]="2026-12-05T10:00:00Z"
+        with self.assertRaisesRegex(ValueError,"before its state"):
+            score_transfer_pair(state,base,challenge,outcome,receipts=pins)
+
     def test_equal_deadline_is_not_settlement(self):
         state, base, challenge, outcome = sample()
         outcome["observed_at"] = state["deadline"]

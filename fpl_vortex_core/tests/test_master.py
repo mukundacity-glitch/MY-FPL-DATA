@@ -1,5 +1,6 @@
 from collections import Counter
 import copy
+import gzip
 import json
 import os
 from pathlib import Path
@@ -48,6 +49,8 @@ class MasterEngineTests(unittest.TestCase):
             doc = read(bundle, expected_sha256=bundle.name)
             self.assertFalse(doc["metadata"]["production_release_enabled"])
             self.assertEqual(doc["metadata"]["selected_math"], PROFILE)
+            if (Path(source)/"fixture_context_phase2.json").is_file():
+                self.assertEqual(doc["metadata"]["prepared_team_inputs"]["context_comparisons"],2880)
             self.assertEqual({k:len(v) for k,v in doc["tables"].items()},
                              dict(player_fixture=3395,player_gameweek=679,player_horizon=1358,
                                   team_fixture=480,team_horizon=100))
@@ -61,3 +64,21 @@ class MasterEngineTests(unittest.TestCase):
             path.write_bytes(path.read_bytes()+b" ")
             with self.assertRaisesRegex(ValueError,"Parquet receipt mismatch"):
                 read(bundle,expected_sha256=bundle.name)
+
+    def test_rejects_re_pinned_but_arithmetically_inconsistent_team_sources(self):
+        if not (source := os.environ.get("FPL_DAY1_V3_SOURCE_DIR")):
+            self.skipTest("requires authorized original forecast archive")
+        raw = {key: json.loads((Path(source)/(key+".json")).read_bytes())
+                 for key in ("team_fdr","team_probabilities","team_projected_goals")}
+        schedule=json.loads(gzip.decompress(SCHEDULE.read_bytes()))
+        meta=json.loads((Path(source)/"manifest.json").read_bytes())
+        args=dict(start=meta["gameweek"],season=meta["season"],archived_at=instant(meta["forecast_timestamp"]),
+                  fixture_generated_at=instant(raw["team_fdr"][0]["forecast_timestamp"]))
+        bad=copy.deepcopy(raw)
+        bad["team_projected_goals"][0]["context_home_multiplier"] *= 1.1
+        with self.assertRaisesRegex(ValueError,"Selected Vortex team source values conflict"):
+            normalize_team_sources(bad,schedule,**args)
+        inconsistent=copy.deepcopy(raw)
+        inconsistent["team_fdr"][0]["attack_fdr_home"] += .01
+        with self.assertRaisesRegex(ValueError,"attack_fdr_home mismatch"):
+            normalize_team_sources(inconsistent,schedule,**args)

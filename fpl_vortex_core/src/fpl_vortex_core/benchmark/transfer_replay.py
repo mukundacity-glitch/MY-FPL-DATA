@@ -38,10 +38,10 @@ def selling_price(bought, current):
     return current if current <= bought else bought + (current - bought) // 2
 
 
-def legal_squad(ids, market):
+def legal_squad(ids, market, *, carry_existing_club_overflow=False):
     positions = Counter(market[p]["position"] for p in ids)
     clubs = Counter(number(market[p]["club"], 1) for p in ids)
-    if positions != SQUAD or any(n > 3 for n in clubs.values()):
+    if positions != SQUAD or (not carry_existing_club_overflow and any(n > 3 for n in clubs.values())):
         raise ValueError("Illegal 15-player squad")
 
 
@@ -79,11 +79,11 @@ def _list_ids(mapping, id_key):
     return dict(zip(ids, mapping, strict=True))
 
 
-def _score(plan, state, market, outcome, deadline, observed):
+def _score(plan, state, market, outcome, deadline, observed, *, multiround=False):
     if (plan["state_sha256"] != state_digest(state) or
             not observed <= instant(plan["submitted_at"]) < deadline):
         raise ValueError("Plan did not use the same authenticated pre-deadline state")
-    if plan["chip"] is not None:
+    if plan["chip"] is not None and not multiround:
         raise ValueError("This benchmark does not evaluate chips")
     holders = dict(state["squad"])
     seen, incoming = set(), set()
@@ -105,7 +105,7 @@ def _score(plan, state, market, outcome, deadline, observed):
     if cash < 0:
         raise ValueError("Transfer batch exceeds squad budget")
     squad = (set(holders) - seen) | incoming
-    legal_squad(squad, market)
+    legal_squad(squad, market, carry_existing_club_overflow=multiround and not trades)
     picks, bench = unique_ids(plan["xi"]), unique_ids(plan["bench"])
     if len(bench) != 4 or set(picks) & set(bench) or set(picks + bench) != squad or not legal_xi(picks, market):
         raise ValueError("Illegal starting XI or bench")
@@ -118,8 +118,11 @@ def _score(plan, state, market, outcome, deadline, observed):
     final_bench = sorted(squad-set(lineup))
     verdict = score_manager_picks(state["season"], lineup, final_bench, captain=captain, vice=vice,
                                   outcomes=outcome, transfers_made=len(trades),
-                                  free_transfers=number(state["free_transfers"], 1, 5))
+                                  free_transfers=number(state["free_transfers"], 1, 5), chip=plan["chip"])
     verdict.pop("captain_bonus")
+    if multiround:
+        bought = [[pid,holders[pid] if pid not in incoming else market[pid]["price_tenths"]] for pid in sorted(squad)]
+        verdict["post_trade_purchase_prices"] = bought
     return {**verdict, "bank_tenths": cash, "scoring_xi": sorted(lineup)}
 
 
@@ -149,6 +152,8 @@ def score_transfer_pair(state, incumbent, challenger, settlement, *, receipts):
         frozen = instant(receipt["captured_at"])
         if frozen < earliest or latest and frozen >= latest:
             raise ValueError(f"Receipt for {name} was not frozen in the required window")
+    if any(instant(receipts["state"]["captured_at"])>instant(p["submitted_at"]) for p in (incumbent,challenger)):
+        raise ValueError("Plan was submitted before its state was pinned")
     market = _list_ids(state["market"], "id")
     if any(row["position"] not in SQUAD or number(row["price_tenths"], 1) < 1 for row in market.values()):
         raise ValueError("Invalid archived player market")
