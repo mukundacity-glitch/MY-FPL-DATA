@@ -12,6 +12,10 @@ See the [current five-checkpoint acceptance matrix](../../reports/phase1_accepta
 and [requested master layout](master_layout.md).
 
 
+## Dec 9 — BPS live-input parity and challenger decisions
+
+Fresh official settled data reproduced all 2,037 BPS residual inputs against both the pinned Day 3 notebook and its frozen GW15 feature table. This closes the BPS residual input component only. The complete availability and fixture-level feature join, joint bonus simulation from fresh inputs, and full selected V3 release remain unverified. The minutes probability and team shot-volume experiments did not replace existing models. See [verified changes and consumer use limits](../../reports/model_accuracy_iteration.md).
+
 ## Stages 1–2: canonical data acceptance and shadow release
 
 **Stage 1 remains open for live selected-model generation.** Independent

@@ -6,6 +6,8 @@ Find the latest player stats, club tables, fixture forecasts, and historical gam
 
 **Graphics:** [FPL VORTEX Master Design v2 — native 4K](design_system/premium_4k/README.md) · [Renderer and preflight](design_system/premium_4k/USAGE.md)
 
+**Model updates:** [Accuracy trials, Day 3 bonus inputs, and use limits](reports/model_accuracy_iteration.md)
+
 ## Latest downloads
 
 | What you need | Open the data | What it contains |

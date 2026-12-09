@@ -324,12 +324,12 @@ def fetch_uncached(route):
     return raw,now,min(date,now-timedelta(seconds=age))
 
 
-def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False):
+def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False, include_bps_history=False):
     """Brackets complete settled official history with two rounds of fresh reads.
     Return only role/availability/DEFCON evidence. These are not final forecast
     features: rates and BPS, prior/context and phase-10 adjustments remain separate.
     """
-    if type(include_recent_minutes) is not bool:
+    if type(include_recent_minutes) is not bool or type(include_bps_history) is not bool:
         raise ValueError("Expected a boolean history selection")
     def source(route):
         value=load(route)
@@ -377,6 +377,18 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
             {k: f[k] for k in ("id", "team_h", "team_a", "kickoff_time")}
             for f in snapshot["fixtures"] if f["event"] == target
         ]
+    if include_bps_history:
+        from ..adapters.day3_bps import FIELDS
+        loaded = []
+        for gw, route in zip(history,routes):
+            for element in before[route][0]["elements"]:
+                player = snapshot["players"].get(element["id"])
+                if player is None:
+                    continue
+                loaded.append({"player_code":player["player_code"],"position":player["position"],
+                    "gameweek":gw,"stats":{k:element["stats"][k] for k in FIELDS}})
+        year = datetime.fromisoformat(rounds[1]["deadline_time"].replace("Z","+00:00")).year
+        fixture_feature_input["day3_bps"] = {"season":f"{year}-{(year+1)%100:02}", "settled_rows":loaded}
     return {'snapshot_id':digest({'utc':now.isoformat(),'hashes':{k:x[3] for k,x in before.items()}}),
         'target_gw':target,'deadline':snapshot['deadline'],'cutoff':now.isoformat(),
         'source_sha256':{k:x[3] for k,x in before.items()},'history_gws':history,'stage':'OFFICIAL_DAY3_ROLE_INPUTS_ONLY',
