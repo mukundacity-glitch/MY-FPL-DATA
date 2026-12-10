@@ -242,6 +242,13 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000):
     tables={"player_fixture":json.loads(f.to_json(orient="records",double_precision=15)),
             "player_gameweek":weekly,"player_horizon":horizons}
     tables["team_fixture"]=forecasts["team_forecasts"]["team_probabilities"]
+    for row in tables["team_fixture"]:
+        row.update(source_name="MY-FPL-DATA",model_version=PROFILE["team_fdr"],source_timestamp=src["cutoff"])
+        for side in ("home","away"):
+            row["overall_fdr_"+side]=(row["attack_fdr_"+side]+row["defence_fdr_"+side])/2
+    for row in tables["player_fixture"]:
+        row["source_name"]="MY-FPL-DATA"
+        row["analytical_xpts"]=row["fixture_expected_points"]
     return dict(metadata=dict(season=season,start_gameweek=gw,through_gameweek=38,
         review_gameweek=max(src["history_gws"]),target_deadline=src["deadline"],calculated_at=src["cutoff"],
         selected_math=PROFILE,provider_commit=source_commit,official_source_sha256=src["source_sha256"],
