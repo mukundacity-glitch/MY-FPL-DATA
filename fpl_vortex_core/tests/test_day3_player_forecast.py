@@ -51,7 +51,7 @@ class TestHistoricalPlayerForecast(unittest.TestCase):
         self.assertEqual(set(weeks.gameweek),{15,38})
         self.assertTrue(np.isfinite(fixtures.fixture_expected_points).all())
         self.assertTrue(np.isfinite(fixtures.return_mc_mean).all())
-        self.assertTrue(fixtures.expected_minutes.eq(90).all())
+        np.testing.assert_allclose(fixtures.expected_minutes.to_numpy(),90.,rtol=0.,atol=1e-10)
         self.assertTrue(fixtures.loc[fixtures.position.eq("DEF"),"defcon_probability"].gt(0).all())
         changed=[dict(r,chance_of_playing_next_round=0) if r["player_id"]==12 else r for r in roster]
         revised,_=forecast_from_history(**dict(args,players=changed))
