@@ -41,7 +41,7 @@ jobs:
   live-inputs:
     if: github.event.repository.private && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'consolidation/one-fpl-data'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,16 +50,23 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -e './fpl_vortex_core[fdr,incumbent]'
-      - name: Capture fresh official roster, role history and complete fixture identities
-        run: python -m fpl_vortex_core.publishing.v3_input_bundle --auto --output "$RUNNER_TEMP/live-model-inputs"
       - uses: actions/checkout@v4
         with:
           repository: olbauday/FPL-Core-Insights
           ref: 4436a0e074901c5fa0fa663c03da85f541afeb47
           path: original-core-data
           persist-credentials: false
-      - name: Calculate original observed player rate inputs
-        run: python -m fpl_vortex_core.publishing.selected_rate_inputs --core-root original-core-data --bundle "$RUNNER_TEMP/live-model-inputs" --output "$RUNNER_TEMP/live-rate-inputs"
+      - name: Calculate current-season mathematical forecasts through GW38
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: python -m fpl_vortex_core.publishing.current_predictions --core-root original-core-data --output "$RUNNER_TEMP/current-predictions.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-predictions
+          path: ${{ runner.temp }}/current-predictions.json
+          if-no-files-found: error
+          retention-days: 7
 
   historical-reconstruction:
     if: github.event.repository.private && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'consolidation/one-fpl-data'
