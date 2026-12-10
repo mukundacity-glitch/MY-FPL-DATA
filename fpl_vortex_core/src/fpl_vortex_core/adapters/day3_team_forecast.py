@@ -81,6 +81,7 @@ def calculate_team_forecasts(*, match_rows, context_rows, previous_season,
             adjustments.append(entry)
         home, away = state[h], state[a]
         row = dict(fixture_id=fid, gameweek=gw, home_team_id=h, away_team_id=a,
+                   kickoff_time=fx["kickoff_time"],
                    forecast_timestamp=as_of, data_snapshot_timestamp=as_of,
                    is_pre_deadline_data=True,
                    league_home_nonpenalty_baseline=baseline["league_home_npxg"],
