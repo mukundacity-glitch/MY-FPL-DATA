@@ -45,6 +45,64 @@ def match_key(gw, home, away, kickoff, hs, a_s):
             integer(hs), integer(a_s))
 
 
+
+def reconcile_penalty_ids(shots, match_stats, id_map):
+    """Recover blank shot IDs only from uniquely reconcilable penalty counts."""
+    groups = defaultdict(list)
+    for row in shots:
+        if row["situation"].lower() == "penalty":
+            groups[row["match_id"]].append(row)
+    recovered = []
+    for mid, penalties in groups.items():
+        if not any(not row["player_id"] for row in penalties):
+            continue
+        remaining = {}
+        for row in match_stats:
+            if row["match_id"] != mid:
+                continue
+            pid = integer(row["player_id"])
+            if pid in remaining:
+                raise ValueError(f"Duplicate player match statistics: {mid}")
+            counts = {kind: integer(row[field] or 0) for kind, field in
+                      (("goal", "penalties_scored"), ("miss", "penalties_missed"))}
+            if min(counts.values()) < 0:
+                raise ValueError(f"Negative penalty count: {mid}")
+            remaining[pid] = counts
+
+        def outcome(row):
+            value = row["outcome"].lower()
+            if value == "goal":
+                return "goal"
+            if value in {"post", "miss", "saved", "blocked", "attemptsaved", "missed"}:
+                return "miss"
+            raise ValueError(f"Unrecognized penalty outcome: {mid} {value}")
+
+        unknown = defaultdict(list)
+        for row in penalties:
+            kind = outcome(row)
+            if not row["player_id"]:
+                unknown[kind].append(row)
+                continue
+            pid = integer(row["player_id"])
+            if pid not in id_map or pid not in remaining or remaining[pid][kind] <= 0:
+                raise ValueError(f"Penalty counts disagree with identified shot: {mid}")
+            remaining[pid][kind] -= 1
+        for kind in ("goal", "miss"):
+            candidates = {pid: counts[kind] for pid, counts in remaining.items() if counts[kind]}
+            missing = unknown[kind]
+            if sum(candidates.values()) != len(missing) or (missing and len(candidates) != 1):
+                raise ValueError(f"Ambiguous or inconsistent unmapped penalty: {mid} {kind}")
+            if missing:
+                pid = next(iter(candidates))
+                if pid not in id_map:
+                    raise ValueError(f"Unmapped penalty player: {mid}")
+                for row in missing:
+                    row["player_id"] = str(pid)
+                    recovered.append(dict(match_id=mid, shot_index=integer(row["shot_index"]),
+                                          player_id=pid, source="player_match_penalty_counts"))
+    return recovered
+
+
 def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks):
     if not re.fullmatch(r"20[0-9]{2}-[0-9]{2}", season):
         raise ValueError("Invalid season")
@@ -81,6 +139,7 @@ def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks):
         raise ValueError("Invalid official settled fixture coverage")
     used, all_matches, all_shots, coverage = set(), [], [], set()
     excluded_player_rows = excluded_shots = 0
+    recovered_penalty_ids = []
     limit = instant(cutoff)
 
     for gw in sorted(settled_gameweeks):
@@ -105,7 +164,9 @@ def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks):
         # The original kernel normalizes sparse numerical cells to zero.
         # Preserve its existing semantics, but require match and shot coverage.
         match_rows, shot_rows = defaultdict(int), defaultdict(int)
-        for row in read(folder+"/playermatchstats.csv", ("match_id","player_id","minutes_played","xg","xa","saves")):
+        match_stats = read(folder+"/playermatchstats.csv", ("match_id","player_id","minutes_played","xg","xa","saves",
+                           "penalties_scored","penalties_missed"))
+        for row in match_stats:
             mid = row["match_id"]
             if mid not in dates:
                 continue
@@ -118,7 +179,10 @@ def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks):
             all_matches.append(dict(season_label=season, match_id=mid, player_code=code,
                 historical_position=position, match_date=dates[mid],
                 **{k: float(row[k] or 0) for k in ("minutes_played","xg","xa","saves")}))
-        for row in read(folder+"/shots.csv", ("match_id","player_id","shot_index","situation","xg")):
+        shots = [r for r in read(folder+"/shots.csv", ("match_id","player_id","shot_index","situation","xg","outcome"))
+                 if r["match_id"] in dates]
+        recovered_penalty_ids.extend(reconcile_penalty_ids(shots, match_stats, id_map))
+        for row in shots:
             mid = row["match_id"]
             if mid not in dates:
                 continue
@@ -143,7 +207,8 @@ def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks):
     return rates, dict(scope="private_original_current_season_rate_inputs",
                        fixtures=len(used), player_match_rows=len(all_matches),
                        shot_rows=len(all_shots), excluded_unmapped_player_rows=excluded_player_rows,
-                       excluded_unmapped_nonpenalty_shots=excluded_shots, source_sha256=hashes)
+                       excluded_unmapped_nonpenalty_shots=excluded_shots,
+                       recovered_penalty_ids=recovered_penalty_ids, source_sha256=hashes)
 
 
 def generate(root, bundle, output):
