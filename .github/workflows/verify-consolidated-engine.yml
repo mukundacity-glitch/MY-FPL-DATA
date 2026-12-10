@@ -60,3 +60,45 @@ jobs:
           persist-credentials: false
       - name: Calculate original observed player rate inputs
         run: python -m fpl_vortex_core.publishing.selected_rate_inputs --core-root original-core-data --bundle "$RUNNER_TEMP/live-model-inputs" --output "$RUNNER_TEMP/live-rate-inputs"
+
+  historical-reconstruction:
+    if: github.event.repository.private && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'consolidation/one-fpl-data'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@v4
+        with:
+          repository: vaastav/Fantasy-Premier-League
+          ref: 7ca01d3821a68ced454cd1f2195be40ed697629b
+          path: historical-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/2022-23/gws/merged_gw.csv
+            /data/2022-23/fixtures.csv
+            /data/2023-24/gws/merged_gw.csv
+            /data/2023-24/fixtures.csv
+            /data/2024-25/gws/merged_gw.csv
+            /data/2024-25/fixtures.csv
+      - name: Install free historical benchmark dependencies
+        run: python -m pip install -e './fpl_vortex_core[incumbent]' 'xgboost==2.1.4' 'lightgbm==4.6.0'
+      - name: Evaluate historical xPts challengers without promotion
+        run: |
+          python -m fpl_vortex_core.benchmark.historical_xpts --data historical-source --output "$RUNNER_TEMP/historical-xpts.json"
+          python -c 'import json,os; r=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"historical-xpts.json"))); assert not r["promotion_allowed"] and not r["production_release_enabled"]'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: historical-xpts-benchmark
+          path: ${{ runner.temp }}/historical-xpts.json
+          if-no-files-found: error
+          retention-days: 7
