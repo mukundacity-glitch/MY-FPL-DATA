@@ -111,7 +111,94 @@ def player_observations(src):
     return roster,gws,defcon,review
 
 
-def run_live_pipeline(root, core_root, target_gw=None):
+
+def presentation_math(root, src, f, *, budget_tenths=1000):
+    """Roll up the same analytical forecast; original WC/FH selection only.
+
+    A generic model squad is not a personal manager recommendation.
+    """
+    from ..adapters.original_freehit_acquisition import run_freehit
+    from ..adapters.original_wcfh_plan import evaluate_static_squad
+    from math import fsum, prod
+    boot=src["bootstrap"]
+    start=src["target_gw"]
+    season=src["day3_bps"]["season"]
+    player_by_id={p["id"]:p for p in boot["elements"]}
+    position_by_id={p["id"]:p["singular_name_short"].replace("GKP","GK") for p in boot["element_types"]}
+    groups={(int(pid),int(g)):part for (pid,g),part in f.groupby(["player_id","gameweek"])}
+    by_club=defaultdict(set)
+    for fx in src["remaining_fixtures"]:
+        if fx["event"] is not None and fx["kickoff_time"] is not None:
+            for tid in (fx["team_h"],fx["team_a"]):
+                by_club[tid,fx["event"]].add(fx["id"])
+    weekly=[]
+    for pid,p in player_by_id.items():
+        for gw in range(start,39):
+            part=groups.get((pid,gw))
+            scheduled=by_club[p["team"],gw]
+            pending=any(x["event"] in (None,gw) and x["kickoff_time"] is None
+                        and p["team"] in (x["team_h"],x["team_a"])
+                        for x in src["remaining_fixtures"])
+            if part is not None and set(part.fixture_id)!=scheduled:
+                raise ValueError("Weekly forecast coverage differs from schedule")
+            if part is None and scheduled:
+                raise ValueError("Missing forecast for known player fixture")
+            row=dict(player_id=pid,gameweek=gw,team_id=p["team"],
+                     position=position_by_id[p["element_type"]],season=season,
+                     fixture_count=len(scheduled),coverage="pending" if pending else "complete" if scheduled else "blank")
+            for dest,col in (("analytical_xpts","fixture_expected_points"),("expected_minutes","expected_minutes"),
+                             ("expected_goals","expected_goals"),("expected_assists","expected_assists")):
+                if part is not None:
+                    if col=="expected_goals" and col not in part:
+                        row[dest]=float(part.expected_nonpenalty_goals.sum()+part.expected_penalty_goals.sum())
+                    else:
+                        row[dest]=float(part[col].sum())
+                else:
+                    row[dest]=None if pending else 0.
+            row["start_any_probability"]=1-prod(1-float(x) for x in part.start_probability) if part is not None else None if pending else 0.
+            row["gameweek_expected_points"]=row["analytical_xpts"]
+            weekly.append(row)
+    by_id={(r["player_id"],r["gameweek"]):r for r in weekly}
+    horizon=[]
+    for pid in player_by_id:
+        row=dict(player_id=pid)
+        for n,key in ((1,"final_gameweek_xpts"),(3,"next_3_xpts"),(5,"next_5_xpts"),(6,"next_6_xpts")):
+            values=[by_id[pid,g]["analytical_xpts"] for g in range(start,min(39,start+n))]
+            row[key]=fsum(values) if all(v is not None for v in values) else None
+        horizon.append(row)
+    targets=[dict(player_id=r["player_id"],gameweek=start,expected_minutes=r["expected_minutes"],
+                  gameweek_expected_points=r["analytical_xpts"],p_start=r["start_any_probability"])
+             for r in weekly if r["gameweek"]==start and r["coverage"]!="pending"]
+    plan=run_freehit(root,boot["elements"],boot["teams"],src["official_fixtures"],events=boot["events"],
+                     gameweek=start,budget_tenths=budget_tenths,weekly_models=targets,news=[],
+                     effective_at=src["cutoff"],evaluated_at=src["cutoff"],completed_gameweeks=len(src["history_gws"]))
+    squad=[dict(player_id=r["id"],team_id=player_by_id[r["id"]]["team"],
+                price_tenths=player_by_id[r["id"]]["now_cost"],position=r["position"]) for r in plan["squad"]]
+    weeks=list(range(start,min(start+5,39)))
+    projections=[dict(player_id=p["player_id"],gameweek=g,
+                      gameweek_expected_points=by_id[p["player_id"],g]["analytical_xpts"])
+                 for p in squad for g in weeks]
+    if any(r["gameweek_expected_points"] is None for r in projections):
+        raise ValueError("Selected squad has unresolved future fixtures")
+    static=evaluate_static_squad(root,squad,weeks,projections,budget_tenths=budget_tenths)
+    plans,picks=[],[]
+    def add(scope,g,xi,bench,cap,vice):
+        points={p["player_id"]:by_id[p["player_id"],g]["analytical_xpts"] for p in squad}
+        if set(xi+bench)!=set(points) or len(xi)!=11 or len(bench)!=4 or not {cap,vice}<=set(xi) or cap==vice:
+            raise ValueError("Invalid generic lineup")
+        plans.append(dict(decision=scope,gameweek=g,captain_id=cap,vice_id=vice,
+                          budget_tenths=budget_tenths,captain_adjusted_xpts=fsum(points[i] for i in xi)+points[cap]))
+        picks.extend(dict(decision=scope,gameweek=g,player_id=pid,starts=pid in xi,
+                          bench_order=None if pid in xi else bench.index(pid)+1,projected_xpts=points[pid])
+                     for pid in sorted(points))
+    add("generic_free_hit_one_week",start,[r["id"] for r in plan["starting_xi"]],
+        [r["id"] for r in plan["bench"]],plan["captain"]["id"],plan["vice_captain"]["id"])
+    for row in static:
+        add("fixed_squad_lineup_only",row["gameweek"],row["xi"],row["bench"],row["captain"],row["vice"])
+    return weekly,horizon,dict(generic_free_hit_draft=plan,plans=plans,picks=picks)
+
+
+def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000):
     root,core_root=Path(root),Path(core_root)
     source_commit=subprocess.check_output(["git","-C",str(core_root),"rev-parse","HEAD"],text=True).strip()
     if subprocess.check_output(["git","-C",str(core_root),"status","--porcelain"],text=True).strip():
@@ -151,8 +238,9 @@ def run_live_pipeline(root, core_root, target_gw=None):
         raise ValueError("Forecast crossed the target deadline")
     # JSON sanitizes optional absent metadata to null; required numeric values
     # were checked explicitly above.
-    tables={k:json.loads(v.to_json(orient="records",double_precision=15))
-            for k,v in (("player_fixture",f),("player_gameweek",forecasts["player_gameweek"]))}
+    weekly,horizons,decisions=presentation_math(root,src,f,budget_tenths=budget_tenths)
+    tables={"player_fixture":json.loads(f.to_json(orient="records",double_precision=15)),
+            "player_gameweek":weekly,"player_horizon":horizons}
     tables["team_fixture"]=forecasts["team_forecasts"]["team_probabilities"]
     return dict(metadata=dict(season=season,start_gameweek=gw,through_gameweek=38,
         review_gameweek=max(src["history_gws"]),target_deadline=src["deadline"],calculated_at=src["cutoff"],
@@ -162,7 +250,8 @@ def run_live_pipeline(root, core_root, target_gw=None):
                      "Matches with unavailable red-card timing excluded from team process fit.",
                      "No future availability or transfer claims."]),
         tables=tables,pending_fixtures=forecasts["team_forecasts"]["pending_fixtures"],
-        review_player_outcomes=review,roster=roster,teams=boot["teams"])
+        review_player_outcomes=review,roster=roster,teams=boot["teams"],
+        decisions=decisions,player_history=gws)
 
 
 def main():
@@ -171,8 +260,9 @@ def main():
     p.add_argument("--core-root",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--target-gw",type=int)
+    p.add_argument("--budget-tenths",type=int,default=1000)
     a=p.parse_args()
-    doc=run_live_pipeline(a.root,a.core_root,a.target_gw)
+    doc=run_live_pipeline(a.root,a.core_root,a.target_gw,budget_tenths=a.budget_tenths)
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_bytes(canonical(doc))
     print(f"Calculated GW{doc['metadata']['start_gameweek']}–38: {len(doc['tables']['player_fixture'])} player fixtures and {len(doc['tables']['team_fixture'])} team fixtures.")
