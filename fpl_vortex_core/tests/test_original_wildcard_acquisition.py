@@ -78,6 +78,33 @@ class WildcardAcquisition(unittest.TestCase):
         shorter = self.run_model(weekly=[w for w in self.w if w["gameweek"] in self.weeks], budget=1049)
         self.assertNotIn(3, {p["id"] for p in shorter["squad"]})
 
+    def test_live_forecast_wildcard_uses_all_ten_weeks(self):
+        import pandas as pd
+        from fpl_vortex_core.publishing.current_predictions import live_wildcard_plan
+        self.weeks = list(range(15, 25))
+        for p in self.p:
+            p["now_cost"] = 97 if p["id"] == 3 else 68
+        weekly = [dict(player_id=p["id"], gameweek=g, fixture_count=1, coverage="complete",
+                       gameweek_expected_points=(0.1 if g < 21 else 20.0) if p["id"] == 3 else 3 + p["id"]/100)
+                  for p in self.p for g in self.weeks]
+        fixtures = pd.DataFrame([dict(player_id=p["id"], gameweek=g, fixture_id=g,
+                                      start_probability=.95, expected_minutes=85.)
+                                 for p in self.p for g in self.weeks])
+        src = dict(target_gw=15, bootstrap=dict(elements=self.p, teams=self.t),
+                   official_fixtures=[], history_gws=list(range(1,15)))
+        result = live_wildcard_plan(ROOT, src, fixtures, weekly, budget_tenths=1049)
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual(result["analysis_gameweeks"], self.weeks)
+        self.assertEqual(len(result["independent_weekly_xi_checks"]), 10)
+        self.assertIn(3, {p["id"] for p in result["result"]["squad"]})
+        self.assertAlmostEqual(result["result"]["total_cost"], 104.9)
+        self.assertFalse(result["personalized"])
+        with self.assertRaisesRegex(ValueError, "Incomplete or duplicate"):
+            live_wildcard_plan(ROOT, src, fixtures, weekly[:-1], budget_tenths=1049)
+        weekly[-1]["coverage"] = "pending"
+        self.assertEqual(live_wildcard_plan(ROOT, src, fixtures, weekly, budget_tenths=1049)["status"],
+                         "blocked_pending_schedule")
+
     def test_season_end_and_invalid_horizons(self):
         self.weeks = [38]
         self.w = [dict(w, gameweek=38) for w in self.w if w["gameweek"] == 15]

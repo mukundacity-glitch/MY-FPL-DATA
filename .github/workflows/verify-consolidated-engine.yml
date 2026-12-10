@@ -60,7 +60,9 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
-        run: python -m fpl_vortex_core.publishing.current_predictions --core-root original-core-data --output "$RUNNER_TEMP/current-predictions.json"
+        run: |
+          python -m fpl_vortex_core.publishing.current_predictions --core-root original-core-data --output "$RUNNER_TEMP/current-predictions.json" --budget-tenths 1049 --wildcard-weeks 10
+          python -c 'import json,os; d=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"current-predictions.json"))); w=d["decisions"]["generic_wildcard_draft"]; assert w["status"]=="ready" and w["budget_tenths"]==1049 and len(w["independent_weekly_xi_checks"])==min(10,39-d["metadata"]["start_gameweek"])'
       - uses: actions/upload-artifact@v4
         with:
           name: current-predictions

@@ -198,7 +198,66 @@ def presentation_math(root, src, f, *, budget_tenths=1000):
     return weekly,horizon,dict(generic_free_hit_draft=plan,plans=plans,picks=picks)
 
 
-def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000):
+def live_wildcard_plan(root, src, f, weekly, *, budget_tenths=1000, horizon=10):
+    """Acquire a separate multi-GW squad using the same fresh fixture forecasts."""
+    from math import isclose, isfinite
+    from ..adapters.original_wildcard_acquisition import run_wildcard, validate_weeks
+    from ..adapters.original_wcfh_plan import evaluate_static_squad
+
+    if type(horizon) is not int or not 1 <= horizon <= 10:
+        raise ValueError("Wildcard horizon must be between one and ten Gameweeks")
+    if type(budget_tenths) is not int or budget_tenths <= 0:
+        raise ValueError("Wildcard budget must be positive integer tenths of a million")
+    start = src["target_gw"]
+    weeks = validate_weeks(range(start, min(start + horizon, 39)))
+    boot = src["bootstrap"]
+    players = {p["id"]: p for p in boot["elements"]}
+    selected_weekly = [r for r in weekly if r["gameweek"] in weeks]
+    index = {(r["player_id"], r["gameweek"]): r for r in selected_weekly}
+    expected = {(pid, gw) for pid in players for gw in weeks}
+    if set(index) != expected or len(index) != len(selected_weekly):
+        raise ValueError("Incomplete or duplicate live Wildcard weekly forecast")
+    if any(r["coverage"] == "pending" for r in selected_weekly):
+        return dict(status="blocked_pending_schedule", analysis_gameweeks=weeks,
+                    budget_tenths=budget_tenths, personalized=False)
+    if any(r["gameweek_expected_points"] is None or
+           not isfinite(r["gameweek_expected_points"]) for r in selected_weekly):
+        raise ValueError("Nonfinite live Wildcard forecast")
+    # Preserve the archived bridge's fixture-level role inputs: the first
+    # scheduled fixture in the planning window, not summed double-GW minutes.
+    models = []
+    rows = f.loc[f.gameweek.isin(weeks)].sort_values(["gameweek", "fixture_id"])
+    for pid, row in rows.drop_duplicates("player_id").set_index("player_id").iterrows():
+        models.append(dict(player_id=int(pid), p_start=float(row.start_probability),
+                           expected_minutes=float(row.expected_minutes)))
+    result = run_wildcard(root, boot["elements"], boot["teams"],
+        src["official_fixtures"], weeks, budget_tenths=budget_tenths,
+        models=models, weekly_models=selected_weekly,
+        completed_gameweeks=len(src["history_gws"]))
+    squad = [dict(player_id=p["id"], team_id=players[p["id"]]["team"],
+                  price_tenths=players[p["id"]]["now_cost"], position=p["position"])
+             for p in result["squad"]]
+    # Independently enumerate legal XIs within the acquired squad using
+    # the original static-plan evaluator. This is not a global MILP proof.
+    forecasts = [dict(player_id=p["player_id"], gameweek=gw,
+                      gameweek_expected_points=index[p["player_id"], gw]["gameweek_expected_points"])
+                 for p in squad for gw in weeks]
+    checked = evaluate_static_squad(root, squad, weeks, forecasts,
+                                   budget_tenths=budget_tenths)
+    actual = result["gameweek_plans"]
+    if [r["gameweek"] for r in actual] != weeks:
+        raise ValueError("Wildcard solver returned a different horizon")
+    for reported, verified in zip(actual, checked, strict=True):
+        if not isclose(reported["captain_adjusted_xpts"], verified["xi_plus_captain_xpts"],
+                       rel_tol=1e-8, abs_tol=1e-7):
+            raise ValueError("Wildcard weekly XI/captain score differs from independent enumeration")
+    return dict(status="ready", personalized=False, budget_tenths=budget_tenths,
+                analysis_gameweeks=weeks, result=result,
+                independent_weekly_xi_checks=checked,
+                verification_scope="fixed acquired squad, not global acquisition optimality")
+
+
+def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wildcard_weeks=10):
     root,core_root=Path(root),Path(core_root)
     source_commit=subprocess.check_output(["git","-C",str(core_root),"rev-parse","HEAD"],text=True).strip()
     if subprocess.check_output(["git","-C",str(core_root),"status","--porcelain"],text=True).strip():
@@ -239,6 +298,10 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000):
     # JSON sanitizes optional absent metadata to null; required numeric values
     # were checked explicitly above.
     weekly,horizons,decisions=presentation_math(root,src,f,budget_tenths=budget_tenths)
+    decisions['generic_wildcard_draft'] = live_wildcard_plan(root,src,f,weekly,
+        budget_tenths=budget_tenths,horizon=wildcard_weeks)
+    if datetime.now(timezone.utc)>=stamp(src['deadline']):
+        raise ValueError('Decision calculation crossed the target deadline')
     tables={"player_fixture":json.loads(f.to_json(orient="records",double_precision=15)),
             "player_gameweek":weekly,"player_horizon":horizons}
     tables["team_fixture"]=forecasts["team_forecasts"]["team_probabilities"]
@@ -268,11 +331,14 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--target-gw",type=int)
     p.add_argument("--budget-tenths",type=int,default=1000)
+    p.add_argument("--wildcard-weeks",type=int,default=10)
     a=p.parse_args()
-    doc=run_live_pipeline(a.root,a.core_root,a.target_gw,budget_tenths=a.budget_tenths)
+    doc=run_live_pipeline(a.root,a.core_root,a.target_gw,budget_tenths=a.budget_tenths,wildcard_weeks=a.wildcard_weeks)
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_bytes(canonical(doc))
     print(f"Calculated GW{doc['metadata']['start_gameweek']}–38: {len(doc['tables']['player_fixture'])} player fixtures and {len(doc['tables']['team_fixture'])} team fixtures.")
+    wildcard=doc["decisions"]["generic_wildcard_draft"]
+    print(f"Wildcard: {wildcard['status']}; weeks={wildcard['analysis_gameweeks']}; budget_tenths={wildcard['budget_tenths']}; independent_XI_checks={len(wildcard.get('independent_weekly_xi_checks', []))}")
 
 
 if __name__=="__main__":
