@@ -85,5 +85,56 @@ class PromotionTests(unittest.TestCase):
         self.assertFalse(evaluate_horizons(r)["benchmark_passed"])
 
 
+
+
+class ComponentPromotionTests(unittest.TestCase):
+    def sample(self):
+        from fpl_vortex_core.benchmark.promotion import HORIZONS
+        row=dict(player(),candidate_id="fixed-v1",incumbent_id="inc-v1",
+                 evidence_class="authenticated_deadline_snapshot",complete_horizons_only=True,
+                 block_bootstrap=True,last5_baseline_beaten=True,top_n_hit_rate_delta=.01)
+        return {"xpts":dict(candidate_id="fixed-v1",incumbent_id="inc-v1",
+                   horizons={str(h):dict(pooled=copy.deepcopy(row),seasons={
+                      season:copy.deepcopy(row) for season in ("2022-23","2023-24","2024-25")})
+                      for h in HORIZONS})}
+
+    def test_same_majority_and_all_horizons(self):
+        from fpl_vortex_core.benchmark.promotion import component_decisions
+        r=self.sample()
+        def eligible():
+            return component_decisions(r)["components"]["xpts"]["eligible_for_manual_review"]
+        self.assertTrue(eligible())
+        r["xpts"]["horizons"]["1"]["seasons"]["2022-23"]["paired_ci_lower"]=0
+        self.assertTrue(eligible())
+        r["xpts"]["horizons"]["10"]["seasons"]["2023-24"]["paired_ci_lower"]=0
+        self.assertFalse(eligible())
+        self.assertFalse(component_decisions(r)["automatic_promotion"])
+
+    def test_reconstruction_missing_horizon_and_truncation_rejected(self):
+        from fpl_vortex_core.benchmark.promotion import component_decisions
+        for change in ({"evidence_class":"historical_reconstruction"},{"complete_horizons_only":False},
+                       {"last5_baseline_beaten":False},{"block_bootstrap":False}):
+            r=self.sample()
+            r["xpts"]["horizons"]["10"]["pooled"].update(change)
+            self.assertFalse(component_decisions(r)["components"]["xpts"]["eligible_for_manual_review"])
+        r=self.sample()
+        del r["xpts"]["horizons"]["10"]
+        self.assertFalse(component_decisions(r)["components"]["xpts"]["eligible_for_manual_review"])
+
+
+class StatisticalTests(unittest.TestCase):
+    def test_moving_blocks_and_calibration(self):
+        from fpl_vortex_core.benchmark.metrics import moving_block_ci, calibration, multiclass_scores
+        rows={(s,g):[.25,.25] for s in ("2022-23","2023-24") for g in range(1,9)}
+        self.assertEqual(moving_block_ci(rows,horizon=3,replicates=100),(.25,.25))
+        self.assertIsNone(moving_block_ci(rows,horizon=5,replicates=100))
+        del rows["2022-23",2]
+        self.assertIsNone(moving_block_ci(rows,horizon=3,replicates=100))
+        self.assertEqual(calibration([(0.,0),(1.,1)])["ece"],0.)
+        self.assertEqual(multiclass_scores([((1.,0.,0.),0)])["brier"],0.)
+        with self.assertRaises(ValueError):
+            multiclass_scores([((1.,1.,1.),0)])
+
+
 if __name__ == "__main__":
     unittest.main()
