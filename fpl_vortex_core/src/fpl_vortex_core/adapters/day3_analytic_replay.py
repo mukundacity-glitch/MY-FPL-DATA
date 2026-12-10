@@ -112,6 +112,15 @@ def calculate_fixture_points(*, notebook, features, team_goals, team_probabiliti
     return result
 
 
+def calculate_forecast(**inputs):
+    """Original analytical and Monte Carlo chain for any prepared fixture horizon."""
+    from .original_shared_return_replay import calculate_returns
+
+    points = calculate_fixture_points(**inputs)
+    return calculate_returns(notebook=inputs["notebook"], fixture_points=points,
+                             features=inputs["features"], role_history=inputs["role_history"])
+
+
 def audit(directory,*,notebook,core_root,observer=None):
     """Retrospective only. Fixture rest-days and team assistability are frozen
     inputs, not independently recreated from live feeds. No archived final
