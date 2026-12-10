@@ -2,7 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from fpl_vortex_core.adapters.day3_analytic_replay import _dc,_sources,audit,calculate_fixture_points
+from fpl_vortex_core.adapters.day3_analytic_replay import _dc,_sources,audit,calculate_fixture_points,calculate_forecast
 
 NOTEBOOK=Path(__file__).resolve().parents[2]/'legacy_benchmarks/v1/notebooks/DAY3_source.ipynb'
 
@@ -77,3 +77,28 @@ class Day3Analytic(unittest.TestCase):
         self.assertTrue(result.expected_assists.eq(.5).all())
         with self.assertRaisesRegex(ValueError,"Missing player model features"):
             calculate_fixture_points(**dict(arguments,features=features[:1]))
+
+        # Real original scorer + Monte Carlo, without any archived predictions.
+        # Two fixtures in GW37 and a third in GW38 exercise the remaining horizon.
+        import numpy as np
+        goals2=[dict(goals[0], fixture_id=fid, gameweek=gw)
+                for fid,gw in ((97,37),(98,37),(99,38))]
+        probs2=[dict(arguments["team_probabilities"][0], fixture_id=f["fixture_id"])
+                for f in goals2]
+        rest={(pid,pid,f["fixture_id"]):7. for pid in (1,2) for f in goals2}
+        args=dict(arguments,team_goals=goals2,team_probabilities=probs2,rest_days=rest)
+        fixtures, weeks=calculate_forecast(**args)
+        self.assertEqual(len(fixtures),6)
+        self.assertEqual(len(weeks),4)
+        self.assertEqual(set(weeks.gameweek),{37,38})
+        self.assertTrue(np.isfinite(fixtures.return_mc_mean).all())
+        self.assertTrue(weeks.loc[weeks.gameweek==37,"fixture_count"].eq(2).all())
+        for (pid,gw), part in fixtures.groupby(["player_id","gameweek"]):
+            row=weeks.loc[(weeks.player_id==pid)&(weeks.gameweek==gw)].iloc[0]
+            self.assertAlmostEqual(row.return_mc_mean, part.return_mc_mean.sum())
+            self.assertAlmostEqual(row.analytical_xpts, part.fixture_expected_points.sum())
+            if gw==38:
+                self.assertEqual(row.return_p90, part.iloc[0].return_p90)
+        again, again_weeks=calculate_forecast(**args)
+        pd.testing.assert_frame_equal(fixtures,again)
+        pd.testing.assert_frame_equal(weeks,again_weeks)
