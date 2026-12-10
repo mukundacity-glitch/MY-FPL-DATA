@@ -117,8 +117,8 @@ def targets_for_window(rounds, calendar, origin, horizon, ids):
 
 
 def evaluate_season(rounds, calendar, season, horizon):
-    from xgboost import XGBRegressor
-    from lightgbm import LGBMRegressor
+    import xgboost as xgb
+    import lightgbm as lgb
 
     cache={}
     for origin in sorted(calendar):
@@ -145,13 +145,14 @@ def evaluate_season(rounds, calendar, season, horizon):
         y=np.asarray([v for _,v in train])
         test=np.asarray([features[pid][1] for pid in ids])
         # Fixed preregistered hyperparameters; no tuning against test outcomes.
-        xgb=XGBRegressor(n_estimators=48,max_depth=3,learning_rate=.05,
-                        subsample=.85,colsample_bytree=.85,n_jobs=1,random_state=271828)
-        lgb=LGBMRegressor(n_estimators=48,num_leaves=15,learning_rate=.05,
-                          min_child_samples=30,n_jobs=1,random_state=271828,verbosity=-1)
-        xgb.fit(X,y)
-        lgb.fit(X,y)
-        a,b=xgb.predict(test),lgb.predict(test)
+        xb=xgb.train(dict(objective="reg:squarederror",max_depth=3,eta=.05,
+                          subsample=.85,colsample_bytree=.85,nthread=1,seed=271828,
+                          tree_method="hist"),xgb.DMatrix(X,label=y),num_boost_round=48)
+        lb=lgb.train(dict(objective="regression",num_leaves=15,learning_rate=.05,
+                          min_data_in_leaf=30,num_threads=1,seed=271828,verbosity=-1,
+                          deterministic=True,force_col_wise=True),
+                     lgb.Dataset(X,label=y),num_boost_round=48)
+        a,b=xb.predict(xgb.DMatrix(test)),lb.predict(test,num_threads=1)
         last=np.asarray([features[pid][2]*horizon for pid in ids])
         rec=np.asarray([features[pid][3]*horizon for pid in ids])
         estimates=np.column_stack([last,rec,a,b,(a+b+rec)/3])
