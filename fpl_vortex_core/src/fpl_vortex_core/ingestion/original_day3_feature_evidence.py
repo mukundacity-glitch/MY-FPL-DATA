@@ -324,12 +324,12 @@ def fetch_uncached(route):
     return raw,now,min(date,now-timedelta(seconds=age))
 
 
-def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False, include_bps_history=False, include_phase10_availability=False):
+def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False, include_bps_history=False, include_phase10_availability=False, include_raw_observations=False):
     """Brackets complete settled official history with two rounds of fresh reads.
     Return only role/availability/DEFCON evidence. These are not final forecast
     features: rates and BPS, prior/context and phase-10 adjustments remain separate.
     """
-    if any(type(flag) is not bool for flag in (include_recent_minutes, include_bps_history, include_phase10_availability)):
+    if any(type(flag) is not bool for flag in (include_recent_minutes, include_bps_history, include_phase10_availability, include_raw_observations)):
         raise ValueError("Expected a boolean history selection")
     def source(route):
         value=load(route)
@@ -419,6 +419,10 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
                     "gameweek":gw,"stats":{k:element["stats"][k] for k in FIELDS}})
         year = datetime.fromisoformat(rounds[1]["deadline_time"].replace("Z","+00:00")).year
         fixture_feature_input["day3_bps"] = {"season":f"{year}-{(year+1)%100:02}", "settled_rows":loaded}
+    if include_raw_observations:
+        fixture_feature_input["bootstrap"] = boot
+        fixture_feature_input["official_fixtures"] = fix
+        fixture_feature_input["settled_events"] = {g:before[k][0] for g,k in zip(history,routes)}
     return {'snapshot_id':digest({'utc':now.isoformat(),'hashes':{k:x[3] for k,x in before.items()}}),
         'target_gw':target,'deadline':snapshot['deadline'],'cutoff':now.isoformat(),
         'source_sha256':{k:x[3] for k,x in before.items()},'history_gws':history,'stage':'OFFICIAL_DAY3_ROLE_INPUTS_ONLY',
