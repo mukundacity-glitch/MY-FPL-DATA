@@ -6,15 +6,30 @@
     3,
     5,
     6,
-    8
+    8,
+    10
   ],
   "point_in_time_only": true,
   "minimum_training_gameweeks": 3,
   "bootstrap": {
     "replicates": 2000,
     "confidence": 0.95,
-    "block": "gameweek"
+    "block": "season_stratified_moving_forecast_origin_gameweeks",
+    "minimum_block_length": "forecast_horizon"
   },
   "missing_prediction_policy": "report_and_block_promotion",
-  "tuning": "nested earlier folds only"
+  "tuning": "nested earlier folds only",
+  "headline_complete_horizons_only": true,
+  "research_reconstruction_allowed": true,
+  "reconstruction_promotion_allowed": false,
+  "seasons": [
+    "2022-23",
+    "2023-24",
+    "2024-25"
+  ],
+  "baselines": [
+    "original_incumbent_if_available",
+    "last5"
+  ],
+  "season_scoring": "official settled points or verified season-specific rules"
 }
