@@ -20,6 +20,7 @@ from ..ingestion.original_day3_feature_evidence import capture_role_inputs
 from ..ingestion.settled_player_lines import fixture_lines
 from ..master import calculate_predictions, PROFILE
 from .selected_rate_inputs import compute, stamp, integer
+from .day1_value_board import select_day1_value_board
 from ..benchmark.fdr_cycle import canonical
 
 
@@ -80,6 +81,7 @@ def player_observations(src):
         roster.append(dict(player_id=p["id"],player_code=p["code"],team_id=p["team"],
             team_name=teams[p["team"]]["name"],player_name=p["web_name"],position=pos,
             price=p["now_cost"]/10,ownership_percent=float(p["selected_by_percent"]),
+            transfers_in_event=p["transfers_in_event"],
             status=p["status"],chance_of_playing_next_round=p["chance_of_playing_next_round"],
             starts=p["starts"],minutes=p["minutes"],
             **{k:p.get(k) for k in ("penalties_order","direct_freekicks_order","corners_and_indirect_freekicks_order")}))
@@ -298,6 +300,7 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
     # JSON sanitizes optional absent metadata to null; required numeric values
     # were checked explicitly above.
     weekly,horizons,decisions=presentation_math(root,src,f,budget_tenths=budget_tenths)
+    decisions["generic_day1_value_board"] = select_day1_value_board(roster, weekly, gameweek=gw)
     decisions['generic_wildcard_draft'] = live_wildcard_plan(root,src,f,weekly,
         budget_tenths=budget_tenths,horizon=wildcard_weeks)
     if datetime.now(timezone.utc)>=stamp(src['deadline']):
