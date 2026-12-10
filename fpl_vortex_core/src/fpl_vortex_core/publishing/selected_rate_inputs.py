@@ -103,7 +103,7 @@ def reconcile_penalty_ids(shots, match_stats, id_map):
     return recovered
 
 
-def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks):
+def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks, include_observations=False):
     if not re.fullmatch(r"20[0-9]{2}-[0-9]{2}", season):
         raise ValueError("Invalid season")
     year = int(season[:4])
@@ -138,6 +138,7 @@ def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks):
     if len(expected) != len(fixtures) or set(settled_gameweeks) != {k[0] for k in expected}:
         raise ValueError("Invalid official settled fixture coverage")
     used, all_matches, all_shots, coverage = set(), [], [], set()
+    roles, team_matches = [], []
     excluded_player_rows = excluded_shots = 0
     recovered_penalty_ids = []
     limit = instant(cutoff)
@@ -158,6 +159,8 @@ def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks):
                 raise ValueError(f"Provider fixture does not reconcile: GW{gw} {mid}")
             used.add(key)
             dates[mid] = key[3].isoformat()
+            if include_observations:
+                team_matches.append(dict(row))
         if set(dates) == set() and any(k[0] == gw for k in expected):
             raise ValueError(f"Missing provider fixtures in GW{gw}")
 
@@ -177,8 +180,14 @@ def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks):
             code, position = id_map[pid]
             match_rows[mid] += 1
             all_matches.append(dict(season_label=season, match_id=mid, player_code=code,
-                historical_position=position, match_date=dates[mid],
+                historical_position=position, match_date=dates[mid], gameweek=gw,
                 **{k: float(row[k] or 0) for k in ("minutes_played","xg","xa","saves")}))
+            if include_observations:
+                mins = float(row["minutes_played"] or 0)
+                start = row.get("start_min")
+                if mins == 0 or start not in (None, ""):
+                    roles.append(dict(player_code=code, match_date=dates[mid], match_id=mid,
+                                      minutes_played=mins, is_starting=bool(mins > 0 and float(start)==0)))
         shots = [r for r in read(folder+"/shots.csv", ("match_id","player_id","shot_index","situation","xg","outcome"))
                  if r["match_id"] in dates]
         recovered_penalty_ids.extend(reconcile_penalty_ids(shots, match_stats, id_map))
@@ -204,11 +213,20 @@ def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks):
         raise ValueError("Provider does not cover every official settled fixture")
     rates = player_rates(all_matches, all_shots, shot_coverage=coverage,
                          roster=roster, cutoff=cutoff)
-    return rates, dict(scope="private_original_current_season_rate_inputs",
+    evidence = dict(scope="private_original_current_season_rate_inputs",
                        fixtures=len(used), player_match_rows=len(all_matches),
                        shot_rows=len(all_shots), excluded_unmapped_player_rows=excluded_player_rows,
                        excluded_unmapped_nonpenalty_shots=excluded_shots,
                        recovered_penalty_ids=recovered_penalty_ids, source_sha256=hashes)
+    if include_observations:
+        penalty = defaultdict(float)
+        for row in all_shots:
+            if row["situation"].lower()=="penalty":
+                penalty[row["match_id"],row["player_code"]] += row["xg"]
+        for row in all_matches:
+            row["penalty_xg"] = penalty[row["match_id"],row["player_code"]]
+        evidence.update(player_match_rows_raw=all_matches, role_rows=roles, team_matches=team_matches)
+    return rates,evidence
 
 
 def generate(root, bundle, output):
