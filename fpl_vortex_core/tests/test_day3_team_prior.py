@@ -43,3 +43,30 @@ class TestTeamPrior(unittest.TestCase):
         c=roster_context(self.teams,previous,self.cut)
         self.assertEqual([t['team_id'] for t in c if t['promoted_team']],[18,19,20])
         with self.assertRaises(ValueError):roster_context(self.teams,previous[:17],self.cut)
+
+    def test_team_forecast_calculates_all_remaining_weeks(self):
+        import math
+        from fpl_vortex_core.adapters.day3_team_forecast import calculate_team_forecasts
+        pair=[dict(r,season='now',match_date='2026-11-01T00:00:00Z') for r in self.rows[:2]]
+        fixtures=[dict(id=gw,event=gw,team_h=1,team_a=2,
+                       kickoff_time=(datetime(2026,12,12,tzinfo=timezone.utc)+timedelta(days=7*(gw-15))).isoformat(),
+                       started=False,finished=False) for gw in range(15,39)]
+        pending=dict(id=99,event=None,team_h=1,team_a=2,kickoff_time=None,started=False,finished=False)
+        args=dict(match_rows=self.rows+pair,context_rows=self.ctx,previous_season='prior',
+                  current_season='now',as_of=self.cut,injuries=[],suspensions=[],
+                  fixtures=fixtures+[pending],target_gameweek=15)
+        forecasts=calculate_team_forecasts(**args)
+        self.assertEqual(len(forecasts['team_goals']),24)
+        self.assertEqual(forecasts['team_goals'][-1]['gameweek'],38)
+        self.assertEqual(forecasts['pending_fixtures'],[pending])
+        self.assertAlmostEqual(forecasts['team_strength'][1]['current_season_weight'],1/9)
+        for row in forecasts['team_probabilities']:
+            self.assertAlmostEqual(row['home_clean_sheet_probability'],math.exp(-row['model_lambda_away']))
+            self.assertAlmostEqual(row['home_win_probability']+row['away_win_probability']+row['draw_probability'],1.)
+            self.assertTrue(1<=row['attack_fdr_home']<=5)
+            self.assertTrue(1<=row['defence_fdr_home']<=5)
+        updated=copy.deepcopy(self.ctx)
+        updated[0]['squad_arrivals_attack_delta']=.10
+        revised=calculate_team_forecasts(**dict(args,context_rows=updated))
+        self.assertGreater(revised['team_goals'][0]['model_lambda_home'],forecasts['team_goals'][0]['model_lambda_home'])
+        self.assertEqual(forecasts['team_strength'][1]['completed_matches'],1)
