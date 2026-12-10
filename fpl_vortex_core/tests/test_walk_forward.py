@@ -1,3 +1,4 @@
+import copy
 import hashlib
 import json
 import tempfile
@@ -86,6 +87,68 @@ class WalkForwardTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "No deadlines"):
             walk_forward([], self.root, [Reader], self.settle)
         self.assertEqual(self.settled, [])
+
+
+
+class SupervisedChronologyTests(unittest.TestCase):
+    def build(self):
+        snapshots,settlements=[],[]
+        for gw in (1,2,3,4,5,37,38):
+            from datetime import datetime, timezone, timedelta
+            start=datetime(2024,8,1,tzinfo=timezone.utc)+timedelta(days=7*(gw-1))
+            for h in (1,3):
+                k=dict(season="2024-25",origin_gw=gw,horizon=h,entity_id=1,rules_version="official-2024-25")
+                snapshots.append(dict(k,deadline=start.isoformat(),available_at=(start-timedelta(hours=1)).isoformat(),
+                    evidence_class="historical_reconstruction",features={"prior_mean":float(gw)}))
+                end=start+timedelta(days=7*(min(38,gw+h-1)-gw)+2)
+                settlements.append(dict(k,settled_at=end.isoformat(),
+                    complete=gw+h-1<=38,targets={"points":float(gw*10)}))
+        return snapshots,settlements
+
+    def run_folds(self,s,y):
+        from fpl_vortex_core.benchmark.walk_forward import supervised_folds
+        class Spy:
+            model_id="mean"
+            def fit(self,x,y):
+                self.mean=sum(r[0] for r in y)/len(y)
+            def predict(self,x):
+                assert all(len(r)==1 for r in x)
+                return [{"points":self.mean} for _ in x]
+        return supervised_folds(s,y,[Spy],feature_columns=("prior_mean",),
+                                target_columns=("points",),horizons=(1,3))
+
+    def test_multihorizon_future_label_shuffle(self):
+        s,y=self.build()
+        original=self.run_folds(s,y)
+        altered=copy.deepcopy(y)
+        for r in altered:
+            if r["origin_gw"]>=4 or (r["origin_gw"]==3 and r["horizon"]==3):
+                r["targets"]["points"]=-999.
+        a=next(r for r in original if r["origin_gw"]==4 and r["horizon"]==3)
+        b=next(r for r in self.run_folds(s,altered) if r["origin_gw"]==4 and r["horizon"]==3)
+        self.assertEqual(a["training_rows"],1)
+        self.assertEqual(a["predictions"],b["predictions"])
+        self.assertNotEqual(a["settlements"],b["settlements"])
+        self.assertEqual(a["evidence_classes"],["historical_reconstruction"])
+        last=next(r for r in original if r["origin_gw"]==38 and r["horizon"]==3)
+        self.assertEqual(last["horizon_status"],"truncated")
+
+    def test_label_must_be_settled_even_if_gameweek_ended(self):
+        s,y=self.build()
+        next(r for r in y if r["origin_gw"]==1 and r["horizon"]==1)["settled_at"]="2024-09-01T00:00:00+00:00"
+        fold=next(r for r in self.run_folds(s,y) if r["origin_gw"]==2 and r["horizon"]==1)
+        self.assertEqual(fold["training_rows"],0)
+
+    def test_reject_outcome_in_features_or_late_source(self):
+        s,y=self.build()
+        s[0]["features"]["points"]=1.
+        with self.assertRaisesRegex(ValueError,"columns"):
+            self.run_folds(s,y)
+        s,y=self.build()
+        s[0]["available_at"]=s[0]["deadline"]
+        with self.assertRaisesRegex(ValueError,"Post-deadline"):
+            self.run_folds(s,y)
+
 
 if __name__ == "__main__":
     unittest.main()
