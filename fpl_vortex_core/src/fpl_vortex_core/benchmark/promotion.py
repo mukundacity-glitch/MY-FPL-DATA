@@ -1,7 +1,7 @@
 """Fail-closed, per-horizon research acceptance; never enables publishing."""
 from math import isfinite
 
-HORIZONS = (1, 3, 5, 6, 8)
+HORIZONS = (1, 3, 5, 6, 8, 10)
 POSITIONS = ("GK", "DEF", "MID", "FWD")
 
 
@@ -80,3 +80,76 @@ def evaluate_horizons(reports):
     return {"gates": results,
             "benchmark_passed": all(all(v.values()) for v in results.values()),
             "production_release_enabled": False}
+
+
+COMPONENTS = {
+    "team_goals": "team", "clean_sheet": "team", "fdr": "team",
+    "xmins": "player", "xg": "player", "xa": "player", "defcon": "player",
+    "bps": "player", "xpts": "player", "captaincy": "decision",
+    "transfers": "decision", "wildcard": "decision", "free_hit": "decision",
+}
+
+
+def component_decisions(reports):
+    """Audited component eligibility; never edits registry or enables publishing.
+
+    A report is one component and frozen candidate/benchmark identity, with
+    per-horizon pooled evidence and individual season reports. Season-level
+    gates must pass in a strict majority of the SAME seasons across all horizons.
+    Pooled evidence must pass every horizon. Missing/reconstructed-only evidence
+    cannot be promoted. A legitimate benchmark loss is not an exception.
+    """
+    gates = {"team": team_gate, "player": player_gate, "decision": decision_gate}
+    decisions = {}
+    for component, entry in reports.items():
+        if component not in COMPONENTS:
+            raise ValueError("Unrecognized component")
+        identity = entry.get("candidate_id")
+        incumbent = entry.get("incumbent_id")
+        gate = gates[COMPONENTS[component]]
+        folds = entry.get("horizons",{})
+        valid = (isinstance(identity,str) and bool(identity.strip())
+                 and isinstance(incumbent,str) and bool(incumbent.strip()) and identity!=incumbent
+                 and set(folds)=={str(h) for h in HORIZONS})
+        def passes(row):
+            if not isinstance(row,dict):
+                return False
+            if (row.get("candidate_id")!=identity or row.get("incumbent_id")!=incumbent
+                    or row.get("evidence_class")!="authenticated_deadline_snapshot"
+                    or row.get("complete_horizons_only") is not True
+                    or row.get("block_bootstrap") is not True
+                    or row.get("last5_baseline_beaten") is not True or not gate(row)):
+                return False
+            if component=="xmins":
+                return (_at_most(row,"p60_brier_delta",0) and _at_most(row,"state_logloss_delta",0)
+                        and _at_most(row,"downstream_xpts_mae_delta",0))
+            if component in ("fdr","team_goals","clean_sheet"):
+                return (_at_most(row,"calibration_ece_delta",0)
+                        and _at_most(row,"wdl_logloss_delta",0) and _at_most(row,"wdl_brier_delta",0))
+            if component=="xpts":
+                return _at_least(row,"top_n_hit_rate_delta",0)
+            return True
+        horizon_results={}
+        winning=None
+        season_set=None
+        for h in HORIZONS:
+            f=folds.get(str(h),{}) if valid else {}
+            seasons=f.get("seasons",{})
+            if not isinstance(seasons,dict):
+                seasons={}
+            names=set(seasons)
+            if season_set is None:
+                season_set=names
+            elif names!=season_set:
+                valid=False
+            ok={s for s,r in seasons.items() if passes(r)}
+            winning=ok if winning is None else winning&ok
+            horizon_results[str(h)]=dict(pooled_pass=passes(f.get("pooled")),
+                                           season_passes={s:s in ok for s in sorted(names)})
+        season_set=season_set or set()
+        eligible=(valid and len(season_set)>=3 and len(winning or set())>len(season_set)/2
+                  and all(r["pooled_pass"] for r in horizon_results.values()))
+        decisions[component]=dict(candidate_id=identity,incumbent_id=incumbent,
+            eligible_for_manual_review=bool(eligible),horizons=horizon_results,
+            seasons_passing_every_horizon=sorted(winning or set()))
+    return dict(components=decisions,production_release_enabled=False,automatic_promotion=False)
