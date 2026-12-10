@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from .original_shared_return_replay import _kernel, NOTEBOOK_SHA
-from .day3_analytic_replay import _dc, calculate_forecast
+from .day3_analytic_replay import _dc, calculate_forecast, calculate_fixture_points
 from .day3_bps import profiles, FIELDS
 from ..ingestion.point_in_time import instant
 
@@ -125,7 +125,7 @@ def build_features(*, notebook, players, role_rows, match_rows, gameweek_rows,
     return features, role, league, team_assist
 
 
-def forecast_from_history(*, team_forecast, team_codes, **observations):
+def forecast_from_history(*, team_forecast, team_codes, include_return_distributions=True, **observations):
     """Calculate player fixture and GW forecasts from the fitted historical model."""
     features, role, league, assists=build_features(
         team_strength=team_forecast["team_strength"], **observations)
@@ -144,8 +144,16 @@ def forecast_from_history(*, team_forecast, team_codes, **observations):
                 days=(when-old).total_seconds()/86400 if old is not None else np.nan
                 rest[(code,team,f["fixture_id"])]=days if days>0 else np.nan
             previous[team]=when
-    return calculate_forecast(notebook=observations["notebook"],features=features,
+    calculate = calculate_forecast if include_return_distributions else calculate_fixture_points
+    result = calculate(notebook=observations["notebook"],features=features,
         team_goals=goals,team_probabilities=team_forecast["team_probabilities"],
         role_history=role,rest_days=rest,team_codes=team_codes,assist_profiles=assists,
         league_assist_rate=league,generated_at=observations["as_of"],
         model_version="VORTEX-V3-LIVE-ROLE-VERIFIED-DEFCON")
+    if include_return_distributions:
+        return result
+    # Day 1 uses analytical points and expected minutes, not return samples.
+    weekly = result.groupby(["player_id","gameweek"],as_index=False).agg(
+        fixture_count=("fixture_id","count"),analytical_xpts=("fixture_expected_points","sum"),
+        expected_minutes=("expected_minutes","sum"))
+    return result, weekly
