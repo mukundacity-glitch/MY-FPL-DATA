@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 class FreeHitAcquisition(unittest.TestCase):
     def setUp(self):
-        source=(ROOT/"independent_data/archive/latest.json.gz").read_bytes()
+        source=(ROOT/"fpl_vortex_core/tests/fixtures/independent_archive_4a18831.json.gz").read_bytes()
         self.assertEqual(sha256(source).hexdigest(),"4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707")
         d=json.loads(gzip.decompress(source))
         self.d=d

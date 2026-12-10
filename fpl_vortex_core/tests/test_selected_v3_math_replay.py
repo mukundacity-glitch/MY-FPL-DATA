@@ -58,7 +58,7 @@ class ChainedV3ReplayTests(unittest.TestCase):
         root=Path(__file__).resolve().parents[2]
         pins=json.loads((root/"historical_evidence/phase1_validation/master_v3_source_pins.json").read_bytes())
         with TemporaryDirectory() as tmp:
-            proof=run(root,source,pins,root/"independent_data/archive/latest.json.gz",
+            proof=run(root,source,pins,root/"fpl_vortex_core/tests/fixtures/independent_archive_4a18831.json.gz",
                       roles_root=Path(source)/"core",output=tmp)
         self.assertEqual(proof["analytical_comparison"]["analytical_fixture_rows"],3395)
         self.assertEqual(proof["original_analytical_replay"]["mismatch_fields"],{})

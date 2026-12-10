@@ -127,7 +127,7 @@ class MultiweekReplayTests(TestCase):
             replay(choices)
 
     def test_counterfactual_chips_with_two_genuine_settled_outcomes(self):
-        raw=(Path(__file__).resolve().parents[2]/"independent_data/archive/latest.json.gz").read_bytes()
+        raw=(Path(__file__).resolve().parents[2]/"fpl_vortex_core/tests/fixtures/independent_archive_4a18831.json.gz").read_bytes()
         self.assertEqual(sha256(raw).hexdigest(),"4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707")
         original=json.loads(gzip.decompress(raw))
         # Only outcomes are real. Prices, manager plans and source timestamps

@@ -9,7 +9,7 @@ class FixtureParity(unittest.TestCase):
         src=(root/"legacy_benchmarks/v1/notebooks/DAY2_source.ipynb").read_bytes()
         self.assertEqual(hashlib.sha256(src).hexdigest(),SOURCE_SHA256)
         code=''.join(json.loads(src)['cells'][4]['source']).splitlines()
-        raw=(root/"independent_data/archive/latest.json.gz").read_bytes()
+        raw=(root/"fpl_vortex_core/tests/fixtures/independent_archive_4a18831.json.gz").read_bytes()
         self.assertEqual(hashlib.sha256(raw).hexdigest(),"4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707")
         archive=json.loads(gzip.decompress(raw))
         teams, fixtures=archive["bootstrap"]["teams"],archive["fixtures"]

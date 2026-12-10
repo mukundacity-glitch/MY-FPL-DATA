@@ -53,6 +53,65 @@ def _sources(notebook):
             compile(ast.Module(loops,[]),'<approved-fixture-scoring>','exec'))
 
 
+def calculate_fixture_points(*, notebook, features, team_goals, team_probabilities,
+                             role_history, rest_days, team_codes, assist_profiles,
+                             league_assist_rate, generated_at, model_version):
+    """Execute the original analytical player scorer and joint bonus model.
+
+    Inputs are prepared model features, observed role history and current team
+    predictions, not previous player predictions. Supports any supplied fixture
+    horizon, including the entire remaining season. Feature acquisition and
+    freshness of those inputs belong to the caller, not this numerical kernel.
+    """
+    rows = pd.DataFrame(features)
+    goals = pd.DataFrame(team_goals)
+    probs = pd.DataFrame(team_probabilities)
+    if rows.empty or goals.empty or probs.empty:
+        raise ValueError("Missing player or team model input")
+    if (not rows.player_id.is_unique or not goals.fixture_id.is_unique
+            or not probs.fixture_id.is_unique
+            or set(goals.fixture_id) != set(probs.fixture_id)):
+        raise ValueError("Duplicate or mismatched model input identities")
+    roster = {tid: g.copy() for tid, g in rows.groupby("team_id", sort=False)}
+    expected = set()
+    for fx in goals.itertuples(index=False):
+        for team in (fx.home_team_id, fx.away_team_id):
+            if team not in roster:
+                raise ValueError(f"Missing player model features for team {team}")
+            expected.update((fx.fixture_id, pid) for pid in roster[team].player_id)
+    ns = _kernel(notebook)
+    defs, loop = _sources(notebook)
+    exec(defs, ns)
+    ns.update(_role=role_history, _feature_by_team=roster,
+              _current_team_code_by_id=team_codes,
+              _phase10_team_assist_profiles=assist_profiles,
+              _phase10_projection_scope=goals,
+              _prob_idx=probs.set_index("fixture_id"), _phase10_fixture_rows=[],
+              _vx_phase10_fixture_rest_days=lambda code, tid, fid: rest_days[(code, tid, fid)],
+              _vx_phase10_defcon_forecast=_dc,
+              PHASE10_FPL_ASSIST_PER_GOAL_RATE=league_assist_rate,
+              PHASE10_VERSION=model_version, PHASE10_OUTPUT_MODE="RESEARCH_ONLY",
+              PHASE10_TIMESTAMP=generated_at)
+    exec(loop, ns)
+    result = pd.DataFrame(ns["_phase10_fixture_rows"])
+    if (result.empty or result.duplicated(["fixture_id", "player_id"]).any()
+            or set(zip(result.fixture_id, result.player_id)) != expected):
+        raise ValueError("Original fixture scorer returned incomplete player coverage")
+    keys = ["fixture_id", "player_id"]
+    bonus_cols = ["bonus_1_probability", "bonus_2_probability", "bonus_3_probability",
+                  "bonus_probability", "bonus_points"]
+    bonuses = pd.concat([ns["_vx_phase10_bonus_rank_simulation"](group, int(fid))
+                         for fid, group in result.groupby("fixture_id", sort=False)],
+                        ignore_index=True)
+    result = result.drop(columns=bonus_cols).merge(bonuses[keys + bonus_cols],
+                                                   on=keys, how="left", validate="one_to_one")
+    if not np.isfinite(result[bonus_cols].to_numpy(dtype=float)).all():
+        raise ValueError("Original joint bonus scorer returned missing or non-finite values")
+    ready = result["calculation_status"].eq("READY")
+    result.loc[ready, "fixture_expected_points"] += result.loc[ready, "bonus_points"]
+    return result
+
+
 def audit(directory,*,notebook,core_root,observer=None):
     """Retrospective only. Fixture rest-days and team assistability are frozen
     inputs, not independently recreated from live feeds. No archived final
@@ -67,38 +126,31 @@ def audit(directory,*,notebook,core_root,observer=None):
     ref=pd.DataFrame(reference); fids=set(ref.fixture_id)
     rows=pd.DataFrame(features)
     if not rows.player_id.is_unique or ref.duplicated(['fixture_id','player_id']).any():raise ValueError('duplicate input')
-    # The archive preserves ordering of player features, which affects seeded BPS ranks.
-    ns=_kernel(notebook);defs,loop=_sources(notebook);exec(defs,ns)
-    rest={(r['player_code'],r['team_id'],r['fixture_id']):r['fixture_rest_days'] for r in reference}
+    # Preserve source ordering for the original seeded BPS ranks.
+    rest={(r['player_code'],r['team_id'],r['fixture_id']):r['fixture_rest_days'] if r['fixture_rest_days'] is not None else np.nan for r in reference}
     if any(len(gr.team_assistability_rate.unique())!=1 or len(gr.team_assistability_reliability.unique())!=1 for _,gr in ref.groupby('team_id')):
         raise ValueError("team assist evidence is not stable")
     league=set(ref.fpl_assist_per_goal_rate)
     if len(league)!=1:raise ValueError("mixed league assistability")
-    ns.update(_role=load_gw15_roles(core_root),_feature_by_team={tid:g.copy() for tid,g in rows.groupby('team_id',sort=False)},
-              _current_team_code_by_id={k:k for k in set(ref.team_id)},
-              _phase10_team_assist_profiles={int(t):{'assist_per_goal':g.iloc[0].team_assistability_rate,'reliability':g.iloc[0].team_assistability_reliability} for t,g in ref.groupby('team_id')},
-              _phase10_projection_scope=pd.DataFrame([t for t in teams if t['fixture_id'] in fids]),
-              _prob_idx=pd.DataFrame(probs).set_index('fixture_id'),_phase10_fixture_rows=[],
-              _vx_phase10_fixture_rest_days=lambda code,tid,fid:rest[(code,tid,fid)] if rest[(code,tid,fid)] is not None else np.nan,
-              _vx_phase10_defcon_forecast=_dc,PHASE10_FPL_ASSIST_PER_GOAL_RATE=league.pop(),
-              PHASE10_VERSION=m['phase_versions']['phase10'],PHASE10_OUTPUT_MODE='RESEARCH_ONLY',
-              PHASE10_TIMESTAMP=m['forecast_timestamp'])
-    exec(loop,ns)
-    df=pd.DataFrame(ns['_phase10_fixture_rows']);reference_by=ref.set_index(['fixture_id','player_id'])
+    df=calculate_fixture_points(notebook=notebook, features=rows,
+        team_goals=[t for t in teams if t['fixture_id'] in fids],
+        team_probabilities=[p for p in probs if p['fixture_id'] in fids],
+        role_history=load_gw15_roles(core_root), rest_days=rest,
+        team_codes={k:k for k in set(ref.team_id)},
+        assist_profiles={int(t):{'assist_per_goal':g.iloc[0].team_assistability_rate,'reliability':g.iloc[0].team_assistability_reliability} for t,g in ref.groupby('team_id')},
+        league_assist_rate=league.pop(), generated_at=m['forecast_timestamp'],
+        model_version=m['phase_versions']['phase10'])
+    reference_by=ref.set_index(['fixture_id','player_id'])
     mismatch={};maximum={};count=0
-    for fid,group in df.groupby('fixture_id',sort=False):
-        bonuses=ns['_vx_phase10_bonus_rank_simulation'](group,fid).set_index('player_id')
-        for _,r in group.iterrows():
-            expected=reference_by.loc[(fid,r.player_id)]
-            r.bonus_points=bonuses.loc[r.player_id,'bonus_points']
-            r.fixture_expected_points+=r.bonus_points
-            for k in FIELDS:
-                e=abs(r[k]-expected[k]);maximum[k]=max(e,maximum.get(k,0))
-                if not math.isfinite(e) or e>5e-9:mismatch[k]=mismatch.get(k,0)+1
-            if observer:observer(int(fid),int(r.player_id),float(r.fixture_expected_points))
-            count+=1
+    for _,r in df.iterrows():
+        expected=reference_by.loc[(r.fixture_id,r.player_id)]
+        for k in FIELDS:
+            e=abs(r[k]-expected[k]);maximum[k]=max(e,maximum.get(k,0))
+            if not math.isfinite(e) or e>5e-9:mismatch[k]=mismatch.get(k,0)+1
+        if observer:observer(int(r.fixture_id),int(r.player_id),float(r.fixture_expected_points))
+        count+=1
     if count!=len(reference):raise ValueError('fixture coverage mismatch')
     return dict(snapshot_id=m['snapshot_id'],fixtures=len(fids),fixture_player_rows=count,fields_per_row=len(FIELDS),
-                mismatch_fields=mismatch,max_errors=maximum,bonus_draws=ns['PHASE10_BONUS_SIMULATIONS'],
+                mismatch_fields=mismatch,max_errors=maximum,bonus_draws=4000,
                 frozen_inputs=['player features','role history','team projections','fixture rest days','team/league assist calibration'],
                 outcome='MISMATCH' if mismatch else 'MATCH')

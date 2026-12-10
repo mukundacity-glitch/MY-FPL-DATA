@@ -30,9 +30,33 @@ jobs:
         run: |
           python -m unittest discover -s fpl_vortex_core/tests -v
           python -m unittest discover -s consumer -p 'test_*.py' -v
+      - name: Verify immutable historical test fixture
+        run: echo '4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707  fpl_vortex_core/tests/fixtures/independent_archive_4a18831.json.gz' | sha256sum --check
       - name: Verify archived full-season and gameweek planning bytes
         run: |
           sha256sum --check <<'EOF'
           9d030a5af3219fc2fe2c769e44da631badc0fa484dd2be17b28a586993e50cc9  consumer/planning/2026-27/remaining-season-dec08/FPL-Vortex-V3-GW15-38-Dec08.json.gz
           f061f69de6db77ac3ce9a4ecee8871544d0c86d8cf56e0a0fc38693e869edcfc  consumer/planning/2026-27/GW15-dec08/FPL-Vortex-2026-27-GW15-V3-Dec08.zip
           EOF
+  live-inputs:
+    if: github.event.repository.private && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'consolidation/one-fpl-data'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e './fpl_vortex_core[fdr,incumbent]'
+      - name: Capture fresh official roster, role history and complete fixture identities
+        run: python -m fpl_vortex_core.publishing.v3_input_bundle --auto --output "$RUNNER_TEMP/live-model-inputs"
+      - uses: actions/checkout@v4
+        with:
+          repository: olbauday/FPL-Core-Insights
+          ref: 4436a0e074901c5fa0fa663c03da85f541afeb47
+          path: original-core-data
+          persist-credentials: false
+      - name: Calculate original observed player rate inputs
+        run: python -m fpl_vortex_core.publishing.selected_rate_inputs --core-root original-core-data --bundle "$RUNNER_TEMP/live-model-inputs" --output "$RUNNER_TEMP/live-rate-inputs"
