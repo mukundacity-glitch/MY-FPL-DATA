@@ -61,8 +61,11 @@ def observations(root, season):
     # Rows with missing observed statistics are never converted to confirmed zeros.
     valid=np.isfinite(players[list(OBS)].to_numpy(float)).all(axis=1)
     valid &= players.minutes.between(0,90)
-    if not valid.all():
-        raise ValueError("Incomplete or invalid historical player observation")
+    # Exclude the entire player-GW when any fixture record is incomplete.
+    invalid_keys=set(zip(players.loc[~valid,"element"],players.loc[~valid,"GW"]))
+    invalid_count=int((~valid).sum())
+    if invalid_keys:
+        players=players.loc[[(pid,gw) not in invalid_keys for pid,gw in zip(players.element,players.GW)]].copy()
     rounds={}
     for g,group in players.groupby("GW"):
         rows=group.groupby("element")[list(OBS)].sum()
@@ -73,7 +76,7 @@ def observations(root, season):
     calendar={int(g):(group.kickoff_time.min()-pd.Timedelta(hours=2),
                       group.kickoff_time.max()+pd.Timedelta(hours=6))
               for g,group in fixtures.groupby("event")}
-    return rounds,calendar
+    return rounds,calendar,dict(invalid_fixture_rows=invalid_count,excluded_player_gameweeks=len(invalid_keys))
 
 
 def feature_rows(rounds, calendar, origin):
@@ -127,6 +130,7 @@ def evaluate_season(rounds, calendar, season, horizon):
             cache[origin]=(features,targets,settled)
     predictions=[]
     coverage=[]
+    decisions=[]
     for origin,(features,targets,settled) in cache.items():
         cutoff=calendar[origin][0]
         train=[(p[1],ys[pid]) for old,(xs,ys,stamp) in cache.items()
@@ -153,17 +157,21 @@ def evaluate_season(rounds, calendar, season, horizon):
         estimates=np.column_stack([last,rec,a,b,(a+b+rec)/3])
         if not np.isfinite(estimates).all():
             raise ValueError("Nonfinite model predictions")
+        # Pick captains using the full prediction universe, before joining labels.
+        captains={model:ids[int(np.argmax(estimates[:,j]))] for j,model in enumerate(MODELS)}
         # Only now join the independently calculated settlement.
         paired=[i for i,pid in enumerate(ids) if pid in targets]
         coverage.append(dict(origin=origin,forecast_candidates=len(ids),paired=len(paired),
                              missing_settlements=len(ids)-len(paired),training_rows=len(train)))
+        if horizon==1:
+            decisions.append(dict(origin=origin,points={m:targets.get(pid) for m,pid in captains.items()}))
         for i in paired:
             pid=ids[i]
             predictions.append(dict(season=season,origin_gw=origin,horizon=horizon,entity_id=pid,
                 position=features[pid][0],evidence_class=EVIDENCE,rules_version=season,
                 actual=targets[pid],predictions=dict(zip(MODELS,map(float,estimates[i]),strict=True))))
     truncated=[g for g in calendar if g+horizon-1>38]
-    return predictions,coverage,sorted(truncated)
+    return predictions,coverage,sorted(truncated),decisions
 
 
 def summarize(rows, horizon):
@@ -190,7 +198,6 @@ def summarize(rows, horizon):
                    for r in v] for k,v in groups.items()}
         ci=moving_block_ci(blocks,horizon=horizon,replicates=400)
         top_hits=[]
-        captain=[]
         for group in groups.values():
             n=min(10,len(group))
             if n<10:
@@ -198,15 +205,23 @@ def summarize(rows, horizon):
             ranked=sorted(group,key=lambda r:(-r["predictions"][model],r["entity_id"]))
             top=sorted(group,key=lambda r:(-r["actual"],r["entity_id"]))
             top_hits.append(len({r["entity_id"] for r in ranked[:n]}&{r["entity_id"] for r in top[:n]})/n)
-            if horizon==1:
-                captain.append(ranked[0]["actual"])
         out[model]=dict(rows=len(rows),origins=len(groups),mae=float(model_abs.mean()),
                         rmse=float(np.sqrt(np.mean(errors**2))),
                         relative_mae_gain_vs_last5=float(1-model_abs.mean()/baseline_abs.mean()) if baseline_abs.mean()>0 else None,
                         paired_ci95_vs_last5=ci,positions=position,
                         top10_hit_rate=float(np.mean(top_hits)) if top_hits else None,
-                        mean_captain_points=float(np.mean(captain)) if captain else None)
+                        top10_scope="matched_settled_cohort",mean_captain_points=None)
     return out
+
+
+def attach_captains(metrics, decisions):
+    if metrics is None:
+        return
+    for model,row in metrics.items():
+        points=[d["points"][model] for d in decisions if d["points"][model] is not None]
+        row["mean_captain_points"]=float(np.mean(points)) if points else None
+        row["captain_decisions"]=len(decisions)
+        row["captain_missing_outcome"]=len(decisions)-len(points)
 
 
 def run(root):
@@ -217,16 +232,21 @@ def run(root):
         missing_fields="no injury, transfer, price, market, or contemporaneous schedule imputation",
         promotion_allowed=False,production_release_enabled=False,horizons={})
     all_rows=defaultdict(list)
+    all_decisions=[]
     for season in PINS:
-        rounds,calendar=observations(root,season)
+        rounds,calendar,source_coverage=observations(root,season)
         for h in HORIZONS:
-            rows,coverage,truncated=evaluate_season(rounds,calendar,season,h)
+            rows,coverage,truncated,decisions=evaluate_season(rounds,calendar,season,h)
+            all_decisions.extend(decisions)
+            metrics=summarize(rows,h)
+            attach_captains(metrics,decisions)
             all_rows[h].extend(rows)
             item=result["horizons"].setdefault(str(h),dict(seasons={}))
-            item["seasons"][season]=dict(metrics=summarize(rows,h),coverage=coverage,
+            item["seasons"][season]=dict(metrics=metrics,coverage=coverage,source_coverage=source_coverage,
                                          truncated_origins_excluded=truncated)
     for h in HORIZONS:
         result["horizons"][str(h)]["pooled"]=summarize(all_rows[h],h)
+    attach_captains(result["horizons"]["1"]["pooled"],all_decisions)
     return result
 
 
