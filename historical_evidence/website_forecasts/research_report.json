@@ -1,0 +1,84 @@
+{
+  "status": "research_only",
+  "source_archive_commit": "b334f5275105238bfa298120f6c89dfb46b89d6c",
+  "selection": "one latest paired filename per gameweek; no production release",
+  "scoring": "Independent JavaScript gzip decode with CRC32 and size verification; strict timestamp/identity/event checks and matched player points.",
+  "rows": [
+    {
+      "gw": 10,
+      "n": 494,
+      "rows": 670,
+      "model_mae": 1.4338866396761123,
+      "official_mae": 1.4779352226720643,
+      "model_rmse": 2.272992195821887,
+      "official_rmse": 2.4593167478787183
+    },
+    {
+      "gw": 11,
+      "n": 499,
+      "rows": 672,
+      "model_mae": 1.588997995991983,
+      "official_mae": 1.615430861723446,
+      "model_rmse": 2.5491166688841775,
+      "official_rmse": 2.755373689417947
+    },
+    {
+      "gw": 12,
+      "n": 495,
+      "rows": 674,
+      "model_mae": 1.520888888888888,
+      "official_mae": 1.5216161616161614,
+      "model_rmse": 2.5504870598425393,
+      "official_rmse": 2.698461963729889
+    },
+    {
+      "gw": 13,
+      "n": 497,
+      "rows": 675,
+      "model_mae": 1.4040442655935617,
+      "official_mae": 1.5501006036217295,
+      "model_rmse": 2.201486373685089,
+      "official_rmse": 2.547417518997735
+    },
+    {
+      "gw": 14,
+      "n": 499,
+      "rows": 677,
+      "model_mae": 1.5519639278557114,
+      "official_mae": 1.5615230460921854,
+      "model_rmse": 2.474058959578559,
+      "official_rmse": 2.614105409922938
+    }
+  ],
+  "by_model_version": {
+    "typescript-mechanistic-061b8b630d45fe3e": {
+      "n": 993,
+      "gameweeks": 2,
+      "coverage": 0.7399403874813711,
+      "model_mae": 1.5118328298086596,
+      "official_mae": 1.5470292044310165,
+      "model_rmse": 2.4156980105441628,
+      "official_rmse": 2.61228795089067
+    },
+    "typescript-mechanistic-bd2dab8069fff49a": {
+      "n": 1491,
+      "gameweeks": 3,
+      "coverage": 0.7359328726554788,
+      "model_mae": 1.4923407109322602,
+      "official_mae": 1.544466800804829,
+      "model_rmse": 2.4132239082024802,
+      "official_rmse": 2.6206091314781346
+    }
+  },
+  "missing_predictions": 884,
+  "matched": 2484,
+  "total": 3368,
+  "promotion_allowed": false,
+  "limitations": [
+    "sampled filenames not a full archive",
+    "two model revisions, do not pool as candidate",
+    "no executable legacy model comparison",
+    "no position, horizon or decision acceptance tests",
+    "outcome settlement provenance needs independent official source reconciliation"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "source_repository": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST",
+  "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
+  "status": "reference_only",
+  "files": [
+    {
+      "source": "fpl_fdr/pipeline.py",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/pipeline.py",
+      "blob": "635d21129552eaf460251e1496f45c5ee624a17c"
+    },
+    {
+      "source": "fpl_fdr/source.py",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/source.py",
+      "blob": "1283d9b5406b2ba8bc26abdcf1434405db586172"
+    },
+    {
+      "source": "fpl_fdr/baseline_audit.py",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/baseline_audit.py",
+      "blob": "6ac3109075e301a37e656cafb96618ffaa5bfdb2"
+    },
+    {
+      "source": "fpl_fdr/feeds.py",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/feeds.py",
+      "blob": "ae94b8dc2b8ccc817e4c8f12bf1047a2c7752f29"
+    },
+    {
+      "source": "fpl_fdr/calendar.py",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/calendar.py",
+      "blob": "6a64d47e1db31f11766fee002acb46991f91863f"
+    },
+    {
+      "source": "fpl_fdr/data_manifest.py",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/data_manifest.py",
+      "blob": "ad4ff8aeae3be8e89ccc11501283b4b0bbff2ac6"
+    },
+    {
+      "source": "fpl_fdr/data_sources.json",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/data_sources.json",
+      "blob": "77e72eda924e689dc257e2f3b5733b9375c03b9e"
+    },
+    {
+      "source": "fpl_fdr/reproducibility.py",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/reproducibility.py",
+      "blob": "81f463daf57eb096d24aa7e15673c96b231b0180"
+    },
+    {
+      "source": "fpl_fdr/requirements.txt",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/requirements.txt",
+      "blob": "29a173e8f5816ae2ebf44059af587e8ed49b18fb"
+    },
+    {
+      "source": "vortex/day1_engine/snapshot.py",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/snapshot.py",
+      "blob": "2b321623d5e9be151bb10c6173ab2e46c782a2e6"
+    },
+    {
+      "source": "vortex/day1_engine/history.py",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/history.py",
+      "blob": "545c6cadcaf151177aeaf04059c945ac2608f56b"
+    },
+    {
+      "source": "vortex/day1_engine/history_import.py",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/history_import.py",
+      "blob": "6837505b0aef62eb1b865956cfbbf33ddcce8456"
+    },
+    {
+      "source": "vortex/day1_engine/market_policy.py",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/market_policy.py",
+      "blob": "bfb66da47c489eaeb8faf36025f75e57cb5f2864"
+    },
+    {
+      "source": "vortex/day1_engine/boundary.py",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/boundary.py",
+      "blob": "2645d3502c35b9e527b6d7133c89f7d345f1eec0"
+    },
+    {
+      "source": "vortex/day1_engine/boundary_plan.py",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/boundary_plan.py",
+      "blob": "aa9ec9b7a907904c1d2756e4ae5407030a234d1d"
+    }
+  ]
+}

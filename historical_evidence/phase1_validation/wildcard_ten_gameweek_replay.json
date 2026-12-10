@@ -1,0 +1,106 @@
+{
+  "actual_cost_tenths": 1006,
+  "analysis_gameweeks": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "bank_tenths": 43,
+  "budget_tenths": 1049,
+  "fixtures_checked": 100,
+  "independent_exhaustive_starting_xi": {
+    "scope": "Fixed-squad oracle; not global acquisition",
+    "weeks": [
+      {
+        "conditional_max": 56.587922271593584,
+        "gameweek": 15,
+        "legal_xis": 550
+      },
+      {
+        "conditional_max": 55.24285652024416,
+        "gameweek": 16,
+        "legal_xis": 550
+      },
+      {
+        "conditional_max": 56.56875075845139,
+        "gameweek": 17,
+        "legal_xis": 550
+      },
+      {
+        "conditional_max": 54.2884649920143,
+        "gameweek": 18,
+        "legal_xis": 550
+      },
+      {
+        "conditional_max": 58.24594331179824,
+        "gameweek": 19,
+        "legal_xis": 550
+      },
+      {
+        "conditional_max": 58.52500604466366,
+        "gameweek": 20,
+        "legal_xis": 550
+      },
+      {
+        "conditional_max": 55.30380249880973,
+        "gameweek": 21,
+        "legal_xis": 550
+      },
+      {
+        "conditional_max": 55.73720099036399,
+        "gameweek": 22,
+        "legal_xis": 550
+      },
+      {
+        "conditional_max": 54.66713279159223,
+        "gameweek": 23,
+        "legal_xis": 550
+      },
+      {
+        "conditional_max": 52.49429879762911,
+        "gameweek": 24,
+        "legal_xis": 550
+      }
+    ]
+  },
+  "input_sha256": {
+    "archived_player_forecasts": "1e46558ecbe8e57bcffeecabafaa3a79ca08d92120ee25a64ce38e685ab4fc2a",
+    "official_calendar": "0286ff3771aaa3115d98e1e5f32538ef32d602bf115bd0ea3c81547bfd746f1a",
+    "official_roster": "dcde94b151392481b1dd8c7aca01681671cda905f3e2f80cbf9abee03aa8233a"
+  },
+  "scope": "Research replay; Dec 7 archived Day 1 projections with Dec 9 official roster and calendar. No fresh forecast or personal team state.",
+  "snapshot_assumptions": "All squad prices use official list prices; no sale-price or ownership adjustment.",
+  "solver": {
+    "candidate_count": 218,
+    "candidate_filter_applied": true,
+    "eligible_count": 479,
+    "gameweek_weights": [
+      1.0,
+      0.94,
+      0.88,
+      0.82,
+      0.76,
+      0.7,
+      0.64,
+      0.58,
+      0.52,
+      0.46
+    ],
+    "optimality_proven": true,
+    "solver_gap": 0.0,
+    "solver_status": 0,
+    "valid": true,
+    "warnings": [
+      "Candidate shortlist used: global optimum is only over included candidates"
+    ]
+  },
+  "total_captain_adjusted_xpts": 557.6613789771604,
+  "version": "wildcard-vortex-variable-horizon-v1"
+}

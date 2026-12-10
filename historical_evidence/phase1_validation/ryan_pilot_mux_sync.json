@@ -1,0 +1,51 @@
+{
+  "pilots": {
+    "checked-animated": {
+      "aligned": true,
+      "audio_minus_video_start_ms": 0.0,
+      "mp4_sha256": "e694016c6086ce5148947bf4f8a312934108a15695f547fa53c5e87e5be42022",
+      "wav_sha256": "feb07a14432dc6086a7289ff3308d79c184f5da9d74d0d9d661244641f8fc967",
+      "windows": [
+        {
+          "correlation": 0.9998389961273183,
+          "lag_ms": 0.0,
+          "source_seconds": 1.5
+        },
+        {
+          "correlation": 0.9998478986125223,
+          "lag_ms": 0.0,
+          "source_seconds": 2.647
+        },
+        {
+          "correlation": 0.9998554161835864,
+          "lag_ms": 0.0,
+          "source_seconds": 5.419
+        }
+      ]
+    },
+    "checked-default": {
+      "aligned": true,
+      "audio_minus_video_start_ms": 0.0,
+      "mp4_sha256": "0070ded3792fbfd0f5af4ee0bf6578ec96efec830c6e1374fad907b68b2ce7b6",
+      "wav_sha256": "f7533a1e1351274bae71ec1701d8ccdb2735d230ea266ba23f017115e20d251e",
+      "windows": [
+        {
+          "correlation": 0.9999759044043899,
+          "lag_ms": 0.0,
+          "source_seconds": 1.625
+        },
+        {
+          "correlation": 0.9998788845427097,
+          "lag_ms": 0.0,
+          "source_seconds": 2.464
+        },
+        {
+          "correlation": 0.9999933882230625,
+          "lag_ms": 0.0,
+          "source_seconds": 5.803
+        }
+      ]
+    }
+  },
+  "scope": "Only short retained pilots, three tested waveform windows per clip. Not full-length, caption, or phoneme verification."
+}

@@ -1,0 +1,656 @@
+{
+  "schema_version": 1,
+  "status": "reference_only",
+  "files": [
+    {
+      "path": "agent/models/day3_fixture_forecast.py",
+      "git_blob": "df5ec934db3b39a8713fdc1eedad3cd2881449dd",
+      "size": 73292
+    },
+    {
+      "path": "manifest.json",
+      "git_blob": "c7088e5e22c9ca2b62c674f59d662036d0b9b856",
+      "size": 3010
+    },
+    {
+      "path": "math_dependency_receipt.json",
+      "git_blob": "e8e89f7db26a62b2572073eef70c8a7b24f0156c",
+      "size": 4832
+    },
+    {
+      "path": "my_fpl_data/accuracy_core.py",
+      "git_blob": "6b1c0dc2f6fb368adb42fc66377895efbc39dee3",
+      "size": 26656
+    },
+    {
+      "path": "my_fpl_data/dashboard.py",
+      "git_blob": "aa019e1d7598d4740f20898dfde0f6b56574c678",
+      "size": 34767
+    },
+    {
+      "path": "my_fpl_data/day3_fixture.py",
+      "git_blob": "1b0ebc8e7f188be544c85a2d15dace8e392f8c32",
+      "size": 9922
+    },
+    {
+      "path": "my_fpl_data/independent_data/archive_reader.py",
+      "git_blob": "1e227fe5af7ec6ca69c73aacfc978f8be0a080f9",
+      "size": 2740
+    },
+    {
+      "path": "my_fpl_data/independent_data/player_data.py",
+      "git_blob": "893fe9a31703925f1414ec979159fd04a8ba1895",
+      "size": 3886
+    },
+    {
+      "path": "my_fpl_data/independent_data/refresh_archive.py",
+      "git_blob": "c42c502f52276d7e69873e46dfe78e4dc586506c",
+      "size": 10287
+    },
+    {
+      "path": "my_fpl_data/independent_data/refresh_data.py",
+      "git_blob": "becf13084d6808e548b0f5404d88d1968a42fae2",
+      "size": 4172
+    },
+    {
+      "path": "my_fpl_data/price_watch.py",
+      "git_blob": "1a22f94c2e62b15304a0849773c68c9170cb067b",
+      "size": 9332
+    },
+    {
+      "path": "my_fpl_data/run_original_model.py",
+      "git_blob": "50e7006d9d8601dbc2437ca1af74037cdcc8cb9a",
+      "size": 4589
+    },
+    {
+      "path": "my_fpl_data/vortex_forecast.py",
+      "git_blob": "4522820da878f54e72c4a09bd24e7c84ddeda3d6",
+      "size": 1873
+    },
+    {
+      "path": "notebooks/DAY2_source.ipynb",
+      "git_blob": "6725cb2e8295ded50181c71e56dca569be1f1f85",
+      "size": 555098
+    },
+    {
+      "path": "notebooks/DAY3_source.ipynb",
+      "git_blob": "a57b0ed8c0b47b049c0a4f79f58aee66fe4f1a27",
+      "size": 2240587
+    },
+    {
+      "path": "notebooks/source_receipt.json",
+      "git_blob": "5a56623eee42ab4e1ce5349a5b3b1470fd7e584f",
+      "size": 3324
+    },
+    {
+      "path": "notebooks/WC_FH_source.ipynb",
+      "git_blob": "c9eee5d807ce9e8bca407e6db650d61aa50236ac",
+      "size": 2123067
+    },
+    {
+      "path": "remaining_math_source_receipt.json",
+      "git_blob": "f3036b3bc4eb991d67b8c70479750205d5ee1334",
+      "size": 7178
+    },
+    {
+      "path": "website/1_APP_dashboard/src/lib/optimizer.ts",
+      "git_blob": "9eff12e4ff7ceb6c64429b44f2df9a715b201e74",
+      "size": 37612
+    },
+    {
+      "path": "website/fpl_solver/models.py",
+      "git_blob": "017a486b990e86e32a6b618c9e95da5271316826",
+      "size": 6020
+    },
+    {
+      "path": "website/package.json",
+      "git_blob": "c5c139ca94fd1cd3e8aeca2704359eb73a347fe6",
+      "size": 1620
+    },
+    {
+      "path": "website/scripts/evaluate-forecast-archive.ts",
+      "git_blob": "bc886b1a9e09f53fb51b2da8a9592ed5d3545223",
+      "size": 19944
+    },
+    {
+      "path": "website/server/forecastArchive.ts",
+      "git_blob": "9239c9a2e573d7e88d83e50219ad4495e42da281",
+      "size": 6673
+    },
+    {
+      "path": "website/site/model/dashboardMath.ts",
+      "git_blob": "97cabbbf46ed36adc315db41ddbb727e4580eb8b",
+      "size": 5435
+    },
+    {
+      "path": "website/site/model/forecastBenchmark.ts",
+      "git_blob": "66dd6af4c6e00c1ef2a8320be121e20dba8b40b8",
+      "size": 6860
+    },
+    {
+      "path": "website/site/model/forecastScience.ts",
+      "git_blob": "3b6e911fcb7021d516fa0063df49dd704f1c1546",
+      "size": 6421
+    },
+    {
+      "path": "website/site/model/lineup.ts",
+      "git_blob": "8743183ebb84620da0151423d9d9fc3ecc3e6ce7",
+      "size": 4699
+    },
+    {
+      "path": "website/site/model/minutes.ts",
+      "git_blob": "30986001dea6764aa6a5df68b5213c611b6bb766",
+      "size": 4592
+    },
+    {
+      "path": "website/site/model/monteCarlo.ts",
+      "git_blob": "601d01238a764cf78dde5d62cf6bf99dd65cd17d",
+      "size": 19868
+    },
+    {
+      "path": "website/site/model/playerModel.ts",
+      "git_blob": "9e380203b0ff36f2e4d023c3471e1035853f562d",
+      "size": 5372
+    },
+    {
+      "path": "website/site/model/probability.ts",
+      "git_blob": "abd710ed7f4c50dd2a3fad3acf28a1c72ffe948c",
+      "size": 4198
+    },
+    {
+      "path": "website/site/model/scoring.ts",
+      "git_blob": "516a38fbd134b6527edcb3739903cab2a54f532a",
+      "size": 5477
+    },
+    {
+      "path": "website/site/model/seasonRules.ts",
+      "git_blob": "90ecfab8394ce9782c86b137b4d386c256a12849",
+      "size": 4325
+    },
+    {
+      "path": "website/site/model/strategyEngine.ts",
+      "git_blob": "4995967c9a814e77a7737fa298576228210b924f",
+      "size": 7274
+    },
+    {
+      "path": "website/site/model/types.ts",
+      "git_blob": "b5fcff05896c96b5c25302946ed41b676210a1ea",
+      "size": 13670
+    },
+    {
+      "path": "website/site/model/xpts.ts",
+      "git_blob": "f1b37614db8abf456de2615aa65df3a12bbfb92f",
+      "size": 20901
+    },
+    {
+      "path": "website/source_receipt_a.json",
+      "git_blob": "3e5bb65bf6bf5a1ef5b98c088568bca363d14b79",
+      "size": 3319
+    },
+    {
+      "path": "website/source_receipt_b.json",
+      "git_blob": "2ac6baf041a4f998e7da67109aa9c63b708b2534",
+      "size": 3187
+    },
+    {
+      "path": "website/source_receipt_c.json",
+      "git_blob": "1c1ef7124b0be56b4c6fe33a80a943b99677e616",
+      "size": 3039
+    },
+    {
+      "path": "website/src/lib/fixtureForecast.ts",
+      "git_blob": "a0a77b2121869b7b4289f73dbceaaf9f70cc970d",
+      "size": 7530
+    },
+    {
+      "path": "website/src/lib/forecastPolicy.ts",
+      "git_blob": "427cf3f8209b52b62edcb0ad4362cc051c09569b",
+      "size": 1461
+    },
+    {
+      "path": "website/src/lib/format.ts",
+      "git_blob": "730882d8a2ff247681f02f67298ce1c7e8f59f37",
+      "size": 3875
+    },
+    {
+      "path": "website/src/lib/projectionFreshness.ts",
+      "git_blob": "3e37974b763afb5c57d305e49c3e03ba9b19c102",
+      "size": 3272
+    },
+    {
+      "path": "website/src/lib/repoModel/compassPlanner.ts",
+      "git_blob": "33394b9cc7fc8d75550a7d157a90fd81b83b0dbd",
+      "size": 53305
+    },
+    {
+      "path": "website/src/lib/repoModel/dashboardMath.ts",
+      "git_blob": "ec26f3c79e1141485a87a3a35ca67c00a3f6d08e",
+      "size": 5461
+    },
+    {
+      "path": "website/src/lib/repoModel/dashboardTypes.ts",
+      "git_blob": "0d67bc4dfebe34067bcf2b24c8d87d228e5b07c0",
+      "size": 13706
+    },
+    {
+      "path": "website/src/lib/repoModel/decay.ts",
+      "git_blob": "1667650d32e1560cd1a7657021f520aac574300d",
+      "size": 3224
+    },
+    {
+      "path": "website/src/lib/repoModel/explain.ts",
+      "git_blob": "6f2dbd32ac72514f492fa5b4d586cf560763ead4",
+      "size": 5790
+    },
+    {
+      "path": "website/src/lib/repoModel/fdrReference.ts",
+      "git_blob": "9b44134401d74d9972bdcdad3ba10dac7f137d2c",
+      "size": 2014
+    },
+    {
+      "path": "website/src/lib/repoModel/forecastBenchmark.ts",
+      "git_blob": "66dd6af4c6e00c1ef2a8320be121e20dba8b40b8",
+      "size": 6860
+    },
+    {
+      "path": "website/src/lib/repoModel/forecastScience.ts",
+      "git_blob": "3b6e911fcb7021d516fa0063df49dd704f1c1546",
+      "size": 6421
+    },
+    {
+      "path": "website/src/lib/repoModel/fplReviewSimulator.ts",
+      "git_blob": "061a9dcdea7b4305ad16adcf14375a8f171cba10",
+      "size": 31411
+    },
+    {
+      "path": "website/src/lib/repoModel/intelligence.ts",
+      "git_blob": "ddb852eb59a16fdba8db2c846e8123cc3e4cf9e7",
+      "size": 3479
+    },
+    {
+      "path": "website/src/lib/repoModel/lineup.ts",
+      "git_blob": "8743183ebb84620da0151423d9d9fc3ecc3e6ce7",
+      "size": 4699
+    },
+    {
+      "path": "website/src/lib/repoModel/lineupExpectation.ts",
+      "git_blob": "471f6a3c12d1ca4362a75cc705097eff7268d931",
+      "size": 4804
+    },
+    {
+      "path": "website/src/lib/repoModel/marginalFtOption.ts",
+      "git_blob": "fcbeab2f7651a737b59def534830150f1cd01558",
+      "size": 1927
+    },
+    {
+      "path": "website/src/lib/repoModel/marketLeague.ts",
+      "git_blob": "e4c5e0e6996ab7d54eb9d2ebacf8492a6560acc6",
+      "size": 7166
+    },
+    {
+      "path": "website/src/lib/repoModel/minutes.ts",
+      "git_blob": "30986001dea6764aa6a5df68b5213c611b6bb766",
+      "size": 4592
+    },
+    {
+      "path": "website/src/lib/repoModel/monteCarlo.ts",
+      "git_blob": "9fddafa2a98056b2417059ae9caf89f7c2abf612",
+      "size": 23463
+    },
+    {
+      "path": "website/src/lib/repoModel/optaXp.ts",
+      "git_blob": "da88d904f75489ad0a245d188313f829075d0a24",
+      "size": 3277
+    },
+    {
+      "path": "website/src/lib/repoModel/planEngine.ts",
+      "git_blob": "8c112502fa977b3cfea61885fda897fd640afadd",
+      "size": 21837
+    },
+    {
+      "path": "website/src/lib/repoModel/planTypes.ts",
+      "git_blob": "116782d90db8d49913585b648ab4fe612aecf18b",
+      "size": 1787
+    },
+    {
+      "path": "website/src/lib/repoModel/playerModel.ts",
+      "git_blob": "9e380203b0ff36f2e4d023c3471e1035853f562d",
+      "size": 5372
+    },
+    {
+      "path": "website/src/lib/repoModel/probability.ts",
+      "git_blob": "abd710ed7f4c50dd2a3fad3acf28a1c72ffe948c",
+      "size": 4198
+    },
+    {
+      "path": "website/src/lib/repoModel/scoreDistribution.ts",
+      "git_blob": "374a9a77c1259ae6d75eb50ade0fcbd5f7eb7207",
+      "size": 3311
+    },
+    {
+      "path": "website/src/lib/repoModel/scoring.ts",
+      "git_blob": "ce2656bc0f1f191b273ddbc27cffe97240062cf6",
+      "size": 6307
+    },
+    {
+      "path": "website/src/lib/repoModel/seasonRules.ts",
+      "git_blob": "90ecfab8394ce9782c86b137b4d386c256a12849",
+      "size": 4325
+    },
+    {
+      "path": "website/src/lib/repoModel/strategyEngine.ts",
+      "git_blob": "4995967c9a814e77a7737fa298576228210b924f",
+      "size": 7274
+    },
+    {
+      "path": "website/src/lib/repoModel/types.ts",
+      "git_blob": "310b196387a548254c842646a2142f3da6686641",
+      "size": 14618
+    },
+    {
+      "path": "website/src/lib/repoModel/xpts.ts",
+      "git_blob": "f1b37614db8abf456de2615aa65df3a12bbfb92f",
+      "size": 20901
+    },
+    {
+      "path": "website/src/lib/transferEligibility.ts",
+      "git_blob": "e91e632f227b06fb1d0f4aa3e928ac01c01a8810",
+      "size": 846
+    },
+    {
+      "path": "website/src/lib/transferPlansStore.ts",
+      "git_blob": "8d67a0524645474a633e38371a1f2c1495362798",
+      "size": 22698
+    },
+    {
+      "path": "website/src/lib/types.ts",
+      "git_blob": "25bdf6bc53e67d997470bc1dab1ac078c22704db",
+      "size": 12248
+    },
+    {
+      "path": "website/tsconfig.json",
+      "git_blob": "914ca7ec2bc1c3ce7210695158554464538b28f7",
+      "size": 714
+    },
+    {
+      "path": "youtube/1_final_day1.py",
+      "git_blob": "1dc1ab1ced7214703e00d6d61054b70bf14a25aa",
+      "size": 1124188
+    },
+    {
+      "path": "youtube/day2/editorial.py",
+      "git_blob": "7acc19f79bc23f1a55b0846106ce77963f490fc9",
+      "size": 4031
+    },
+    {
+      "path": "youtube/day3/chip_plan.py",
+      "git_blob": "f9872b7ff4097c6030c0bd5bf58df763a0bd6480",
+      "size": 5587
+    },
+    {
+      "path": "youtube/fpl_fdr/__init__.py",
+      "git_blob": "8139270ff995e2183b215d787a69491974387731",
+      "size": 105
+    },
+    {
+      "path": "youtube/fpl_fdr/availability.py",
+      "git_blob": "1d03ba8c9112acf33ff039cd06e28e99ca006852",
+      "size": 3112
+    },
+    {
+      "path": "youtube/fpl_fdr/backtest.py",
+      "git_blob": "b3383a5cb6bece5ec7bdc2c065411cd5165560ee",
+      "size": 12194
+    },
+    {
+      "path": "youtube/fpl_fdr/baseline_audit.py",
+      "git_blob": "6ac3109075e301a37e656cafb96618ffaa5bfdb2",
+      "size": 3107
+    },
+    {
+      "path": "youtube/fpl_fdr/calendar.py",
+      "git_blob": "6a64d47e1db31f11766fee002acb46991f91863f",
+      "size": 2955
+    },
+    {
+      "path": "youtube/fpl_fdr/config.json",
+      "git_blob": "3c6f2fd893432064ec1a273c4b06a20983731f95",
+      "size": 4418
+    },
+    {
+      "path": "youtube/fpl_fdr/config.py",
+      "git_blob": "55d3aee3a8a1b7c6c1d5ae9781400719d61b1bbb",
+      "size": 610
+    },
+    {
+      "path": "youtube/fpl_fdr/data_manifest.py",
+      "git_blob": "ad4ff8aeae3be8e89ccc11501283b4b0bbff2ac6",
+      "size": 16646
+    },
+    {
+      "path": "youtube/fpl_fdr/data_sources.json",
+      "git_blob": "77e72eda924e689dc257e2f3b5733b9375c03b9e",
+      "size": 16362
+    },
+    {
+      "path": "youtube/fpl_fdr/distribution_research.py",
+      "git_blob": "1a48511de88fd76e72af952989d8ef60e6d7daef",
+      "size": 6966
+    },
+    {
+      "path": "youtube/fpl_fdr/feature_research.py",
+      "git_blob": "36e70eb0097349d6d1be956d157058daa312998c",
+      "size": 11811
+    },
+    {
+      "path": "youtube/fpl_fdr/feature_timing.json",
+      "git_blob": "0e857df9c2a99510d59dbfab1d2a5dd400e791c8",
+      "size": 1489
+    },
+    {
+      "path": "youtube/fpl_fdr/feeds.py",
+      "git_blob": "ae94b8dc2b8ccc817e4c8f12bf1047a2c7752f29",
+      "size": 9752
+    },
+    {
+      "path": "youtube/fpl_fdr/forward.py",
+      "git_blob": "44bcbd76bf0ea0bc1cfb8753c5ed3b4f8c231788",
+      "size": 11053
+    },
+    {
+      "path": "youtube/fpl_fdr/history.py",
+      "git_blob": "3d5516af8bf138fd0fb9eca1c0824356de8f5eb2",
+      "size": 15599
+    },
+    {
+      "path": "youtube/fpl_fdr/INITIAL_BACKTEST.json",
+      "git_blob": "51f2ad3a2d1ba67e2e81c8e842c22b21068e4196",
+      "size": 5662
+    },
+    {
+      "path": "youtube/fpl_fdr/normalise.py",
+      "git_blob": "646cf274e167612ec6febaa615a7733e4f31ac80",
+      "size": 2538
+    },
+    {
+      "path": "youtube/fpl_fdr/odds.py",
+      "git_blob": "02f1405aac44ba147639a5eae78f9f8d074668d4",
+      "size": 4988
+    },
+    {
+      "path": "youtube/fpl_fdr/pipeline.py",
+      "git_blob": "635d21129552eaf460251e1496f45c5ee624a17c",
+      "size": 25597
+    },
+    {
+      "path": "youtube/fpl_fdr/probabilities.py",
+      "git_blob": "dd48db0dc23ccc14cd8a4c2ad7bd2364460934bb",
+      "size": 4390
+    },
+    {
+      "path": "youtube/fpl_fdr/reproducibility.py",
+      "git_blob": "81f463daf57eb096d24aa7e15673c96b231b0180",
+      "size": 6938
+    },
+    {
+      "path": "youtube/fpl_fdr/requirements.txt",
+      "git_blob": "29a173e8f5816ae2ebf44059af587e8ed49b18fb",
+      "size": 174
+    },
+    {
+      "path": "youtube/fpl_fdr/research_acceptance.py",
+      "git_blob": "c76db73c3249a988043ae6bcfab0517cdd9882dd",
+      "size": 7357
+    },
+    {
+      "path": "youtube/fpl_fdr/schedule.py",
+      "git_blob": "cfed495917eb6455b898c1a69266a1d568a8c776",
+      "size": 14087
+    },
+    {
+      "path": "youtube/fpl_fdr/source.py",
+      "git_blob": "1283d9b5406b2ba8bc26abdcf1434405db586172",
+      "size": 4945
+    },
+    {
+      "path": "youtube/fpl_fdr/strength_research.py",
+      "git_blob": "bb89de2af9841bd47950e4b30c1535476e26adc4",
+      "size": 9484
+    },
+    {
+      "path": "youtube/fpl_fdr/strength.py",
+      "git_blob": "13e990dd8e0d04c207b77c7a10fe39890c988400",
+      "size": 5272
+    },
+    {
+      "path": "youtube/fpl_fdr/temporal.py",
+      "git_blob": "2dd9543ee354341d5d7a4e7f549a7147ff588922",
+      "size": 9068
+    },
+    {
+      "path": "youtube/source_receipt_b.json",
+      "git_blob": "a1057ec4f1bd3ebe6becacd49bf12a84def37cda",
+      "size": 3122
+    },
+    {
+      "path": "youtube/source_receipt.json",
+      "git_blob": "95268305ef4fa82fdc8efdce8dc7064eeb78f126",
+      "size": 3829
+    },
+    {
+      "path": "youtube/vortex/day1_engine/__init__.py",
+      "git_blob": "48f69129a28798bb976e3cb8a4df5e1c6ab4ad92",
+      "size": 84
+    },
+    {
+      "path": "youtube/vortex/day1_engine/adaptive.py",
+      "git_blob": "1dc331ea32735137f3905ae5d5577c4f9c64ba45",
+      "size": 10162
+    },
+    {
+      "path": "youtube/vortex/day1_engine/boundary_plan.py",
+      "git_blob": "aa9ec9b7a907904c1d2756e4ae5407030a234d1d",
+      "size": 6121
+    },
+    {
+      "path": "youtube/vortex/day1_engine/boundary.py",
+      "git_blob": "2645d3502c35b9e527b6d7133c89f7d345f1eec0",
+      "size": 8879
+    },
+    {
+      "path": "youtube/vortex/day1_engine/forecast.py",
+      "git_blob": "889628d7df54d975387121ffe24630dcfc41235f",
+      "size": 6436
+    },
+    {
+      "path": "youtube/vortex/day1_engine/history_import.py",
+      "git_blob": "6837505b0aef62eb1b865956cfbbf33ddcce8456",
+      "size": 4467
+    },
+    {
+      "path": "youtube/vortex/day1_engine/history.py",
+      "git_blob": "545c6cadcaf151177aeaf04059c945ac2608f56b",
+      "size": 4236
+    },
+    {
+      "path": "youtube/vortex/day1_engine/market_policy.py",
+      "git_blob": "bfb66da47c489eaeb8faf36025f75e57cb5f2864",
+      "size": 5697
+    },
+    {
+      "path": "youtube/vortex/day1_engine/models.py",
+      "git_blob": "7f34ea8703962da17bc19ac72d29f24447d7d1b4",
+      "size": 1182
+    },
+    {
+      "path": "youtube/vortex/day1_engine/production.py",
+      "git_blob": "90efda9d6ba7fcf4ab9819bbdf88da4d7cb1f828",
+      "size": 8192
+    },
+    {
+      "path": "youtube/vortex/day1_engine/snapshot.py",
+      "git_blob": "2b321623d5e9be151bb10c6173ab2e46c782a2e6",
+      "size": 8761
+    },
+    {
+      "path": "youtube/vortex/day1_engine/transport.py",
+      "git_blob": "e8361d03d45dfaa302e8c331e6e9d724560807b8",
+      "size": 768
+    },
+    {
+      "path": "youtube/wc_fh/__init__.py",
+      "git_blob": "66bcc0b6950b1c879d4d51491d2761d1d8226574",
+      "size": 58
+    },
+    {
+      "path": "youtube/wc_fh/catalog.py",
+      "git_blob": "2d6151a5ca904302cfc180cfb321efff07401329",
+      "size": 6624
+    },
+    {
+      "path": "youtube/wc_fh/controls.py",
+      "git_blob": "06cdf0220b5cf6616a7497003fb6dbe9fe8d82ae",
+      "size": 7388
+    },
+    {
+      "path": "youtube/wc_fh/forecast_compat.py",
+      "git_blob": "a14d48a1b89e8335b7b581aad5a40e40b31ce84b",
+      "size": 6797
+    },
+    {
+      "path": "youtube/wc_fh/manual_plans.py",
+      "git_blob": "0ad74f9fa8bf3e42fa3eb9c0f91ff81f2150498b",
+      "size": 10566
+    },
+    {
+      "path": "youtube/wc_fh/model.py",
+      "git_blob": "da18c16c7412a3d9a068e1181c4080d8b1a3be0e",
+      "size": 8246
+    },
+    {
+      "path": "youtube/wc_fh/requirements-standalone.txt",
+      "git_blob": "f9bb0d9294039e13537dc713071d338df8c609bb",
+      "size": 92
+    },
+    {
+      "path": "youtube/wc_fh/test_forecast_compat.py",
+      "git_blob": "b3fe0d0439ea002d05691f7cb9a2a1dbbc3b06c2",
+      "size": 8305
+    },
+    {
+      "path": "youtube/wc_fh/test_standalone.py",
+      "git_blob": "648e60e7bdbc67e34cebe31a1c1372cb200c9b09",
+      "size": 5508
+    },
+    {
+      "path": "youtube/xg_defcon_pipeline.py",
+      "git_blob": "728e0f17dacba0866fcee2554f84cf6ead543055",
+      "size": 23608
+    },
+    {
+      "path": "youtube/xg_defcon_shorts.py",
+      "git_blob": "4f4cef53f25c6875c7871a273da1bd4fca6c55be",
+      "size": 20228
+    }
+  ]
+}

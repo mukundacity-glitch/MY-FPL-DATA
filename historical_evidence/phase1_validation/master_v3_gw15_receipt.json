@@ -1,0 +1,69 @@
+{
+  "content_sha256": "ea913962244a154341f6c216dde7ddd8b2af9f1dd69f56f610354e52af1682ad",
+  "fixture_generated_at": "2026-12-08T08:42:33.050545+00:00",
+  "gameweek": 15,
+  "generic_free_hit": {
+    "captain_adjusted_xpts": 66.61103347524636,
+    "formation": "3-4-3",
+    "total_cost": 100.0
+  },
+  "independent_xi_oracle": {
+    "captain_adjusted_xpts": 66.61103347524636,
+    "legal_starting_xis_considered": 550
+  },
+  "limits": [
+    "pre-deadline research replay, not live output",
+    "no authenticated personal team state or chip recommendation",
+    "candidate benchmarks do not swap any selected formula"
+  ],
+  "model_promotion_allowed": false,
+  "original_forecast_frozen_at": "2026-12-08T08:49:44.233207+00:00",
+  "production_release_enabled": false,
+  "roster_observed_at": "2026-12-08T08:10:59.296999+00:00",
+  "schema_version": "vortex-master-shadow-v1",
+  "season": "2026-27",
+  "selected_math": {
+    "free_hit": "original_wc_fh_notebook",
+    "player_forecast": "VORTEX-V3-LIVE-ROLE-VERIFIED-DEFCON",
+    "scoring": "official_2026_27_attributed_fixture_and_manager_scoring",
+    "team_fdr": "VORTEX-V1-PHASE4-POISSON-CS-FDR",
+    "team_goals": "VORTEX-V2-PHASE3-COMPONENT-TOTAL-GOAL-LAMBDA",
+    "team_probabilities": "VORTEX-V1-PHASE4-BASELINE-POISSON",
+    "version": "vortex-master-shadow-v1"
+  },
+  "shared_contract_sha256": "864efc0146fb3f49b1805757ad667492e5da4c87bd1725dcfcf32500938b8769",
+  "snapshot_id": "2026-27_GW15_20261208T084945294925Z_167db30cce",
+  "source_sha256": {
+    "manifest": "1ac988a867baa671fdf191a4bcf0791d08bdbaa3b445dbf9e15cdda465db57a4",
+    "official_schedule": "4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707",
+    "player_fixture_forecast": "20f5e3226ef66007a8605b0bc137e942032dfca148f5281980211976f421c2eb",
+    "player_gameweek_forecast": "5aca2c0eb083d66355f630ff97a1ec2ffdd0cded7ab798d7cc4d5e8ad9cf693b",
+    "player_horizon_forecast": "4393bc0f47cbfa61fd34640ae5b547541d1f526144450545e49c69f5f28d8102",
+    "team_fdr": "7eb8e4564b58af9e365787e137b92323938051f8a1fac3cd9595d35f61affa25",
+    "team_probabilities": "e4ffc30652f17261c191041f5847f0a7335ba89dc31ef9685c9baf64480803f9",
+    "team_projected_goals": "15ebe8eb33b530dab70a5030f78ce13ffeabbfd3c28e7d4696dd0aba4d79fa6e"
+  },
+  "tables": {
+    "player_fixture": {
+      "rows": 3395,
+      "sha256": "a0baccbc7bea9302985fe49d69b6411daff813e14a380fa8b5d7f69e1c7a4c11"
+    },
+    "player_gameweek": {
+      "rows": 679,
+      "sha256": "2cdd1922d8ea4f94a701e1ad0d9b9c6770d18560d3c8f696be8982b1f8522f63"
+    },
+    "player_horizon": {
+      "rows": 1358,
+      "sha256": "f606e19d307c0898243cbd4dce4fded0806229e41a1904ca3ac1cfd1ff22edc9"
+    },
+    "team_fixture": {
+      "rows": 480,
+      "sha256": "3c1539bd7427fc79762ad8b53c4cbc0e0db795d3ee7f511d57ddff237199c451"
+    },
+    "team_horizon": {
+      "rows": 100,
+      "sha256": "32c522afc1dcd93bae4078aefd80b1f9195a0581a4fe266c2b2d2b12bfec2df7"
+    }
+  },
+  "target_deadline": "2026-12-12T13:30:00+00:00"
+}

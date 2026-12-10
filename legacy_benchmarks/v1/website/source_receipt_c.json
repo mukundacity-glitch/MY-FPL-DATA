@@ -1,0 +1,82 @@
+{
+  "source_repository": "mukudahal/FPLVORTEX",
+  "source_commit": "f6bda57a03ce4b19273695519c12efbfe1016a67",
+  "status": "reference_only",
+  "files": [
+    {
+      "source": "site/model/dashboardMath.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/dashboardMath.ts",
+      "blob": "97cabbbf46ed36adc315db41ddbb727e4580eb8b"
+    },
+    {
+      "source": "site/model/forecastBenchmark.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/forecastBenchmark.ts",
+      "blob": "66dd6af4c6e00c1ef2a8320be121e20dba8b40b8"
+    },
+    {
+      "source": "site/model/forecastScience.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/forecastScience.ts",
+      "blob": "3b6e911fcb7021d516fa0063df49dd704f1c1546"
+    },
+    {
+      "source": "site/model/lineup.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/lineup.ts",
+      "blob": "8743183ebb84620da0151423d9d9fc3ecc3e6ce7"
+    },
+    {
+      "source": "site/model/minutes.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/minutes.ts",
+      "blob": "30986001dea6764aa6a5df68b5213c611b6bb766"
+    },
+    {
+      "source": "site/model/monteCarlo.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/monteCarlo.ts",
+      "blob": "601d01238a764cf78dde5d62cf6bf99dd65cd17d"
+    },
+    {
+      "source": "site/model/playerModel.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/playerModel.ts",
+      "blob": "9e380203b0ff36f2e4d023c3471e1035853f562d"
+    },
+    {
+      "source": "site/model/probability.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/probability.ts",
+      "blob": "abd710ed7f4c50dd2a3fad3acf28a1c72ffe948c"
+    },
+    {
+      "source": "site/model/scoring.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/scoring.ts",
+      "blob": "516a38fbd134b6527edcb3739903cab2a54f532a"
+    },
+    {
+      "source": "site/model/seasonRules.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/seasonRules.ts",
+      "blob": "90ecfab8394ce9782c86b137b4d386c256a12849"
+    },
+    {
+      "source": "site/model/strategyEngine.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/strategyEngine.ts",
+      "blob": "4995967c9a814e77a7737fa298576228210b924f"
+    },
+    {
+      "source": "site/model/types.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/types.ts",
+      "blob": "b5fcff05896c96b5c25302946ed41b676210a1ea"
+    },
+    {
+      "source": "site/model/xpts.ts",
+      "destination": "legacy_benchmarks/v1/website/site/model/xpts.ts",
+      "blob": "f1b37614db8abf456de2615aa65df3a12bbfb92f"
+    },
+    {
+      "source": "src/lib/transferEligibility.ts",
+      "destination": "legacy_benchmarks/v1/website/src/lib/transferEligibility.ts",
+      "blob": "e91e632f227b06fb1d0f4aa3e928ac01c01a8810"
+    },
+    {
+      "source": "src/lib/format.ts",
+      "destination": "legacy_benchmarks/v1/website/src/lib/format.ts",
+      "blob": "730882d8a2ff247681f02f67298ce1c7e8f59f37"
+    }
+  ]
+}

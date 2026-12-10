@@ -1,0 +1,71 @@
+{
+  "version": "wc-fh-production-v1",
+  "source": {
+    "notebook_id": "1RVyrEGhHg77h4ek7ASowfRHIeYFDl2aB",
+    "sha256": "a957497ae389656268fad32b92e8833b30e568e25313423db5956eaf13061d23",
+    "cell": "14",
+    "speech_module_version": "spoken-fpl-v7-audio-exact-web-name"
+  },
+  "provider": "Microsoft Edge speech",
+  "engine": "edge-tts>=7.3.1,<8",
+  "voice": "en-GB-RyanNeural",
+  "profiles": {
+    "default": {
+      "rate": "+7%",
+      "pitch": "+0Hz",
+      "volume": "+0%"
+    },
+    "animated": {
+      "rate": "+16%",
+      "pitch": "+4Hz",
+      "volume": "+0%"
+    }
+  },
+  "animated_visual_types": [
+    "wc_blueprint",
+    "fh_blueprint",
+    "wc_analysis",
+    "fixture_heatmap",
+    "wc_squad_plan"
+  ],
+  "natural_pause_visual_types": [
+    "wc_blueprint",
+    "wc_analysis",
+    "fixture_heatmap",
+    "wc_squad_plan"
+  ],
+  "pause_processing": {
+    "threshold_db": -50,
+    "interior_threshold_seconds": 0.5,
+    "retained_silence_seconds": 0.25,
+    "max_silence_seconds": 1,
+    "section_before_seconds": 0,
+    "section_after_seconds": 0,
+    "tempo": 1
+  },
+  "audio": {
+    "output_sample_rate_hz": 48000,
+    "channels": 2,
+    "pcm_codec": "pcm_s16le",
+    "music_volume": 0.08,
+    "lufs_target": null,
+    "lufs_status": "No fixed LUFS target verified in notebook; do not invent or normalize by default"
+  },
+  "requests": {
+    "minimum_gap_seconds": 3,
+    "max_attempts": 6,
+    "timeout_seconds": 90
+  },
+  "alignment": {
+    "intro": "WordBoundary",
+    "other": "SentenceBoundary",
+    "post_filter": "must realign against processed audio before claiming measured final offsets"
+  },
+  "standalone_reference": {
+    "engine": "edge-tts==7.2.8",
+    "rate": "+4%",
+    "pitch": "-2Hz",
+    "not_production_default": true
+  },
+  "status": "source_extracted_not_live_audio_validated"
+}

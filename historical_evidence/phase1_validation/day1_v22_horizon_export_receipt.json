@@ -1,0 +1,41 @@
+{
+  "scope": "archived_day1_analytical_comparison_only",
+  "season": "2026-27",
+  "gameweek": 15,
+  "model": "VORTEX-V2.2-PLAYER-XPTS-HARDENED-DISTRIBUTION",
+  "source_snapshot_id": "2026-27_GW15_20261207T102845292133Z_758db4c46b",
+  "generation_at": "2026-12-07T10:27:18.338024+00:00",
+  "forecast_frozen_at": "2026-12-07T10:28:43.693017+00:00",
+  "target_deadline": "2026-12-12T13:30:00+00:00",
+  "source_sha256": {
+    "manifest": "c579f5a88440159e8cd76cedcfae820821cbb49510bbc9d08e571363538208c4",
+    "phase10_player_features": "9f33f1efaae9836244c5ad5b2a29437f4a2fcdb358159f67291356e59e2b1c6a",
+    "player_fixture_forecast": "1e46558ecbe8e57bcffeecabafaa3a79ca08d92120ee25a64ce38e685ab4fc2a"
+  },
+  "fixture_rows": 16296,
+  "fixtures": 240,
+  "players": 679,
+  "windows": [
+    1,
+    3,
+    5,
+    6,
+    8
+  ],
+  "production_release_enabled": false,
+  "optimization_eligibility_verified": false,
+  "original_timetable_sha256": "f88bff05d82d369b606ba726cce8e2b2c8f11c6fe62db56904ffa10a9e79e0f7",
+  "unassigned_fixtures": 0,
+  "later_schedule_confirmed": false,
+  "horizon_quantiles_available": false,
+  "json_sha256": "17b38a2de9ed2875cfcff00ef915bd0049a80083964233a60e65a74402e2fe28",
+  "parquet_sha256": "98fa9f2f5903ad364fab749c5bd49bbee1a702bf0856718a8b5599dd2b41407c",
+  "rows": 3395,
+  "available_by_window": {
+    "1": 636,
+    "3": 636,
+    "5": 636,
+    "6": 636,
+    "8": 636
+  }
+}

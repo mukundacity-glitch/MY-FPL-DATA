@@ -1,0 +1,461 @@
+{
+  "schema": "fpl-core-observed-archive-v1",
+  "upstream_repository": "https://github.com/olbauday/FPL-Core-Insights",
+  "upstream_tree_sha": "268c38a3bf71f12c6fd8bc617e6a5f32ed0f91d2",
+  "attribution_and_permissions": "https://github.com/olbauday/FPL-Core-Insights#using-the-data",
+  "scope": "Retrospective player-gameweek observations only. Unknown original field availability; not fresh and not admitted as pre-deadline predictors.",
+  "production_release_enabled": false,
+  "rows": 39279,
+  "gameweeks": 52,
+  "null_counts": {
+    "fpl_player_id": 0,
+    "gameweek": 0,
+    "observed_minutes": 0,
+    "observed_starts": 0,
+    "observed_fpl_points": 0,
+    "selected_by_percent": 0,
+    "official_ep_next_as_published": 1,
+    "observed_expected_goals": 0,
+    "observed_expected_assists": 0
+  },
+  "source_weeks": [
+    {
+      "season": "2025-2026",
+      "gameweek": 1,
+      "rows": 759,
+      "source_path": "data/2025-2026/By Gameweek/GW1/player_gameweek_stats.csv",
+      "source_git_blob_sha": "a1f2a8503406927f484fc007227bf2616d659f3f"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 2,
+      "rows": 752,
+      "source_path": "data/2025-2026/By Gameweek/GW2/player_gameweek_stats.csv",
+      "source_git_blob_sha": "c2e095fd1d6bd459b35298e50ed0b7dceeaaf8a7"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 3,
+      "rows": 752,
+      "source_path": "data/2025-2026/By Gameweek/GW3/player_gameweek_stats.csv",
+      "source_git_blob_sha": "c2f93ca5bcff0d414030f9d28f9518359ec2edb6"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 4,
+      "rows": 752,
+      "source_path": "data/2025-2026/By Gameweek/GW4/player_gameweek_stats.csv",
+      "source_git_blob_sha": "021364a769cf7771ba7b4dbafe992374e8da6f29"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 5,
+      "rows": 752,
+      "source_path": "data/2025-2026/By Gameweek/GW5/player_gameweek_stats.csv",
+      "source_git_blob_sha": "1aa3d03f7e77e2dfba3dfd2b12ded475979f6589"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 6,
+      "rows": 752,
+      "source_path": "data/2025-2026/By Gameweek/GW6/player_gameweek_stats.csv",
+      "source_git_blob_sha": "8ea3fe16cbfc1841f9b31a7e0976c1cc3fb32157"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 7,
+      "rows": 752,
+      "source_path": "data/2025-2026/By Gameweek/GW7/player_gameweek_stats.csv",
+      "source_git_blob_sha": "1343730a9d8af866458108557f6ee78e53e65dbb"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 8,
+      "rows": 752,
+      "source_path": "data/2025-2026/By Gameweek/GW8/player_gameweek_stats.csv",
+      "source_git_blob_sha": "4227e76f010e6af88290b7f34e19953077c2ce6a"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 9,
+      "rows": 752,
+      "source_path": "data/2025-2026/By Gameweek/GW9/player_gameweek_stats.csv",
+      "source_git_blob_sha": "a6be4c74feef6f16064a883d54998fd6f9acea6a"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 10,
+      "rows": 752,
+      "source_path": "data/2025-2026/By Gameweek/GW10/player_gameweek_stats.csv",
+      "source_git_blob_sha": "f6e9c29954fd2ba62a9ef6fd34fa4d9046c3122c"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 11,
+      "rows": 752,
+      "source_path": "data/2025-2026/By Gameweek/GW11/player_gameweek_stats.csv",
+      "source_git_blob_sha": "5837e8047adf7cc58bd048fab6602355808721e3"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 12,
+      "rows": 755,
+      "source_path": "data/2025-2026/By Gameweek/GW12/player_gameweek_stats.csv",
+      "source_git_blob_sha": "8e7c43de1006114b50badad11f979304dd5fa74b"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 13,
+      "rows": 755,
+      "source_path": "data/2025-2026/By Gameweek/GW13/player_gameweek_stats.csv",
+      "source_git_blob_sha": "3ba166a96783b5f7671640782a7bc264e38a1c51"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 14,
+      "rows": 758,
+      "source_path": "data/2025-2026/By Gameweek/GW14/player_gameweek_stats.csv",
+      "source_git_blob_sha": "4f2a606c8a1113dc085a355f1d9dc3376cda58d3"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 15,
+      "rows": 759,
+      "source_path": "data/2025-2026/By Gameweek/GW15/player_gameweek_stats.csv",
+      "source_git_blob_sha": "dc502646819e36ce3b54bfaae4228f8024d9b91d"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 16,
+      "rows": 760,
+      "source_path": "data/2025-2026/By Gameweek/GW16/player_gameweek_stats.csv",
+      "source_git_blob_sha": "a5cc3b162cb7c381f5870902eef0018c575a309a"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 17,
+      "rows": 770,
+      "source_path": "data/2025-2026/By Gameweek/GW17/player_gameweek_stats.csv",
+      "source_git_blob_sha": "fdea32c915af0203f86953b03d01c4c5b86e140c"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 18,
+      "rows": 775,
+      "source_path": "data/2025-2026/By Gameweek/GW18/player_gameweek_stats.csv",
+      "source_git_blob_sha": "0a5d49253d3a5b5e1b8187141290765cf5742293"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 19,
+      "rows": 780,
+      "source_path": "data/2025-2026/By Gameweek/GW19/player_gameweek_stats.csv",
+      "source_git_blob_sha": "bb782f5db5ed54f4fd506b9fc340364d123714c5"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 20,
+      "rows": 790,
+      "source_path": "data/2025-2026/By Gameweek/GW20/player_gameweek_stats.csv",
+      "source_git_blob_sha": "43ddb14d82d93799414141bdf11c6b938ac811b5"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 21,
+      "rows": 796,
+      "source_path": "data/2025-2026/By Gameweek/GW21/player_gameweek_stats.csv",
+      "source_git_blob_sha": "73e51f6019f65618679cee40f327387b01450463"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 22,
+      "rows": 802,
+      "source_path": "data/2025-2026/By Gameweek/GW22/player_gameweek_stats.csv",
+      "source_git_blob_sha": "fbfe169e3dc51af4b757641224c22b3f61ce802d"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 23,
+      "rows": 808,
+      "source_path": "data/2025-2026/By Gameweek/GW23/player_gameweek_stats.csv",
+      "source_git_blob_sha": "538c3f1061001cd42190946011083576257f4f26"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 24,
+      "rows": 817,
+      "source_path": "data/2025-2026/By Gameweek/GW24/player_gameweek_stats.csv",
+      "source_git_blob_sha": "6f92ce3204b3ca48b880c668811433585c0ce6f5"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 25,
+      "rows": 817,
+      "source_path": "data/2025-2026/By Gameweek/GW25/player_gameweek_stats.csv",
+      "source_git_blob_sha": "2bc2e94b09a218eb3c54de085526413e18da4c7f"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 26,
+      "rows": 817,
+      "source_path": "data/2025-2026/By Gameweek/GW26/player_gameweek_stats.csv",
+      "source_git_blob_sha": "7044f28057df19b34416367a23991fbb6d64a13e"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 27,
+      "rows": 818,
+      "source_path": "data/2025-2026/By Gameweek/GW27/player_gameweek_stats.csv",
+      "source_git_blob_sha": "2586f71640ad4873b8c602d6a0a049c927e404fa"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 28,
+      "rows": 819,
+      "source_path": "data/2025-2026/By Gameweek/GW28/player_gameweek_stats.csv",
+      "source_git_blob_sha": "43b21e33f07cca957f9c9c352cf3865ddc167f68"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 29,
+      "rows": 820,
+      "source_path": "data/2025-2026/By Gameweek/GW29/player_gameweek_stats.csv",
+      "source_git_blob_sha": "c3c0a7c1034bf304e5ef8b6b93947233e6395d16"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 30,
+      "rows": 822,
+      "source_path": "data/2025-2026/By Gameweek/GW30/player_gameweek_stats.csv",
+      "source_git_blob_sha": "60e85ec53cc9cac85815c2d0a091ef76b1eee6a2"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 31,
+      "rows": 825,
+      "source_path": "data/2025-2026/By Gameweek/GW31/player_gameweek_stats.csv",
+      "source_git_blob_sha": "5ddf902dbb9ae9fae99f70b50fea9d54b29e803d"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 32,
+      "rows": 826,
+      "source_path": "data/2025-2026/By Gameweek/GW32/player_gameweek_stats.csv",
+      "source_git_blob_sha": "4f89ce40303d5f8e743982767dda4144a4cb65a8"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 33,
+      "rows": 829,
+      "source_path": "data/2025-2026/By Gameweek/GW33/player_gameweek_stats.csv",
+      "source_git_blob_sha": "32b00b6e5e3d2f40be67c218e52b3c61851e9a87"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 34,
+      "rows": 830,
+      "source_path": "data/2025-2026/By Gameweek/GW34/player_gameweek_stats.csv",
+      "source_git_blob_sha": "fec720f6c91bca7b5792c7cb2b78bfed34e1387f"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 35,
+      "rows": 832,
+      "source_path": "data/2025-2026/By Gameweek/GW35/player_gameweek_stats.csv",
+      "source_git_blob_sha": "859a0f0e6914255b7e3fe77f293d6342c6585155"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 36,
+      "rows": 838,
+      "source_path": "data/2025-2026/By Gameweek/GW36/player_gameweek_stats.csv",
+      "source_git_blob_sha": "3e56f1439bfddd3b86d0321acf6aa4f6a147ddb4"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 37,
+      "rows": 840,
+      "source_path": "data/2025-2026/By Gameweek/GW37/player_gameweek_stats.csv",
+      "source_git_blob_sha": "f7fd4eb2074b07e4701d441faedf7c59c9adcd4f"
+    },
+    {
+      "season": "2025-2026",
+      "gameweek": 38,
+      "rows": 841,
+      "source_path": "data/2025-2026/By Gameweek/GW38/player_gameweek_stats.csv",
+      "source_git_blob_sha": "0995545249f52a21e055616293e7656295533268"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 1,
+      "rows": 616,
+      "source_path": "data/2026-2027/By Gameweek/GW1/player_gameweek_stats.csv",
+      "source_git_blob_sha": "8b159eb8715e360bed6eaf4dce418e442a37a82d"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 2,
+      "rows": 652,
+      "source_path": "data/2026-2027/By Gameweek/GW2/player_gameweek_stats.csv",
+      "source_git_blob_sha": "e6339602eecf6fda2ab23f8bbfe9d5a4244c6af8"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 3,
+      "rows": 656,
+      "source_path": "data/2026-2027/By Gameweek/GW3/player_gameweek_stats.csv",
+      "source_git_blob_sha": "4afd1e55890238d15e09e394be33c905f29292b2"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 4,
+      "rows": 659,
+      "source_path": "data/2026-2027/By Gameweek/GW4/player_gameweek_stats.csv",
+      "source_git_blob_sha": "bb252445163a37d18946cd171acaf4b1f6b0b652"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 5,
+      "rows": 667,
+      "source_path": "data/2026-2027/By Gameweek/GW5/player_gameweek_stats.csv",
+      "source_git_blob_sha": "9e001469558d088502a1af22831ca75a03e0d8cb"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 6,
+      "rows": 667,
+      "source_path": "data/2026-2027/By Gameweek/GW6/player_gameweek_stats.csv",
+      "source_git_blob_sha": "668c605f6a84c1f6dffce9d7ef60930eefe80543"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 7,
+      "rows": 668,
+      "source_path": "data/2026-2027/By Gameweek/GW7/player_gameweek_stats.csv",
+      "source_git_blob_sha": "e9dbe35b395d5dab126f36e702e88d0e27154b53"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 8,
+      "rows": 669,
+      "source_path": "data/2026-2027/By Gameweek/GW8/player_gameweek_stats.csv",
+      "source_git_blob_sha": "d6ab8a9fe1b0dc9468b4511f14b4d1736fdc0843"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 9,
+      "rows": 670,
+      "source_path": "data/2026-2027/By Gameweek/GW9/player_gameweek_stats.csv",
+      "source_git_blob_sha": "971c874e14d5a9e1b8ae4bf22ca1cd556016f4ad"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 10,
+      "rows": 672,
+      "source_path": "data/2026-2027/By Gameweek/GW10/player_gameweek_stats.csv",
+      "source_git_blob_sha": "d20b5bc6ac9471f0e34e33e1f268358d75ac1f8e"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 11,
+      "rows": 674,
+      "source_path": "data/2026-2027/By Gameweek/GW11/player_gameweek_stats.csv",
+      "source_git_blob_sha": "413fcd5a239e76613cb0e7a42735e00342b5bf5e"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 12,
+      "rows": 675,
+      "source_path": "data/2026-2027/By Gameweek/GW12/player_gameweek_stats.csv",
+      "source_git_blob_sha": "e005a005bad0d2d37c01bc4a8b4b2e446f17ce4e"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 13,
+      "rows": 677,
+      "source_path": "data/2026-2027/By Gameweek/GW13/player_gameweek_stats.csv",
+      "source_git_blob_sha": "c3becf1adea4c37762578d9312249ec00d693dd2"
+    },
+    {
+      "season": "2026-2027",
+      "gameweek": 14,
+      "rows": 679,
+      "source_path": "data/2026-2027/By Gameweek/GW14/player_gameweek_stats.csv",
+      "source_git_blob_sha": "071aed96d07b76faf9ff8368b2b3385ba6c0b02c"
+    }
+  ],
+  "archive_files": [
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW01-03.json",
+      "git_blob_sha": "668b585417d0424c4ea3050c008195f6ddce477d"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW04-06.json",
+      "git_blob_sha": "20fabe6dc69262357eae4f95e919c9315b586d62"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW07-09.json",
+      "git_blob_sha": "8964abd18d573814a2a6aa394b4739afe9d06b30"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW10-12.json",
+      "git_blob_sha": "1595ebeba91ec91d834b206b4f3895371aca94ee"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW13-15.json",
+      "git_blob_sha": "068506a9955c4e26dac0248638468e78c47c67bb"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW16-18.json",
+      "git_blob_sha": "6ca0cc4fddb982d2c99c5a0250ff6ae75685d252"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW19-21.json",
+      "git_blob_sha": "e3d042cad442643c5e732086c9b53cc4d7831228"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW22-24.json",
+      "git_blob_sha": "c98a029805f6704ea97c6bb2c8f6a53234192938"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW25-27.json",
+      "git_blob_sha": "d1b6c26753a34bd0c905a23fcaeced200c23b9ec"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW28-30.json",
+      "git_blob_sha": "0d281c6133e2b471cd41fddd5f0b17d4e641d525"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW31-33.json",
+      "git_blob_sha": "e5c4aecbabfc807afc4446a07c54ebaaa9dc569f"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW34-36.json",
+      "git_blob_sha": "e1b5a719d1bfacdf794dbe726f15b281c42d4ee9"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2025-2026-GW37-38.json",
+      "git_blob_sha": "101b15342bdedfa518c8f56cb347eb801af714a2"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2026-2027-GW01-03.json",
+      "git_blob_sha": "00b0889f6689a495e632d277aff9b69df0f3a7e6"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2026-2027-GW04-06.json",
+      "git_blob_sha": "205cc67bda042da583407f16ec2cf7c23879ca66"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2026-2027-GW07-09.json",
+      "git_blob_sha": "070fa0fb65fc5b77174cadb82e7f3c927e005752"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2026-2027-GW10-12.json",
+      "git_blob_sha": "ccb443d9aff9e8ae2d989b7a7766df3bf579b738"
+    },
+    {
+      "path": "historical_data/fpl_core/player_gameweeks_268c38a/2026-2027-GW13-14.json",
+      "git_blob_sha": "e60f056ac9dc76f162b76f86c4e88146fa2370cf"
+    }
+  ]
+}

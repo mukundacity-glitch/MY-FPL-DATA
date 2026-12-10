@@ -1,0 +1,106 @@
+{
+  "archive_rows": 679,
+  "archive_target_sha256": "ecee24e7e0f94b79a3f1cbb42da7aace29070f55a99bf560404f4849991aadee",
+  "classification": "PRIVATE_RESEARCH_ARCHIVE_COMPARISON_NOT_ADMISSION",
+  "cutoff": "2026-12-08T08:42:33.050545+00:00",
+  "join_exclusions": {
+    "unmapped_penalties": 4,
+    "unmapped_shots": 441
+  },
+  "mapped_shots": 12925,
+  "matched_fixture_count": 520,
+  "metrics": {
+    "effective_minutes": {
+      "max_abs_error": 306.15979478091447,
+      "median_abs_error": 23.010657876541813,
+      "within_1e-8": 270
+    },
+    "npxg_per90": {
+      "max_abs_error": 0.041523709201684245,
+      "median_abs_error": 0.003157168773651936,
+      "within_1e-8": 0
+    },
+    "penalty_xg_per90": {
+      "max_abs_error": 0.029169953119269253,
+      "median_abs_error": 0.00036777819335724257,
+      "within_1e-8": 77
+    },
+    "reliability": {
+      "max_abs_error": 0.22060159631945234,
+      "median_abs_error": 0.017975591684949943,
+      "within_1e-8": 270
+    },
+    "saves_per90": {
+      "max_abs_error": 0.15233470530663995,
+      "median_abs_error": 0.0,
+      "within_1e-8": 602
+    },
+    "xa_per90": {
+      "max_abs_error": 0.031229723420488603,
+      "median_abs_error": 0.0011601199519777339,
+      "within_1e-8": 0
+    }
+  },
+  "passed": false,
+  "pinned_shot_blobs": {
+    "data/2025-2026/By Gameweek/GW1/shots.csv": "69191b8cdd39f425c6b8f16f6f21b9a760126fd4",
+    "data/2025-2026/By Gameweek/GW10/shots.csv": "0f37f6159fbbd701e98e4e862fe750c40c3bf282",
+    "data/2025-2026/By Gameweek/GW11/shots.csv": "83ede7277804fceb21ebef92434d5e2e448f5e3e",
+    "data/2025-2026/By Gameweek/GW12/shots.csv": "64cf91748bed55fd3424f4af26f1a6671fdb45e9",
+    "data/2025-2026/By Gameweek/GW13/shots.csv": "7bb61fa75aaa7b156ffea06c4e73180c325cc5b8",
+    "data/2025-2026/By Gameweek/GW14/shots.csv": "90b4c703a52ab2f6269fc1a540436be56365803a",
+    "data/2025-2026/By Gameweek/GW15/shots.csv": "bd4eb060df6862dbd3b01a81f3b5279d5d651fe8",
+    "data/2025-2026/By Gameweek/GW16/shots.csv": "55fcf2eff3e9f93a8f086263592425843ac7e48c",
+    "data/2025-2026/By Gameweek/GW17/shots.csv": "ee31d9ceaa94135a9af48970f90a4faf4019607d",
+    "data/2025-2026/By Gameweek/GW18/shots.csv": "f35750383e6a98b6f551d31d8c3480960f09ef6e",
+    "data/2025-2026/By Gameweek/GW19/shots.csv": "4d4aa5c61fbc7ebe333dc8cfbc563d81e0b8fc76",
+    "data/2025-2026/By Gameweek/GW2/shots.csv": "016c5979598de2b572bf0016dd1aabfd70dfb160",
+    "data/2025-2026/By Gameweek/GW20/shots.csv": "2c97d69ce7ed5409bcda89e42755c3ed92bd5cc5",
+    "data/2025-2026/By Gameweek/GW21/shots.csv": "5b5867788319b65505978b718c0558706756ee9c",
+    "data/2025-2026/By Gameweek/GW22/shots.csv": "e1743eaeba38672397d6a02c7e1a619ef881bca1",
+    "data/2025-2026/By Gameweek/GW23/shots.csv": "a174b6d81e0cb3fe6e2d82eedb1dce9b82e24c3f",
+    "data/2025-2026/By Gameweek/GW24/shots.csv": "9953261e580feb4fe5f086211e139b1b66db7eb3",
+    "data/2025-2026/By Gameweek/GW25/shots.csv": "d3e75b16f867241f0753ab29643044ac6bdf1ed1",
+    "data/2025-2026/By Gameweek/GW26/shots.csv": "716211cb041c0a407a616d6a0147fe9700a9eb65",
+    "data/2025-2026/By Gameweek/GW27/shots.csv": "23c010fbdd130c029c3aa844b81f997284e78133",
+    "data/2025-2026/By Gameweek/GW28/shots.csv": "07d5ca83cf35ccf99b88b6758b6a48ff021ebc0d",
+    "data/2025-2026/By Gameweek/GW29/shots.csv": "a49a2838a50efcae71a585f6689849886123ee03",
+    "data/2025-2026/By Gameweek/GW3/shots.csv": "788f438efc69b4d4f01b92ca61a33ec4f2f8bc02",
+    "data/2025-2026/By Gameweek/GW30/shots.csv": "0a096ac3ac3c360eaa3870029629efe8b52146f2",
+    "data/2025-2026/By Gameweek/GW31/shots.csv": "eee2b52c862e22cbfe7c015ad9b76c5410c378b0",
+    "data/2025-2026/By Gameweek/GW32/shots.csv": "e0df95bc8df32abe7e62cec35590219a6b9954f9",
+    "data/2025-2026/By Gameweek/GW33/shots.csv": "196f48a2f91a4f0b35deabc616d66e967f125238",
+    "data/2025-2026/By Gameweek/GW34/shots.csv": "2d0c66277950694d2b46f504f773007ecc585b4c",
+    "data/2025-2026/By Gameweek/GW35/shots.csv": "0440072bbcda7096b1e75273ba5915a6b681e43b",
+    "data/2025-2026/By Gameweek/GW36/shots.csv": "3bcaf2166b0ed52be0e0dc1344a42c9ee699d2a5",
+    "data/2025-2026/By Gameweek/GW37/shots.csv": "e25a13658d0d9a3304a57a380a07df03bd9a0b9b",
+    "data/2025-2026/By Gameweek/GW38/shots.csv": "cda74a2ec3235b1de3b1277cbb2c7438db3f9dfa",
+    "data/2025-2026/By Gameweek/GW4/shots.csv": "29a4d78be0e1ab13028dfb8b0cb50f972a07c45d",
+    "data/2025-2026/By Gameweek/GW5/shots.csv": "1d5ced80c139ee16aca91ec96cd7ce193a24a91a",
+    "data/2025-2026/By Gameweek/GW6/shots.csv": "1dc42e3fef02fcc3ba05f09e7fadbf06d1ef328e",
+    "data/2025-2026/By Gameweek/GW7/shots.csv": "61a90f1b02bd9b0331c093f23731d2c2d4092f56",
+    "data/2025-2026/By Gameweek/GW8/shots.csv": "e01ccea6f10927da75134c64fa0b939e5c64d1ec",
+    "data/2025-2026/By Gameweek/GW9/shots.csv": "8036484d7c4b94d151b77b2d90a49a602b5cc9dc",
+    "data/2026-2027/By Gameweek/GW1/shots.csv": "01047daa04db53eb66392515a49689b87b3720df",
+    "data/2026-2027/By Gameweek/GW10/shots.csv": "985ff82a3f455464972273e592e91ff2f3d59c4e",
+    "data/2026-2027/By Gameweek/GW11/shots.csv": "e737ca0faa929cb8bbba9ae83bef390738482a1d",
+    "data/2026-2027/By Gameweek/GW12/shots.csv": "88a752baad739215da623e38b35b92b4e3b4dd49",
+    "data/2026-2027/By Gameweek/GW13/shots.csv": "134a572fd7909af6eda6486c0c64ecb13146e46a",
+    "data/2026-2027/By Gameweek/GW14/shots.csv": "bf578e33a6c7e94705fbdd9a1650370452f22765",
+    "data/2026-2027/By Gameweek/GW2/shots.csv": "f466ec5d6e90655f848a83175203e6faa1eacaf6",
+    "data/2026-2027/By Gameweek/GW3/shots.csv": "fd0961fbad064d3d6c930a6993cccf930acd83a1",
+    "data/2026-2027/By Gameweek/GW4/shots.csv": "259f9f4094d7b291b9cede8fb04698d47a755044",
+    "data/2026-2027/By Gameweek/GW5/shots.csv": "33fb3a9ff66298b60a1a494ab7f3653d72fdf981",
+    "data/2026-2027/By Gameweek/GW6/shots.csv": "3a5082c36059df3fe749d6b7395187cb78d8e5e0",
+    "data/2026-2027/By Gameweek/GW7/shots.csv": "a15debd66e8eab14515587dd068bd3c56494b158",
+    "data/2026-2027/By Gameweek/GW8/shots.csv": "a7f87aa1a1063cbb685865d20677da8eb9242be4",
+    "data/2026-2027/By Gameweek/GW9/shots.csv": "6f03481ed863bcc934d3a1b1810e4c5154e8d4dd"
+  },
+  "player_match_count": 18327,
+  "production_release_enabled": false,
+  "provider": "olbauday/FPL-Core-Insights",
+  "shots_manifest_sha256": "4ecee802f910b72cfa667c589cf10b8781f1add9440798fe896e626a7d91c67a",
+  "source_files": 52,
+  "tree": "268c38a3bf71f12c6fd8bc617e6a5f32ed0f91d2",
+  "unmatched_coverage": []
+}

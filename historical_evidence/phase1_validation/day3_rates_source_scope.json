@@ -1,0 +1,81 @@
+{
+  "archive_rows": 679,
+  "archive_target_sha256": "ecee24e7e0f94b79a3f1cbb42da7aace29070f55a99bf560404f4849991aadee",
+  "classification": "ARCHIVED_RATE_SOURCE_SCOPE_PARITY_ONLY",
+  "cutoff": "2026-12-08T08:42:33.050545+00:00",
+  "join_exclusions": {
+    "unmapped_penalties": 4,
+    "unmapped_shots": 441
+  },
+  "mapped_shots": 12925,
+  "matched_fixture_count": 520,
+  "matched_scope_fixture_count": 140,
+  "matched_scope_metrics": {
+    "effective_minutes": {
+      "max_abs_error": 2.2737367544323206e-13,
+      "within_1e_8": 679
+    },
+    "npxg_per90": {
+      "max_abs_error": 3.3306690738754696e-16,
+      "within_1e_8": 679
+    },
+    "penalty_xg_per90": {
+      "max_abs_error": 1.0408340855860843e-17,
+      "within_1e_8": 679
+    },
+    "reliability": {
+      "max_abs_error": 1.1102230246251565e-16,
+      "within_1e_8": 679
+    },
+    "saves_per90": {
+      "max_abs_error": 3.1086244689504383e-15,
+      "within_1e_8": 679
+    },
+    "xa_per90": {
+      "max_abs_error": 4.3021142204224816e-16,
+      "within_1e_8": 679
+    }
+  },
+  "matched_scope_player_match_rows": 5573,
+  "metrics": {
+    "effective_minutes": {
+      "max_abs_error": 306.15979478091447,
+      "median_abs_error": 23.010657876541813,
+      "within_1e-8": 270
+    },
+    "npxg_per90": {
+      "max_abs_error": 0.041523709201684245,
+      "median_abs_error": 0.003157168773651936,
+      "within_1e-8": 0
+    },
+    "penalty_xg_per90": {
+      "max_abs_error": 0.029169953119269253,
+      "median_abs_error": 0.00036777819335724257,
+      "within_1e-8": 77
+    },
+    "reliability": {
+      "max_abs_error": 0.22060159631945234,
+      "median_abs_error": 0.017975591684949943,
+      "within_1e-8": 270
+    },
+    "saves_per90": {
+      "max_abs_error": 0.15233470530663995,
+      "median_abs_error": 0.0,
+      "within_1e-8": 602
+    },
+    "xa_per90": {
+      "max_abs_error": 0.031229723420488603,
+      "median_abs_error": 0.0011601199519777339,
+      "within_1e-8": 0
+    }
+  },
+  "observed_matching_scope": "2026-2027 only, GW1\u201314, not assumed for other runs",
+  "passed": true,
+  "player_match_count": 18327,
+  "production_ready": false,
+  "provider": "olbauday/FPL-Core-Insights",
+  "shots_manifest_sha256": "4ecee802f910b72cfa667c589cf10b8781f1add9440798fe896e626a7d91c67a",
+  "source_files": 52,
+  "tree": "268c38a3bf71f12c6fd8bc617e6a5f32ed0f91d2",
+  "unmatched_coverage": []
+}

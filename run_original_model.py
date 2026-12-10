@@ -20,7 +20,7 @@ def model_blocks(source):
     if [label for label,_ in selected]!=LABELS: raise ValueError('Unexpected canonical Day 1 model block order')
     return selected
 
-def main(source_repo,out):
+def main(source_repo,out, *, handoff_out=None):
     source_repo=source_repo.resolve();out=out.resolve()
     source=source_repo/'1_final_day1.py'
     commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=source_repo,text=True).strip()
@@ -62,4 +62,26 @@ def main(source_repo,out):
     receipt={'source_repo':'mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST','commit':commit,'source_blob':blob,'snapshot_id':manifest['snapshot_id'],'forecast_timestamp':manifest['forecast_timestamp'],'production_flags':manifest['production_flags'],'sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in out.iterdir() if p.is_file()}}
     (out/'producer_receipt.json').write_text(json.dumps(receipt,indent=2))
     print('CANONICAL MODEL RECEIPT '+json.dumps(receipt,sort_keys=True))
-if __name__=='__main__': main(Path(sys.argv[1]),Path(sys.argv[2]))
+    if handoff_out is not None:
+        from forecast_handoff import export_handoff
+        from forecast_handoff import instant
+        official_bootstrap=fetch_json('/bootstrap-static/')
+        official_fixtures=fetch_json('/fixtures/')
+        _, checked_preview, checked_deadline, _=select_review(official_bootstrap,official_fixtures)
+        if checked_preview != preview or checked_deadline != deadline:
+            raise RuntimeError('Official preview target changed during model calculation')
+        first_deadline=instant(min(official_bootstrap['events'],key=lambda e:e['id'])['deadline_time'])
+        year=first_deadline.year
+        result=export_handoff(package,handoff_out,season=f'{year}-{(year+1)%100:02}',
+                              gameweek=preview,deadline=deadline)
+        print('PRIVATE HANDOFF STATUS '+result['status'])
+        if result['reasons']:
+            raise RuntimeError('Original Phase 12 handoff blocked: '+', '.join(result['reasons']))
+if __name__=='__main__':
+    import argparse
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('source_repo',type=Path)
+    cli.add_argument('output',type=Path)
+    cli.add_argument('--private-handoff',type=Path)
+    args=cli.parse_args()
+    main(args.source_repo,args.output,handoff_out=args.private_handoff.resolve() if args.private_handoff else None)

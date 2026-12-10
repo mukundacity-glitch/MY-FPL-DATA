@@ -1,0 +1,14 @@
+{
+  "distinct_players": 29,
+  "full_cohort_validated": false,
+  "gameweek": 14,
+  "multipliers_verified": true,
+  "observed_at": "2026-12-09T03:13:38.362753+00:00",
+  "official_bootstrap_sha256": "9b43a595d446cdac0b6078e53d60a9290882152b9221563ea8c79c1b06c73f1f",
+  "production_release_enabled": false,
+  "sample_size": 3,
+  "scope": "small anonymous public-entry integration smoke test, not representative",
+  "season": "2026-27",
+  "settled": true,
+  "total_pick_rows": 45
+}

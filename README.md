@@ -14,14 +14,14 @@ The shared source for FPL Vortex player and club stats, fixture-model research, 
 
 | Looking for | Start here | How to use it |
 | --- | --- | --- |
-| **Player data** | [Player field audit](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/reports/player_table_field_audit.md) · catalog ID `players` | Official FPL stats, minutes, xG/xA, DEFCON, prices, ownership and availability. Check the snapshot date and field coverage. |
-| **Club data** | [Club field guide](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/reports/team_statistics_content.md) · `clubs` | JSON and CSV for all, home and away splits. Use complete observed fields; keep research projections separate. |
-| **VORTEX FDR and fixture forecasts** | [FDR model notes](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/fpl_vortex_core/docs/fdr_shadow_status.md) · `fixtures_research` | VORTEX fixture difficulty is separate from official FPL ratings and bookmaker odds. This catalog export is for private review, not a replacement for your approved forecasts. |
-| **Workbook views** | [Workbook field guide](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/reports/analytics_workbook_parity.md) · `workbook_review` | Private review only. Some views are blocked; never substitute a guess. |
+| **Player data** | [Player field audit](reports/player_table_field_audit.md) · catalog ID `players` | Official FPL stats, minutes, xG/xA, DEFCON, prices, ownership and availability. Check the snapshot date and field coverage. |
+| **Club data** | [Club field guide](reports/team_statistics_content.md) · `clubs` | JSON and CSV for all, home and away splits. Use complete observed fields; keep research projections separate. |
+| **VORTEX FDR and fixture forecasts** | [FDR model notes](fpl_vortex_core/docs/fdr_shadow_status.md) · `fixtures_research` | VORTEX fixture difficulty is separate from official FPL ratings and bookmaker odds. This catalog export is for private review, not a replacement for your approved forecasts. |
+| **Workbook views** | [Workbook field guide](reports/analytics_workbook_parity.md) · `workbook_review` | Private review only. Some views are blocked; never substitute a guess. |
 | **4K design, fonts and colors** | [Premium 4K v2](design_system/premium_4k/README.md) · [rendering instructions](design_system/premium_4k/USAGE.md) | Pin the whole graphics folder for native 3840 × 2160 landscape slides. Existing 8K and portrait profiles are separate. |
 | **Existing workbook and graphics** | [Workbook](output/FPL-Vortex.xlsx) · [Graphics and captions](output/Graphics/) | Generated output from the original workflow. Check freshness before reusing it; these are not the shared data interface. |
 
-See the [data index](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/docs/DATA_INDEX.md) and [data dictionary](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/DATA_DICTIONARY.md) for the full map and field names.
+See the [data index](docs/DATA_INDEX.md) and [data dictionary](DATA_DICTIONARY.md) for the full map and field names.
 
 ## Connect another repository
 
@@ -41,13 +41,17 @@ The data reader resolves the catalog's export branch once per run. It doesn't wr
 
 ## Browse the model and archive
 
-Most master-engine development and current export documentation live on the Phase 1 branch, not `main`.
+The master engine source, historical evidence, and dated V3 planning archives are consolidated in this tree. The existing export branch remains temporarily available for compatibility with pinned downstream readers. The research forecasts remain labeled research; this source consolidation does not activate a new production model.
 
-- [Shared mathematics contract](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/fpl_vortex_core/docs/shared_math_contract.md) and [engine layout](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/fpl_vortex_core/docs/master_layout.md)
-- [Model registry](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/configs/model_registry.yaml), [season scoring rules](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/configs/season_rules.yaml), and [narration settings](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/configs/voice_narration.yaml)
-- [Model tests, validation and release status](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/fpl_vortex_core/docs/phase1_status.md) and [research reports](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/master-engine/phase-1-scaffold/reports/README.md)
+- [Shared mathematics contract](fpl_vortex_core/docs/shared_math_contract.md) and [engine layout](fpl_vortex_core/docs/master_layout.md)
+- [Model registry](configs/model_registry.yaml), [season scoring rules](configs/season_rules.yaml), and [narration settings](configs/voice_narration.yaml)
+- [Model tests, validation and release status](fpl_vortex_core/docs/phase1_status.md) and [research reports](reports/README.md)
 - [Independent historical archive](independent_data/README.md)
 
 ## Maintain the original workflow
 
 For maintainers only: [original analytics operations, authorization, and delivery verification](docs/original-analytics-operations.md). Consumers do not need these credentials or jobs. This guide changes no workflow or schedule.
+
+## Consolidation
+
+See [consolidation status](docs/ONE_FPL_DATA_CONSOLIDATION.md) for the retained model baseline, historical V3 archives, and remaining live calculation requirements.

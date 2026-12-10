@@ -1,0 +1,130 @@
+{
+  "archive_generated_at": "2026-12-08T08:11:04.640228+00:00",
+  "archived_gameweek_player_coverage": {
+    "1": {
+      "absent_from_archive_vs_current_dimensions": 69,
+      "archived_player_rows": 610,
+      "not_in_current_player_dimensions": 0
+    },
+    "10": {
+      "absent_from_archive_vs_current_dimensions": 7,
+      "archived_player_rows": 672,
+      "not_in_current_player_dimensions": 0
+    },
+    "11": {
+      "absent_from_archive_vs_current_dimensions": 5,
+      "archived_player_rows": 674,
+      "not_in_current_player_dimensions": 0
+    },
+    "12": {
+      "absent_from_archive_vs_current_dimensions": 4,
+      "archived_player_rows": 675,
+      "not_in_current_player_dimensions": 0
+    },
+    "13": {
+      "absent_from_archive_vs_current_dimensions": 2,
+      "archived_player_rows": 677,
+      "not_in_current_player_dimensions": 0
+    },
+    "14": {
+      "absent_from_archive_vs_current_dimensions": 0,
+      "archived_player_rows": 679,
+      "not_in_current_player_dimensions": 0
+    },
+    "2": {
+      "absent_from_archive_vs_current_dimensions": 53,
+      "archived_player_rows": 626,
+      "not_in_current_player_dimensions": 0
+    },
+    "3": {
+      "absent_from_archive_vs_current_dimensions": 25,
+      "archived_player_rows": 654,
+      "not_in_current_player_dimensions": 0
+    },
+    "4": {
+      "absent_from_archive_vs_current_dimensions": 20,
+      "archived_player_rows": 659,
+      "not_in_current_player_dimensions": 0
+    },
+    "5": {
+      "absent_from_archive_vs_current_dimensions": 12,
+      "archived_player_rows": 667,
+      "not_in_current_player_dimensions": 0
+    },
+    "6": {
+      "absent_from_archive_vs_current_dimensions": 12,
+      "archived_player_rows": 667,
+      "not_in_current_player_dimensions": 0
+    },
+    "7": {
+      "absent_from_archive_vs_current_dimensions": 11,
+      "archived_player_rows": 668,
+      "not_in_current_player_dimensions": 0
+    },
+    "8": {
+      "absent_from_archive_vs_current_dimensions": 10,
+      "archived_player_rows": 669,
+      "not_in_current_player_dimensions": 0
+    },
+    "9": {
+      "absent_from_archive_vs_current_dimensions": 9,
+      "archived_player_rows": 670,
+      "not_in_current_player_dimensions": 0
+    }
+  },
+  "content_address": "6d68b7dbb7b9a670e86bde5e810f70c9f3f2486a144ded147813a0d35b5dbc80",
+  "files": {
+    "player_dimensions.json": {
+      "rows": 679,
+      "sha256": "c4c463a19367d51fead30b5e5df98bab68f6e1314971116057059d1cf4298057"
+    },
+    "player_dimensions.parquet": {
+      "rows": 679,
+      "sha256": "51ddeb826404c22123ac5e52c4eb8d45c7dcc72404e266d97e87a21e257ab913"
+    },
+    "player_fixture_outcomes.json": {
+      "rows": 9267,
+      "sha256": "79e63b6674913e6eaf71253de85f1bf49a604e93e0ab86b5ea9df10c67b34c61"
+    },
+    "player_fixture_outcomes.parquet": {
+      "rows": 9267,
+      "sha256": "fb21de33eacbbd2c7910db388214365867ce4b11a278f84f428bf6b6b9566535"
+    },
+    "player_gameweek_outcomes.json": {
+      "rows": 9267,
+      "sha256": "db5135a9fef5e166ff5cb73761a07a86d11f42898d533d4dcbb8bb3ef666ddce"
+    },
+    "player_gameweek_outcomes.parquet": {
+      "rows": 9267,
+      "sha256": "7ce919f0f5d8eddbdc767b90d60b89ad9c1858e8175e0be0180d21fca2926661"
+    },
+    "settled_fixtures.json": {
+      "rows": 140,
+      "sha256": "d8c206361cb2290b49af818269d3be09ea331b07100579a4243baef6c2397e87"
+    },
+    "settled_fixtures.parquet": {
+      "rows": 140,
+      "sha256": "ef857a4a2613b941dfef32d0dcfc09af7a63e4cda9bb52af8b038d7f27669cc6"
+    },
+    "team_dimensions.json": {
+      "rows": 20,
+      "sha256": "aa99deb60592525d90249864c46988abb44c7bfb9142f136854782cdb6a027fe"
+    },
+    "team_dimensions.parquet": {
+      "rows": 20,
+      "sha256": "83da57f6336b84c1c22783a4edb509ec9dc6fe37a380a2f047c06654c91b0084"
+    }
+  },
+  "historical_roster_completeness": "not_verified_by_current_roster",
+  "independently_checked_minutes": 275277,
+  "independently_checked_points": 12796,
+  "player_dimensions_as_of": "2026-12-08T08:10:59.296999+00:00",
+  "recorded_source_repository": "olbauday/FPL-Core-Insights",
+  "recorded_source_revision": "696f154e2b23fd9f3b08d1b41eb786dfa5b71117",
+  "schema_version": "settlement-v1",
+  "season": "2026-27",
+  "source_cutoff": "2026-12-08T08:10:59.296999+00:00",
+  "source_sha256": "4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707",
+  "through_gameweek": 14,
+  "usage": "retrospective_outcomes_only"
+}

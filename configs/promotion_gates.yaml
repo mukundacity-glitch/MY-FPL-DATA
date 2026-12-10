@@ -1,0 +1,58 @@
+{
+  "team": {
+    "min_matched_fixtures": 100,
+    "min_gameweeks": 10,
+    "min_cs_log_loss_relative_gain": 0.01,
+    "max_goals_rmse_degradation": 0.02,
+    "require_non_worse_brier": true,
+    "require_positive_ci_lower": true,
+    "require_non_worse_calibration": true,
+    "require_non_worse_wdl": true
+  },
+  "player": {
+    "status": "preregistered_for_future_unseen_benchmarks",
+    "min_gameweeks": 10,
+    "min_matched_player_gameweeks": 1000,
+    "min_relative_mae_gain": 0.01,
+    "max_rmse_delta": 0,
+    "require_position_checks": true,
+    "min_matched_per_position": 100,
+    "max_position_mae_delta": 0,
+    "require_positive_ci_lower": true,
+    "xmins_probability_weighted_mean": true,
+    "xmins_require_non_worse_downstream_xpts": true,
+    "xpts_require_non_worse_top_n_hit_rate": true
+  },
+  "decision": {
+    "status": "preregistered_for_future_unseen_benchmarks",
+    "objective": "realized net points after hits",
+    "min_gameweeks": 10,
+    "min_matched_decisions": 100,
+    "min_net_points_gain_per_gameweek": 1,
+    "require_positive_ci_lower": true,
+    "require_same_starting_states": true,
+    "require_all_squad_constraints": true,
+    "require_transfer_hits": true
+  },
+  "common": {
+    "horizons_gameweeks": [
+      1,
+      3,
+      5,
+      6,
+      8,
+      10
+    ],
+    "require_point_in_time_verified": true,
+    "require_complete_coverage": true,
+    "require_same_candidate_across_horizons": true,
+    "minimum_seasons": 3,
+    "strict_majority_same_seasons_across_horizons": true,
+    "complete_horizons_only": true,
+    "paired_moving_block_bootstrap": true,
+    "require_last5_baseline": true,
+    "required_evidence_class": "authenticated_deadline_snapshot",
+    "manual_versioned_promotion_only": true
+  },
+  "release_enabled": false
+}
