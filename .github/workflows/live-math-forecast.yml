@@ -1,0 +1,91 @@
+name: VORTEX live mathematical forecast
+on:
+  workflow_dispatch:
+    inputs:
+      budget_tenths:
+        description: Generic squad budget in GBP 0.1m units
+        type: number
+        default: 1049
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/live-math-forecast.yml'
+permissions:
+  contents: read
+concurrency:
+  group: vortex-live-math-forecast
+  cancel-in-progress: false
+jobs:
+  forecast:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e './fpl_vortex_core[fdr,incumbent]'
+      - uses: actions/checkout@v4
+        with:
+          repository: olbauday/FPL-Core-Insights
+          ref: main
+          path: original-core-data
+          persist-credentials: false
+      - name: Generate one fresh forecast edition from main
+        env:
+          BUDGET_TENTHS: ${{ inputs.budget_tenths || 1049 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/forecast-edition"
+          python -m fpl_vortex_core.publishing.current_predictions --core-root original-core-data \
+            --budget-tenths "$BUDGET_TENTHS" --wildcard-weeks 10 \
+            --output "$RUNNER_TEMP/forecast-edition/current-predictions.json"
+      - name: Identify and verify forecast edition
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+          from subprocess import check_output
+          root = Path(os.environ["RUNNER_TEMP"]) / "forecast-edition"
+          raw = (root / "current-predictions.json").read_bytes()
+          doc = json.loads(raw)
+          m = doc["metadata"]
+          t = doc["tables"]
+          now = datetime.now(timezone.utc)
+          parse = lambda s: datetime.fromisoformat(s.replace("Z", "+00:00"))
+          captured = parse(m["calculated_at"])
+          deadline = parse(m["target_deadline"])
+          if not timedelta(0) <= now-captured <= timedelta(minutes=30) or now >= deadline:
+              raise ValueError("Forecast edition is stale or post-deadline")
+          if m["through_gameweek"] != 38 or not t["player_fixture"] or not t["team_fixture"]:
+              raise ValueError("Incomplete forecast edition")
+          core = check_output(["git","-C","original-core-data","rev-parse","HEAD"],text=True).strip()
+          if m["provider_commit"] != core:
+              raise ValueError("Provider provenance mismatch")
+          digest = hashlib.sha256(raw).hexdigest()
+          receipt = dict(schema_version=1, forecast_sha256=digest, engine_commit=os.environ["GITHUB_SHA"],
+                         run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
+                         provider_commit=core, season=m["season"], start_gameweek=m["start_gameweek"],
+                         through_gameweek=38, calculated_at=m["calculated_at"], target_deadline=m["target_deadline"],
+                         source_sha256=m["official_source_sha256"], selected_math=m["selected_math"],
+                         rows={k:len(v) for k,v in t.items()},
+                         scope="verified_live_draft_no_consumer_activation")
+          (root / "receipt.json").write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
+          print("Forecast edition:",digest)
+          print("Forecast table counts:",receipt["rows"])
+          print("Forecast scope:",receipt["scope"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vortex-forecast-edition
+          path: ${{ runner.temp }}/forecast-edition/
+          if-no-files-found: error
+          retention-days: 7
