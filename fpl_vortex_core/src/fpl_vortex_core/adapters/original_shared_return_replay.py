@@ -52,6 +52,88 @@ def support_independent(app, p60, minutes):
             minutes >= 59*(app-p60)+90*p60 or minutes <= app-p60+60*p60)
 
 
+
+def calculate_returns(*, notebook, fixture_points, features, role_history):
+    """Original fixture and gameweek distributions from newly calculated points.
+
+    Compute one gameweek at a time to bound memory over a full-season schedule.
+    The original fixture-specific seeds and shared goal clocks are preserved.
+    Double-gameweek returns sum samples, not quantiles. No archived outputs are
+    read. Only complete prepared scoring inputs are accepted.
+    """
+    f = pd.DataFrame(fixture_points).copy()
+    feat = pd.DataFrame(features).copy()
+    roles = pd.DataFrame(role_history).copy()
+    if (f.empty or feat.empty or f.duplicated(["fixture_id", "player_id"]).any()
+            or not feat.player_id.is_unique):
+        raise ValueError("Empty or duplicate forecast identity")
+    ids = {r.player_id: (r.player_code, r.team_id, r.position) for r in feat.itertuples()}
+    if (not f.calculation_status.eq("READY").all()
+            or not f.gameweek.between(1, 38).all()
+            or not f.groupby("fixture_id").gameweek.nunique().eq(1).all()
+            or any(ids.get(r.player_id) != (r.player_code, r.team_id, r.position)
+                   for r in f.itertuples())):
+        raise ValueError("Incomplete or inconsistent analytical forecast inputs")
+    if (not {"player_code", "minutes_played", "recency_weight"} <= set(roles.columns)
+            or not roles.minutes_played.between(0, 130).all()
+            or not roles.recency_weight.between(0, 1).all()):
+        raise ValueError("Invalid role history")
+    known = set(roles.player_code)
+    for r in f.itertuples():
+        if not (0 <= r.sixty_minute_probability <= r.appearance_probability <= 1
+                and 0 <= r.expected_minutes <= 90):
+            raise ValueError("Invalid fixture minutes")
+        if r.player_code not in known and not support_independent(
+                r.appearance_probability, r.sixty_minute_probability, r.expected_minutes):
+            raise ValueError(f"Missing role evidence for player {r.player_id}")
+    ns = _kernel(notebook)
+    ns.update(_role=roles, _phase10_feature_idx=feat.set_index("player_id"))
+    fixture_rows, weekly_rows = [], []
+    for gw, group in f.groupby("gameweek", sort=True):
+        ns.update(phase10_player_fixture_expected_points=group,
+                  _phase10_return_samples={}, _phase10_defensive_samples={})
+        for fid, fixture in group.groupby("fixture_id", sort=False):
+            if set(fixture.venue) != {"H", "A"}:
+                raise ValueError(f"Missing fixture side: {fid}")
+            for _, side in fixture.groupby("venue"):
+                rates = side.team_projected_goals.to_numpy(dtype=float)
+                if not np.isfinite(rates).all() or (rates < 0).any() or not np.allclose(
+                        rates, rates[0], rtol=0, atol=1e-10):
+                    raise ValueError(f"Inconsistent team goals: {fid}")
+        states = ns["_vx_phase10_build_shared_match_states"]()
+        if set(states) != set(group.fixture_id):
+            raise ValueError("Incomplete shared fixture states")
+        ns["_phase10_match_state_samples"] = states
+        for _, row in group.iterrows():
+            key = (int(row.player_id), int(row.fixture_id))
+            samples, defensive = ns["_vx_phase10_simulate_fixture_return"](row, states[key[1]])
+            ns["_phase10_return_samples"][key] = samples
+            ns["_phase10_defensive_samples"][key] = defensive
+        ns["_vx_phase10_apply_match_state_copula"]()
+        for (pid, fid), samples in ns["_phase10_return_samples"].items():
+            if len(samples) != ns["PHASE10_RETURN_SIMULATIONS"] or not np.isfinite(samples).all():
+                raise ValueError("Invalid simulated return samples")
+            fixture_rows.append(dict(player_id=pid, fixture_id=fid,
+                **ns["_vx_phase10_return_stats"](samples)))
+        for pid, parts in group.groupby("player_id", sort=False):
+            samples = np.sum(np.vstack([
+                ns["_phase10_return_samples"][int(pid), int(fid)] for fid in parts.fixture_id
+            ]), axis=0)
+            weekly_rows.append(dict(player_id=int(pid), gameweek=int(gw),
+                fixture_count=len(parts), analytical_xpts=float(parts.fixture_expected_points.sum()),
+                **ns["_vx_phase10_return_stats"](samples)))
+    fixture_stats = pd.DataFrame(fixture_rows)
+    weekly = pd.DataFrame(weekly_rows)
+    model = ns["PHASE10_RETURN_MODEL"]
+    # Replace derived columns if the caller reruns the calculation.
+    keys = ["player_id", "fixture_id"]
+    f = f.drop(columns=[c for c in fixture_stats.columns if c not in keys and c in f])
+    f = f.merge(fixture_stats, on=keys, how="left", validate="one_to_one")
+    f["return_distribution_model"] = model
+    weekly["return_distribution_model"] = model
+    return f, weekly
+
+
 def audit(directory, *, notebook, file_hashes, role=None, observe=None):
     """All replay comparisons are retrospective, not new pre-deadline forecasts.
     A caller-supplied role dataframe is restricted to player_code, minutes_played,
