@@ -1,0 +1,80 @@
+{
+  "status": "all_three_notebook_source_archives",
+  "originals": "Original files remain untouched in Drive. Local source SHA-256 checked against Drive metadata before transformation.",
+  "transform": "All cells and code retained in order; execution outputs and metadata discarded; six standalone PNG base64 literals removed as documented. Embedded source-code bundles retained unchanged. Never execute these reference notebooks in production.",
+  "security_review": "Heuristic credential-pattern scans of code and decoded gzip/ZIP source bundles found no matches. Not a comprehensive secret audit.",
+  "files": [
+    {
+      "name": "DAY2",
+      "drive_id": "1cNYInUMu8Cr870a6Qgn047HCVdxuuSZ8",
+      "original_sha256": "398121f33928239c83caa8f08c0705e4b6c40afdf0c5398e9c63b0c6f9b8b788",
+      "original_bytes": 623265,
+      "archive_sha256": "fe4ee65ca3ff71dc6adbd2aa04aaa0a76d6cf1ef2d6df65da37200ce88c29965",
+      "git_blob": "6725cb2e8295ded50181c71e56dca569be1f1f85",
+      "archive_bytes": 555098,
+      "cells": 21,
+      "code_cells": 21,
+      "removed_pngs": [],
+      "destination": "legacy_benchmarks/v1/notebooks/DAY2_source.ipynb"
+    },
+    {
+      "name": "DAY3",
+      "drive_id": "1zKWruOYPPstyyr42y6q-MKwE3-6qTh0s",
+      "original_sha256": "c27458300f74c91051ad384b920135516a2936e9801ab1b8b40c15920788f0d9",
+      "original_bytes": 3517487,
+      "archive_sha256": "177d14c0a7058be21955552c5c9d0fc161b7e72486b2121eecb2d39f7a9b4380",
+      "git_blob": "a57b0ed8c0b47b049c0a4f79f58aee66fe4f1a27",
+      "archive_bytes": 2240587,
+      "cells": 37,
+      "code_cells": 37,
+      "removed_pngs": [
+        {
+          "cell_index": 21,
+          "base64_chars": 107436,
+          "png_sha256": "7ecb7f2c2e988fde62a5580187c9222e3553fd53c7a4226ff458508db1015fe5"
+        },
+        {
+          "cell_index": 21,
+          "base64_chars": 131792,
+          "png_sha256": "b3f6ff6ba49b9952c73cd1d100572881ab34f71ea7ac152024698bcc75a78690"
+        },
+        {
+          "cell_index": 21,
+          "base64_chars": 121864,
+          "png_sha256": "f22ce71815a82d05ec394690967d6f4dfb2f698d2c224d9039bfa0737d25bd28"
+        },
+        {
+          "cell_index": 21,
+          "base64_chars": 124256,
+          "png_sha256": "11270c93001d0c802d6d0600c4232d76be594507c6eed0b2b924d33c984847a0"
+        }
+      ],
+      "destination": "legacy_benchmarks/v1/notebooks/DAY3_source.ipynb"
+    },
+    {
+      "name": "WC_FH",
+      "drive_id": "1RVyrEGhHg77h4ek7ASowfRHIeYFDl2aB",
+      "original_sha256": "a957497ae389656268fad32b92e8833b30e568e25313423db5956eaf13061d23",
+      "original_bytes": 43103877,
+      "archive_sha256": "d4f52f1987e6c80b9983b5a951886075d484cddb6f6ef49ae73af1f784507ae9",
+      "git_blob": "c9eee5d807ce9e8bca407e6db650d61aa50236ac",
+      "archive_bytes": 2123067,
+      "cells": 22,
+      "code_cells": 21,
+      "removed_pngs": [
+        {
+          "cell_index": 10,
+          "base64_chars": 2661316,
+          "png_sha256": "3532c6bef7ae2cf3dd685af1b60d583c250a691f26e175b444529a2688eee385"
+        },
+        {
+          "cell_index": 10,
+          "base64_chars": 4893712,
+          "png_sha256": "fbaba4fb2fb029e76ec15e9ca844f1b88604c911ee8117512f8e9e6491299be2"
+        }
+      ],
+      "destination": "legacy_benchmarks/v1/notebooks/WC_FH_source.ipynb"
+    }
+  ],
+  "errors": []
+}

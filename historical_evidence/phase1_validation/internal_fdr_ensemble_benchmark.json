@@ -1,0 +1,74 @@
+{
+  "weight_component_a": 0.061983139438587714,
+  "weight_component_b": 0.9380168605614123,
+  "criterion": "validation_brier",
+  "tie_policy": "prefer_component_b",
+  "validation_folds": [
+    "GW04",
+    "GW05",
+    "GW06",
+    "GW07",
+    "GW08"
+  ],
+  "held_out_folds": [
+    "GW10",
+    "GW11",
+    "GW12",
+    "GW13",
+    "GW14"
+  ],
+  "validation": {
+    "rows": 100,
+    "component_a_brier": 0.22073714357974683,
+    "component_b_brier": 0.22013084497434204,
+    "ensemble_brier": 0.220128186007728
+  },
+  "held_out": {
+    "rows": 98,
+    "component_a_brier": 0.18214874339197443,
+    "component_b_brier": 0.18085314280200962,
+    "ensemble_brier": 0.1808639190048931
+  },
+  "per_held_out_fold": {
+    "GW10": {
+      "rows": 20,
+      "component_a_brier": 0.14478342791044074,
+      "component_b_brier": 0.14977482606375736,
+      "ensemble_brier": 0.1493957193282776
+    },
+    "GW11": {
+      "rows": 20,
+      "component_a_brier": 0.22578507908180595,
+      "component_b_brier": 0.21643273037577848,
+      "ensemble_brier": 0.21696067672430094
+    },
+    "GW12": {
+      "rows": 20,
+      "component_a_brier": 0.1690264378287517,
+      "component_b_brier": 0.17640525006958102,
+      "ensemble_brier": 0.17585488886611753
+    },
+    "GW13": {
+      "rows": 20,
+      "component_a_brier": 0.1598420715737855,
+      "component_b_brier": 0.15594984674042026,
+      "ensemble_brier": 0.15614699093116002
+    },
+    "GW14": {
+      "rows": 18,
+      "component_a_brier": 0.2145464735843231,
+      "component_b_brier": 0.2084641627559,
+      "ensemble_brier": 0.20874991919346664
+    }
+  },
+  "status": "research_only",
+  "promotion_allowed": false,
+  "component_a": "original_raw_fdr",
+  "component_b": "expanding_venue_mean_poisson",
+  "target": "one_gameweek_team_fixture_clean_sheet",
+  "season": "2026-27",
+  "embargo": "GW09",
+  "original_replay_fixtures": 109,
+  "settlement_sha256": "4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707",
+  "evidence": "retrospective_replay_on_previously_inspected_archive_not_promotion_evidence"
+}

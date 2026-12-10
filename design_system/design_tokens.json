@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0-proposed",
+  "sources": [
+    "FPLVORTEX/1_APP_dashboard/src/app/globals.css",
+    "FPL-VORTEX-YOUTUBE-POST/fpl_fdr/style.css",
+    "FPL-VORTEX-YOUTUBE-POST/vortex/day1_player_hero.css",
+    "FPL-VORTEX-YOUTUBE-POST/wc_fh/broadcast.py",
+    "FPL-SHORTS-1/tiktok/day1_video1/visuals.py"
+  ],
+  "colors": {
+    "brand_gold": "#CDA228",
+    "brand_green": "#84D21C",
+    "brand_cyan": "#14BFD1",
+    "canvas": "#080F1C",
+    "surface": "#101F32",
+    "text": "#F1F5F9",
+    "muted": "#94A3B8",
+    "light_canvas": "#F0F7FF",
+    "light_text": "#111923",
+    "wildcard": "#9BD7C1",
+    "free_hit": "#DEC082",
+    "review_violet": "#9A67D5"
+  },
+  "heatmap": [
+    {
+      "tier": 1,
+      "label": "Very easy / very high",
+      "bg": "#4BC850",
+      "fg": "#111923"
+    },
+    {
+      "tier": 2,
+      "label": "Easy / high",
+      "bg": "#66D8E8",
+      "fg": "#111923"
+    },
+    {
+      "tier": 3,
+      "label": "Neutral",
+      "bg": "#E7E7E7",
+      "fg": "#111923"
+    },
+    {
+      "tier": 4,
+      "label": "Hard / low",
+      "bg": "#A92C65",
+      "fg": "#FFFFFF"
+    },
+    {
+      "tier": 5,
+      "label": "Very hard / very low",
+      "bg": "#5F1F44",
+      "fg": "#FFFFFF"
+    }
+  ],
+  "typography": {
+    "display": "Arial, Liberation Sans, DejaVu Sans, sans-serif",
+    "body": "Arial, Liberation Sans, DejaVu Sans, sans-serif",
+    "numeric": "DejaVu Sans Mono, Liberation Mono, monospace",
+    "numeric_variant": "tabular-nums",
+    "video_4k_px": {
+      "title": 100,
+      "section": 72,
+      "card_header": 54,
+      "table_cell": 44,
+      "caption": 36
+    },
+    "safe_zone_4k_px": {
+      "horizontal": 132,
+      "vertical": 87
+    },
+    "portrait_safe_zone": "validate against platform UI; not yet certified"
+  },
+  "notes": "Brand colors sourced from logo-based website tokens. 4K size hierarchy proposed from existing hero design. FDR scale colors from approved FDR stylesheet; probability bins are metric-specific, not inferred from color."
+}

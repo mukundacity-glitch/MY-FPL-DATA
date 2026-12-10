@@ -1,0 +1,38 @@
+name: Verify consolidated mathematical engine
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'fpl_vortex_core/**'
+      - 'consumer/**'
+      - 'configs/**'
+      - 'tests/**'
+      - '.github/workflows/verify-consolidated-engine.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install master engine dependencies
+        run: python -m pip install -e './fpl_vortex_core[fdr,incumbent,parquet,voice,media]'
+      - name: Verify master contracts and offline engine tests
+        run: |
+          python -m unittest discover -s fpl_vortex_core/tests -v
+          python -m unittest discover -s consumer -p 'test_*.py' -v
+      - name: Verify archived full-season and gameweek planning bytes
+        run: |
+          sha256sum --check <<'EOF'
+          9d030a5af3219fc2fe2c769e44da631badc0fa484dd2be17b28a586993e50cc9  consumer/planning/2026-27/remaining-season-dec08/FPL-Vortex-V3-GW15-38-Dec08.json.gz
+          f061f69de6db77ac3ce9a4ecee8871544d0c86d8cf56e0a0fc38693e869edcfc  consumer/planning/2026-27/GW15-dec08/FPL-Vortex-2026-27-GW15-V3-Dec08.zip
+          EOF

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "execution": "shadow_only",
+  "candidates": [
+    {
+      "id": "fpl_fdr",
+      "role": "team incumbent",
+      "source": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST/fpl_fdr",
+      "status": "adapter_pending"
+    },
+    {
+      "id": "day1",
+      "role": "player V2.2 / decision V3.1",
+      "source": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST/1_final_day1.py",
+      "status": "adapter_pending"
+    },
+    {
+      "id": "day2",
+      "role": "VORTEX-xMINS-2.2-CARD14, differential and exposure heuristics",
+      "source": "drive:1cNYInUMu8Cr870a6Qgn047HCVdxuuSZ8",
+      "status": "source_audited_partial_adapter",
+      "sha256": "398121f33928239c83caa8f08c0705e4b6c40afdf0c5398e9c63b0c6f9b8b788"
+    },
+    {
+      "id": "day3",
+      "role": "player V2.7 / decision V3.3",
+      "source": "drive:1zKWruOYPPstyyr42y6q-MKwE3-6qTh0s",
+      "status": "adapter_pending",
+      "tunable": {
+        "half_life_days": 90,
+        "shrinkage_minutes": 900
+      }
+    },
+    {
+      "id": "website_ts",
+      "role": "independent comparator",
+      "source": "mukudahal/FPLVORTEX",
+      "status": "adapter_pending"
+    },
+    {
+      "id": "wc_fh",
+      "role": "MILP and fallback comparator",
+      "source": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST/wc_fh",
+      "status": "adapter_pending"
+    },
+    {
+      "id": "official_baseline",
+      "role": "archived ep_next",
+      "status": "adapter_scaffold"
+    },
+    {
+      "id": "fdr_archived_strength_raw_v1",
+      "role": "raw team challenger; not the existing FDR incumbent or calibrated pipeline",
+      "source": "legacy_benchmarks/v1/youtube/fpl_fdr",
+      "status": "adapter_contract_tests_passed_real_math_integration_pending",
+      "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
+      "production_eligible": false
+    }
+  ],
+  "selected_shadow_profile": {
+    "id": "vortex-master-shadow-v1",
+    "implementation": "fpl_vortex_core.master:PROFILE",
+    "policy": "Use only the named shared component choices. Internal references and external challengers cannot silently substitute.",
+    "auto_promote": false,
+    "downstream_migration_enabled": false
+  }
+}

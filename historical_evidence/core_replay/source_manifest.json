@@ -1,0 +1,223 @@
+{
+  "source": "olbauday/FPL-Core-Insights",
+  "season": "2026-27",
+  "type": "pinned_public_git_replay_inputs",
+  "files": {
+    "deadline-10": {
+      "ref": "2c53e7fe9699f91b54fec0e2c2890e4b96c79c6c",
+      "path": "data/2026-2027/gameweek_summaries.csv",
+      "git_blob_sha": "4612d11c24756d93aaaf9e05439c5a9f3b0b7293",
+      "committed_at": "2026-11-03T21:12:38Z"
+    },
+    "deadline-11": {
+      "ref": "e22d2a6dbd451601b890a8d0f4eee2812ff506e1",
+      "path": "data/2026-2027/gameweek_summaries.csv",
+      "git_blob_sha": "cbf51418c7f95f3c3632ffe6cef3ab1fbc1319ef",
+      "committed_at": "2026-11-19T16:43:03Z"
+    },
+    "deadline-12": {
+      "ref": "db58529e73064b95e9f2d6b9cec0fab061bcc162",
+      "path": "data/2026-2027/gameweek_summaries.csv",
+      "git_blob_sha": "bf13df81f0fc665e20631be92c4f941abad77c3e",
+      "committed_at": "2026-11-24T19:00:55Z"
+    },
+    "deadline-13": {
+      "ref": "6feaba6612f8b23e49d54a7975d3e185e8101463",
+      "path": "data/2026-2027/gameweek_summaries.csv",
+      "git_blob_sha": "e1506396b304b61f1dff450d157dcdb8568e361d",
+      "committed_at": "2026-11-30T20:27:17Z"
+    },
+    "deadline-14": {
+      "ref": "378f5e3818f40182f87ddf5dfe8a70180c62d6e7",
+      "path": "data/2026-2027/gameweek_summaries.csv",
+      "git_blob_sha": "3e9ea02aed92fc454a804ae8f89eb27982fb21bc",
+      "committed_at": "2026-12-04T16:16:01Z"
+    },
+    "deadline-4": {
+      "ref": "ee4031165b5612e9f47096dd62605f815086c439",
+      "path": "data/2026-2027/gameweek_summaries.csv",
+      "git_blob_sha": "794943dbe628acd70ae6fb884bdde7d2039cd5c1",
+      "committed_at": "2026-09-12T01:23:54Z"
+    },
+    "deadline-5": {
+      "ref": "40e335833dc0a94e1e983acc498668c567fb828b",
+      "path": "data/2026-2027/gameweek_summaries.csv",
+      "git_blob_sha": "ad8ad386267a636a8a69c3e238eefc695813f449",
+      "committed_at": "2026-09-18T01:24:17Z"
+    },
+    "deadline-6": {
+      "ref": "4bf1835598a6257525b1cb6cf17dd4a229696986",
+      "path": "data/2026-2027/gameweek_summaries.csv",
+      "git_blob_sha": "402ebde1cae1e9f3ae1d714598af66efae6de1ed",
+      "committed_at": "2026-09-22T12:45:48Z"
+    },
+    "deadline-7": {
+      "ref": "d5a6022f49c8568babf7bb69a659cd17cc227cb7",
+      "path": "data/2026-2027/gameweek_summaries.csv",
+      "git_blob_sha": "8e05c92563059b91060f7e23af0ece990bb9933e",
+      "committed_at": "2026-10-13T20:46:40Z"
+    },
+    "deadline-8": {
+      "ref": "4fb8198cb647f8ff72f012c7c497864a61428976",
+      "path": "data/2026-2027/gameweek_summaries.csv",
+      "git_blob_sha": "c26563efbd494b0771c5757d7f7a1941c6e95c3d",
+      "committed_at": "2026-10-23T12:45:28Z"
+    },
+    "deadline-9": {
+      "ref": "3b34d2ae7076afae2f602f3b6ff03c6d8c11b755",
+      "path": "data/2026-2027/gameweek_summaries.csv",
+      "git_blob_sha": "072edbcc59a2748a0781fca82baf6593d530fce3",
+      "committed_at": "2026-10-26T20:40:30Z"
+    },
+    "pre-10": {
+      "ref": "2c53e7fe9699f91b54fec0e2c2890e4b96c79c6c",
+      "path": "data/2026-2027/By Gameweek/GW10/fixtures.csv",
+      "git_blob_sha": "7ee997c3dc2e714234c2d6fd706ff4e9608ff2e6",
+      "committed_at": "2026-11-03T21:12:38Z"
+    },
+    "pre-11": {
+      "ref": "e22d2a6dbd451601b890a8d0f4eee2812ff506e1",
+      "path": "data/2026-2027/By Gameweek/GW11/fixtures.csv",
+      "git_blob_sha": "b10b1afe8a58eddd52dcd3ae63763c3089303553",
+      "committed_at": "2026-11-19T16:43:03Z"
+    },
+    "pre-12": {
+      "ref": "db58529e73064b95e9f2d6b9cec0fab061bcc162",
+      "path": "data/2026-2027/By Gameweek/GW12/fixtures.csv",
+      "git_blob_sha": "f82e1b87743df183e56a2211446f42d3aae08274",
+      "committed_at": "2026-11-24T19:00:55Z"
+    },
+    "pre-13": {
+      "ref": "6feaba6612f8b23e49d54a7975d3e185e8101463",
+      "path": "data/2026-2027/By Gameweek/GW13/fixtures.csv",
+      "git_blob_sha": "1f6d6787d28ea3dbf37684e2e9e0542005a5f57c",
+      "committed_at": "2026-11-30T20:27:17Z"
+    },
+    "pre-14": {
+      "ref": "378f5e3818f40182f87ddf5dfe8a70180c62d6e7",
+      "path": "data/2026-2027/By Gameweek/GW14/fixtures.csv",
+      "git_blob_sha": "65478956511939c55b62fb9906b8179d212b53b6",
+      "committed_at": "2026-12-04T16:16:01Z"
+    },
+    "pre-4": {
+      "ref": "ee4031165b5612e9f47096dd62605f815086c439",
+      "path": "data/2026-2027/By Gameweek/GW4/fixtures.csv",
+      "git_blob_sha": "6d3b3fddbf0073443a1523d1c80d215882202525",
+      "committed_at": "2026-09-12T01:23:54Z"
+    },
+    "pre-5": {
+      "ref": "40e335833dc0a94e1e983acc498668c567fb828b",
+      "path": "data/2026-2027/By Gameweek/GW5/fixtures.csv",
+      "git_blob_sha": "e9f00a0414f36c0d02fdeb6492f14395c89ac163",
+      "committed_at": "2026-09-18T01:24:17Z"
+    },
+    "pre-6": {
+      "ref": "4bf1835598a6257525b1cb6cf17dd4a229696986",
+      "path": "data/2026-2027/By Gameweek/GW6/fixtures.csv",
+      "git_blob_sha": "ecc28e8216866d5f0ffe78dbdfd7600bab7bde20",
+      "committed_at": "2026-09-22T12:45:48Z"
+    },
+    "pre-7": {
+      "ref": "d5a6022f49c8568babf7bb69a659cd17cc227cb7",
+      "path": "data/2026-2027/By Gameweek/GW7/fixtures.csv",
+      "git_blob_sha": "db03f956584ff520be73687ffc24a7a68642d6fd",
+      "committed_at": "2026-10-13T20:46:40Z"
+    },
+    "pre-8": {
+      "ref": "4fb8198cb647f8ff72f012c7c497864a61428976",
+      "path": "data/2026-2027/By Gameweek/GW8/fixtures.csv",
+      "git_blob_sha": "b6f1ad2703fddd13f2c2af71e6e5ccee9a32b59f",
+      "committed_at": "2026-10-23T12:45:28Z"
+    },
+    "pre-9": {
+      "ref": "3b34d2ae7076afae2f602f3b6ff03c6d8c11b755",
+      "path": "data/2026-2027/By Gameweek/GW9/fixtures.csv",
+      "git_blob_sha": "0a22655e1bb318df2cb6d7e0bf1a1f93eca8f2f9",
+      "committed_at": "2026-10-26T20:40:30Z"
+    },
+    "season-teams": {
+      "ref": "ee4031165b5612e9f47096dd62605f815086c439",
+      "path": "data/2026-2027/teams.csv",
+      "git_blob_sha": "12e8d8829ad02413de870e415fb01a9088f98817",
+      "committed_at": "2026-09-12T01:23:54Z"
+    },
+    "settle-1": {
+      "ref": "ee4031165b5612e9f47096dd62605f815086c439",
+      "path": "data/2026-2027/By Gameweek/GW1/fixtures.csv",
+      "git_blob_sha": "2359ffc259ea05755c0c28ac480eafc9d4ede7c3",
+      "committed_at": "2026-09-12T01:23:54Z"
+    },
+    "settle-10": {
+      "ref": "e22d2a6dbd451601b890a8d0f4eee2812ff506e1",
+      "path": "data/2026-2027/By Gameweek/GW10/fixtures.csv",
+      "git_blob_sha": "2273d20eb752202b18013a70dfcbc5b1c6b5f03f",
+      "committed_at": "2026-11-19T16:43:03Z"
+    },
+    "settle-11": {
+      "ref": "db58529e73064b95e9f2d6b9cec0fab061bcc162",
+      "path": "data/2026-2027/By Gameweek/GW11/fixtures.csv",
+      "git_blob_sha": "ed1c4479c69a2dcf1b1a7e2bab050a226a8b5557",
+      "committed_at": "2026-11-24T19:00:55Z"
+    },
+    "settle-12": {
+      "ref": "6feaba6612f8b23e49d54a7975d3e185e8101463",
+      "path": "data/2026-2027/By Gameweek/GW12/fixtures.csv",
+      "git_blob_sha": "ebbddb04324ff9d5d8d2c68564d56da0e6554a42",
+      "committed_at": "2026-11-30T20:27:17Z"
+    },
+    "settle-13": {
+      "ref": "378f5e3818f40182f87ddf5dfe8a70180c62d6e7",
+      "path": "data/2026-2027/By Gameweek/GW13/fixtures.csv",
+      "git_blob_sha": "07e8d81a3f83f5f079272b444b0abfadde769574",
+      "committed_at": "2026-12-04T16:16:01Z"
+    },
+    "settle-2": {
+      "ref": "ee4031165b5612e9f47096dd62605f815086c439",
+      "path": "data/2026-2027/By Gameweek/GW2/fixtures.csv",
+      "git_blob_sha": "6a8c9671ccfa9eeaf0c632c9975ee8c73662917a",
+      "committed_at": "2026-09-12T01:23:54Z"
+    },
+    "settle-3": {
+      "ref": "ee4031165b5612e9f47096dd62605f815086c439",
+      "path": "data/2026-2027/By Gameweek/GW3/fixtures.csv",
+      "git_blob_sha": "722fcf7ac50f55bf4b84207c292b83398f329a91",
+      "committed_at": "2026-09-12T01:23:54Z"
+    },
+    "settle-4": {
+      "ref": "40e335833dc0a94e1e983acc498668c567fb828b",
+      "path": "data/2026-2027/By Gameweek/GW4/fixtures.csv",
+      "git_blob_sha": "92603de96ca042127d8c57ac6720afe81481cffd",
+      "committed_at": "2026-09-18T01:24:17Z"
+    },
+    "settle-5": {
+      "ref": "4bf1835598a6257525b1cb6cf17dd4a229696986",
+      "path": "data/2026-2027/By Gameweek/GW5/fixtures.csv",
+      "git_blob_sha": "c1d9e475e1d0db61e877f7b026d37e13239a3ceb",
+      "committed_at": "2026-09-22T12:45:48Z"
+    },
+    "settle-6": {
+      "ref": "d5a6022f49c8568babf7bb69a659cd17cc227cb7",
+      "path": "data/2026-2027/By Gameweek/GW6/fixtures.csv",
+      "git_blob_sha": "9bf4d0a60c4c0a148d661ccce1c7db7dc5debd8c",
+      "committed_at": "2026-10-13T20:46:40Z"
+    },
+    "settle-7": {
+      "ref": "4fb8198cb647f8ff72f012c7c497864a61428976",
+      "path": "data/2026-2027/By Gameweek/GW7/fixtures.csv",
+      "git_blob_sha": "b61cfbaae28ec8c7af459e505d5bbc8837130189",
+      "committed_at": "2026-10-23T12:45:28Z"
+    },
+    "settle-8": {
+      "ref": "3b34d2ae7076afae2f602f3b6ff03c6d8c11b755",
+      "path": "data/2026-2027/By Gameweek/GW8/fixtures.csv",
+      "git_blob_sha": "b89a7f54b48e8fdea039fd5ec38368514bc96200",
+      "committed_at": "2026-10-26T20:40:30Z"
+    },
+    "settle-9": {
+      "ref": "2c53e7fe9699f91b54fec0e2c2890e4b96c79c6c",
+      "path": "data/2026-2027/By Gameweek/GW9/fixtures.csv",
+      "git_blob_sha": "0f440e0022029acef92ea7a85468f71bf209df70",
+      "committed_at": "2026-11-03T21:12:38Z"
+    }
+  }
+}

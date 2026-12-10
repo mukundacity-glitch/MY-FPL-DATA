@@ -1,0 +1,22 @@
+{
+  "base": {
+    "scored_fixtures": 9,
+    "unmatched_forecast_fixture_ids": [
+      137
+    ],
+    "goal_rmse": 1.1910382223727123,
+    "cs_brier": 0.24746355228274153,
+    "cs_log_loss": 0.7161333440046644,
+    "wdl_log_loss": 1.3476868195133225
+  },
+  "new": {
+    "scored_fixtures": 9,
+    "unmatched_forecast_fixture_ids": [
+      137
+    ],
+    "goal_rmse": 1.1241118693956305,
+    "cs_brier": 0.23570619833745776,
+    "cs_log_loss": 0.6776838941492703,
+    "wdl_log_loss": 1.2950060620181671
+  }
+}

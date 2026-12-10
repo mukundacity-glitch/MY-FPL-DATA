@@ -1,0 +1,737 @@
+{
+  "model": "constrained_dc_research_v1",
+  "scope": "historical_match_date_replay_only",
+  "production_release_enabled": false,
+  "promoted": false,
+  "selected_v3_changed": false,
+  "source_sha": "e0819dc1af0f2e38c95e7c402529725d16316b71",
+  "source_fixtures": 3800,
+  "validation": [
+    "2022-23",
+    "2023-24"
+  ],
+  "holdout": [
+    "2024-25",
+    "2025-26"
+  ],
+  "chosen": {
+    "half_life_days": 120,
+    "penalty": 12,
+    "complexity": "pooled"
+  },
+  "tuning": [
+    {
+      "settings": {
+        "half_life_days": 60,
+        "penalty": 12,
+        "complexity": "pooled"
+      },
+      "exact_score_log_loss": 3.0575602522402026
+    },
+    {
+      "settings": {
+        "half_life_days": 60,
+        "penalty": 12,
+        "complexity": "venue"
+      },
+      "exact_score_log_loss": 3.072370139791593
+    },
+    {
+      "settings": {
+        "half_life_days": 60,
+        "penalty": 30,
+        "complexity": "venue"
+      },
+      "exact_score_log_loss": 3.0987998562349275
+    },
+    {
+      "settings": {
+        "half_life_days": 120,
+        "penalty": 12,
+        "complexity": "pooled"
+      },
+      "exact_score_log_loss": 3.0451751348145737
+    },
+    {
+      "settings": {
+        "half_life_days": 120,
+        "penalty": 12,
+        "complexity": "venue"
+      },
+      "exact_score_log_loss": 3.0532526625400345
+    },
+    {
+      "settings": {
+        "half_life_days": 120,
+        "penalty": 30,
+        "complexity": "venue"
+      },
+      "exact_score_log_loss": 3.0768968916717356
+    },
+    {
+      "settings": {
+        "half_life_days": 240,
+        "penalty": 12,
+        "complexity": "pooled"
+      },
+      "exact_score_log_loss": 3.0483908849971613
+    },
+    {
+      "settings": {
+        "half_life_days": 240,
+        "penalty": 12,
+        "complexity": "venue"
+      },
+      "exact_score_log_loss": 3.0516340381314264
+    },
+    {
+      "settings": {
+        "half_life_days": 240,
+        "penalty": 30,
+        "complexity": "venue"
+      },
+      "exact_score_log_loss": 3.0642849467326227
+    }
+  ],
+  "held_out_candidate": {
+    "metrics": {
+      "fixtures": 760,
+      "goal_rmse": 1.1359074487180372,
+      "exact_score_log_loss": 2.930235619408362,
+      "wdl_log_loss": 1.009860304766706,
+      "wdl_brier": 0.60514934503349,
+      "clean_sheet_brier": 0.1754994813804282,
+      "clean_sheet_log_loss": 0.5299576806541741,
+      "clean_sheet_calibration": [
+        {
+          "lower": 0.0,
+          "count": 43,
+          "predicted": 0.07982852539857338,
+          "observed": 0.023255813953488372
+        },
+        {
+          "lower": 0.1,
+          "count": 454,
+          "predicted": 0.15965192403885542,
+          "observed": 0.14757709251101322
+        },
+        {
+          "lower": 0.2,
+          "count": 627,
+          "predicted": 0.24839505712221732,
+          "observed": 0.2583732057416268
+        },
+        {
+          "lower": 0.3,
+          "count": 334,
+          "predicted": 0.3406559424358476,
+          "observed": 0.33532934131736525
+        },
+        {
+          "lower": 0.4,
+          "count": 57,
+          "predicted": 0.43619344954138556,
+          "observed": 0.49122807017543857
+        },
+        {
+          "lower": 0.5,
+          "count": 5,
+          "predicted": 0.5104190810743241,
+          "observed": 0.4
+        }
+      ],
+      "wdl_calibration": {
+        "H": [
+          {
+            "lower": 0.0,
+            "count": 3,
+            "predicted": 0.08311608228346519,
+            "observed": 0.0
+          },
+          {
+            "lower": 0.1,
+            "count": 33,
+            "predicted": 0.16250925521685863,
+            "observed": 0.09090909090909091
+          },
+          {
+            "lower": 0.2,
+            "count": 122,
+            "predicted": 0.25502914130936094,
+            "observed": 0.1721311475409836
+          },
+          {
+            "lower": 0.3,
+            "count": 188,
+            "predicted": 0.3527466335287345,
+            "observed": 0.3776595744680851
+          },
+          {
+            "lower": 0.4,
+            "count": 207,
+            "predicted": 0.44900578118045104,
+            "observed": 0.4830917874396135
+          },
+          {
+            "lower": 0.5,
+            "count": 124,
+            "predicted": 0.5490083936339296,
+            "observed": 0.5967741935483871
+          },
+          {
+            "lower": 0.6,
+            "count": 61,
+            "predicted": 0.6366410629185753,
+            "observed": 0.4918032786885246
+          },
+          {
+            "lower": 0.7,
+            "count": 18,
+            "predicted": 0.7377200624272288,
+            "observed": 0.7777777777777778
+          },
+          {
+            "lower": 0.8,
+            "count": 4,
+            "predicted": 0.831476344870241,
+            "observed": 1.0
+          }
+        ],
+        "D": [
+          {
+            "lower": 0.0,
+            "count": 1,
+            "predicted": 0.09085576677518639,
+            "observed": 0.0
+          },
+          {
+            "lower": 0.1,
+            "count": 61,
+            "predicted": 0.1735352133336797,
+            "observed": 0.19672131147540983
+          },
+          {
+            "lower": 0.2,
+            "count": 684,
+            "predicted": 0.24774852233682826,
+            "observed": 0.2646198830409357
+          },
+          {
+            "lower": 0.3,
+            "count": 14,
+            "predicted": 0.3094902074645293,
+            "observed": 0.2857142857142857
+          }
+        ],
+        "A": [
+          {
+            "lower": 0.0,
+            "count": 14,
+            "predicted": 0.0781586394638324,
+            "observed": 0.0
+          },
+          {
+            "lower": 0.1,
+            "count": 107,
+            "predicted": 0.16523900723264512,
+            "observed": 0.11214953271028037
+          },
+          {
+            "lower": 0.2,
+            "count": 205,
+            "predicted": 0.25543022362215156,
+            "observed": 0.23414634146341465
+          },
+          {
+            "lower": 0.3,
+            "count": 203,
+            "predicted": 0.34467251990179576,
+            "observed": 0.3645320197044335
+          },
+          {
+            "lower": 0.4,
+            "count": 136,
+            "predicted": 0.4449997390252533,
+            "observed": 0.375
+          },
+          {
+            "lower": 0.5,
+            "count": 69,
+            "predicted": 0.538202930251714,
+            "observed": 0.5507246376811594
+          },
+          {
+            "lower": 0.6,
+            "count": 20,
+            "predicted": 0.6387007795052266,
+            "observed": 0.9
+          },
+          {
+            "lower": 0.7,
+            "count": 5,
+            "predicted": 0.7373884159188631,
+            "observed": 0.8
+          },
+          {
+            "lower": 0.8,
+            "count": 1,
+            "predicted": 0.8039226951669218,
+            "observed": 1.0
+          }
+        ]
+      }
+    },
+    "folds": [
+      {
+        "cutoff": "2024-08-01",
+        "latest_training": "2024-05-19",
+        "first_prediction": "2024-08-16",
+        "rows": 27,
+        "fit_rows": 3040,
+        "promoted_prior": [
+          "ipswich-town",
+          "leicester-city",
+          "southampton"
+        ],
+        "block_center_max": 2.7755575615628914e-16
+      },
+      {
+        "cutoff": "2024-09-01",
+        "latest_training": "2024-08-31",
+        "first_prediction": "2024-09-01",
+        "rows": 33,
+        "fit_rows": 3067,
+        "promoted_prior": [
+          "ipswich-town",
+          "leicester-city",
+          "southampton"
+        ],
+        "block_center_max": 1.5265566588595902e-16
+      },
+      {
+        "cutoff": "2024-10-01",
+        "latest_training": "2024-09-30",
+        "first_prediction": "2024-10-05",
+        "rows": 30,
+        "fit_rows": 3100,
+        "promoted_prior": [
+          "ipswich-town",
+          "leicester-city",
+          "southampton"
+        ],
+        "block_center_max": 1.942890293094024e-16
+      },
+      {
+        "cutoff": "2024-11-01",
+        "latest_training": "2024-10-27",
+        "first_prediction": "2024-11-02",
+        "rows": 36,
+        "fit_rows": 3130,
+        "promoted_prior": [
+          "ipswich-town",
+          "leicester-city",
+          "southampton"
+        ],
+        "block_center_max": 1.3877787807814457e-16
+      },
+      {
+        "cutoff": "2024-12-01",
+        "latest_training": "2024-11-30",
+        "first_prediction": "2024-12-01",
+        "rows": 62,
+        "fit_rows": 3166,
+        "promoted_prior": [
+          "ipswich-town",
+          "leicester-city",
+          "southampton"
+        ],
+        "block_center_max": 1.942890293094024e-16
+      },
+      {
+        "cutoff": "2025-01-01",
+        "latest_training": "2024-12-30",
+        "first_prediction": "2025-01-01",
+        "rows": 41,
+        "fit_rows": 3228,
+        "promoted_prior": [
+          "ipswich-town",
+          "leicester-city",
+          "southampton"
+        ],
+        "block_center_max": 1.5959455978986625e-16
+      },
+      {
+        "cutoff": "2025-02-01",
+        "latest_training": "2025-01-26",
+        "first_prediction": "2025-02-01",
+        "rows": 42,
+        "fit_rows": 3269,
+        "promoted_prior": [
+          "ipswich-town",
+          "leicester-city",
+          "southampton"
+        ],
+        "block_center_max": 1.6653345369377348e-16
+      },
+      {
+        "cutoff": "2025-03-01",
+        "latest_training": "2025-02-27",
+        "first_prediction": "2025-03-08",
+        "rows": 18,
+        "fit_rows": 3311,
+        "promoted_prior": [
+          "ipswich-town",
+          "leicester-city",
+          "southampton"
+        ],
+        "block_center_max": 1.1102230246251565e-16
+      },
+      {
+        "cutoff": "2025-04-01",
+        "latest_training": "2025-03-16",
+        "first_prediction": "2025-04-01",
+        "rows": 50,
+        "fit_rows": 3329,
+        "promoted_prior": [
+          "ipswich-town",
+          "leicester-city",
+          "southampton"
+        ],
+        "block_center_max": 8.326672684688674e-17
+      },
+      {
+        "cutoff": "2025-05-01",
+        "latest_training": "2025-04-27",
+        "first_prediction": "2025-05-01",
+        "rows": 41,
+        "fit_rows": 3379,
+        "promoted_prior": [
+          "ipswich-town",
+          "leicester-city",
+          "southampton"
+        ],
+        "block_center_max": 2.6020852139652106e-17
+      },
+      {
+        "cutoff": "2025-08-01",
+        "latest_training": "2025-05-25",
+        "first_prediction": "2025-08-15",
+        "rows": 30,
+        "fit_rows": 3420,
+        "promoted_prior": [
+          "burnley",
+          "leeds-united",
+          "sunderland"
+        ],
+        "block_center_max": 1.717376241217039e-16
+      },
+      {
+        "cutoff": "2025-09-01",
+        "latest_training": "2025-08-31",
+        "first_prediction": "2025-09-13",
+        "rows": 30,
+        "fit_rows": 3450,
+        "promoted_prior": [
+          "burnley",
+          "leeds-united",
+          "sunderland"
+        ],
+        "block_center_max": 3.400058012914542e-16
+      },
+      {
+        "cutoff": "2025-10-01",
+        "latest_training": "2025-09-29",
+        "first_prediction": "2025-10-03",
+        "rows": 30,
+        "fit_rows": 3480,
+        "promoted_prior": [
+          "burnley",
+          "leeds-united",
+          "sunderland"
+        ],
+        "block_center_max": 2.498001805406602e-16
+      },
+      {
+        "cutoff": "2025-11-01",
+        "latest_training": "2025-10-26",
+        "first_prediction": "2025-11-01",
+        "rows": 40,
+        "fit_rows": 3510,
+        "promoted_prior": [
+          "burnley",
+          "leeds-united",
+          "sunderland"
+        ],
+        "block_center_max": 2.220446049250313e-16
+      },
+      {
+        "cutoff": "2025-12-01",
+        "latest_training": "2025-11-30",
+        "first_prediction": "2025-12-02",
+        "rows": 56,
+        "fit_rows": 3550,
+        "promoted_prior": [
+          "burnley",
+          "leeds-united",
+          "sunderland"
+        ],
+        "block_center_max": 2.7755575615628914e-16
+      },
+      {
+        "cutoff": "2026-01-01",
+        "latest_training": "2025-12-30",
+        "first_prediction": "2026-01-01",
+        "rows": 49,
+        "fit_rows": 3606,
+        "promoted_prior": [
+          "burnley",
+          "leeds-united",
+          "sunderland"
+        ],
+        "block_center_max": 2.7755575615628914e-16
+      },
+      {
+        "cutoff": "2026-02-01",
+        "latest_training": "2026-01-31",
+        "first_prediction": "2026-02-01",
+        "rows": 42,
+        "fit_rows": 3655,
+        "promoted_prior": [
+          "burnley",
+          "leeds-united",
+          "sunderland"
+        ],
+        "block_center_max": 1.3877787807814457e-16
+      },
+      {
+        "cutoff": "2026-03-01",
+        "latest_training": "2026-02-28",
+        "first_prediction": "2026-03-01",
+        "rows": 32,
+        "fit_rows": 3697,
+        "promoted_prior": [
+          "burnley",
+          "leeds-united",
+          "sunderland"
+        ],
+        "block_center_max": 2.7755575615628914e-17
+      },
+      {
+        "cutoff": "2026-04-01",
+        "latest_training": "2026-03-22",
+        "first_prediction": "2026-04-10",
+        "rows": 30,
+        "fit_rows": 3729,
+        "promoted_prior": [
+          "burnley",
+          "leeds-united",
+          "sunderland"
+        ],
+        "block_center_max": 1.1102230246251565e-16
+      },
+      {
+        "cutoff": "2026-05-01",
+        "latest_training": "2026-04-27",
+        "first_prediction": "2026-05-01",
+        "rows": 41,
+        "fit_rows": 3759,
+        "promoted_prior": [
+          "burnley",
+          "leeds-united",
+          "sunderland"
+        ],
+        "block_center_max": 1.1102230246251565e-16
+      }
+    ]
+  },
+  "held_out_pooled_league_baseline": {
+    "metrics": {
+      "fixtures": 760,
+      "goal_rmse": 1.1840898281844598,
+      "exact_score_log_loss": 3.009734350418459,
+      "wdl_log_loss": 1.0809071938167467,
+      "wdl_brier": 0.6548780898177547,
+      "clean_sheet_brier": 0.18523289560615813,
+      "clean_sheet_log_loss": 0.5575528043831015,
+      "clean_sheet_calibration": [
+        {
+          "lower": 0.2,
+          "count": 1520,
+          "predicted": 0.24403646767892126,
+          "observed": 0.24473684210526317
+        }
+      ],
+      "wdl_calibration": {
+        "H": [
+          {
+            "lower": 0.4,
+            "count": 760,
+            "predicted": 0.43859021186563146,
+            "observed": 0.41710526315789476
+          }
+        ],
+        "D": [
+          {
+            "lower": 0.2,
+            "count": 760,
+            "predicted": 0.24801154267586867,
+            "observed": 0.25921052631578945
+          }
+        ],
+        "A": [
+          {
+            "lower": 0.3,
+            "count": 760,
+            "predicted": 0.3133982454584998,
+            "observed": 0.3236842105263158
+          }
+        ]
+      }
+    },
+    "folds": [
+      {
+        "cutoff": "2024-08-01",
+        "latest_training": "2024-05-19",
+        "first_prediction": "2024-08-16",
+        "rows": 27,
+        "fit_rows": 3040
+      },
+      {
+        "cutoff": "2024-09-01",
+        "latest_training": "2024-08-31",
+        "first_prediction": "2024-09-01",
+        "rows": 33,
+        "fit_rows": 3067
+      },
+      {
+        "cutoff": "2024-10-01",
+        "latest_training": "2024-09-30",
+        "first_prediction": "2024-10-05",
+        "rows": 30,
+        "fit_rows": 3100
+      },
+      {
+        "cutoff": "2024-11-01",
+        "latest_training": "2024-10-27",
+        "first_prediction": "2024-11-02",
+        "rows": 36,
+        "fit_rows": 3130
+      },
+      {
+        "cutoff": "2024-12-01",
+        "latest_training": "2024-11-30",
+        "first_prediction": "2024-12-01",
+        "rows": 62,
+        "fit_rows": 3166
+      },
+      {
+        "cutoff": "2025-01-01",
+        "latest_training": "2024-12-30",
+        "first_prediction": "2025-01-01",
+        "rows": 41,
+        "fit_rows": 3228
+      },
+      {
+        "cutoff": "2025-02-01",
+        "latest_training": "2025-01-26",
+        "first_prediction": "2025-02-01",
+        "rows": 42,
+        "fit_rows": 3269
+      },
+      {
+        "cutoff": "2025-03-01",
+        "latest_training": "2025-02-27",
+        "first_prediction": "2025-03-08",
+        "rows": 18,
+        "fit_rows": 3311
+      },
+      {
+        "cutoff": "2025-04-01",
+        "latest_training": "2025-03-16",
+        "first_prediction": "2025-04-01",
+        "rows": 50,
+        "fit_rows": 3329
+      },
+      {
+        "cutoff": "2025-05-01",
+        "latest_training": "2025-04-27",
+        "first_prediction": "2025-05-01",
+        "rows": 41,
+        "fit_rows": 3379
+      },
+      {
+        "cutoff": "2025-08-01",
+        "latest_training": "2025-05-25",
+        "first_prediction": "2025-08-15",
+        "rows": 30,
+        "fit_rows": 3420
+      },
+      {
+        "cutoff": "2025-09-01",
+        "latest_training": "2025-08-31",
+        "first_prediction": "2025-09-13",
+        "rows": 30,
+        "fit_rows": 3450
+      },
+      {
+        "cutoff": "2025-10-01",
+        "latest_training": "2025-09-29",
+        "first_prediction": "2025-10-03",
+        "rows": 30,
+        "fit_rows": 3480
+      },
+      {
+        "cutoff": "2025-11-01",
+        "latest_training": "2025-10-26",
+        "first_prediction": "2025-11-01",
+        "rows": 40,
+        "fit_rows": 3510
+      },
+      {
+        "cutoff": "2025-12-01",
+        "latest_training": "2025-11-30",
+        "first_prediction": "2025-12-02",
+        "rows": 56,
+        "fit_rows": 3550
+      },
+      {
+        "cutoff": "2026-01-01",
+        "latest_training": "2025-12-30",
+        "first_prediction": "2026-01-01",
+        "rows": 49,
+        "fit_rows": 3606
+      },
+      {
+        "cutoff": "2026-02-01",
+        "latest_training": "2026-01-31",
+        "first_prediction": "2026-02-01",
+        "rows": 42,
+        "fit_rows": 3655
+      },
+      {
+        "cutoff": "2026-03-01",
+        "latest_training": "2026-02-28",
+        "first_prediction": "2026-03-01",
+        "rows": 32,
+        "fit_rows": 3697
+      },
+      {
+        "cutoff": "2026-04-01",
+        "latest_training": "2026-03-22",
+        "first_prediction": "2026-04-10",
+        "rows": 30,
+        "fit_rows": 3729
+      },
+      {
+        "cutoff": "2026-05-01",
+        "latest_training": "2026-04-27",
+        "first_prediction": "2026-05-01",
+        "rows": 41,
+        "fit_rows": 3759
+      }
+    ]
+  },
+  "team_strength_uncertainty": "conditional point estimates; no posterior propagation",
+  "red_card_policy": "no blanket discount in challenger; normalized source has no dismissal events",
+  "promotion": "requires paired validation against selected FDR and dated historical market quotes; neither supplied in this replay"
+}

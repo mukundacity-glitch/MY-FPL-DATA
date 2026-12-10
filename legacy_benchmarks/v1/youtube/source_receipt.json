@@ -1,0 +1,102 @@
+{
+  "status": "partial_math_source_archive",
+  "source_repository": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST",
+  "source_commit": "6082b5b1fcca2cec26c879b3fbb69d451f075f7c",
+  "files": [
+    {
+      "source": "1_final_day1.py",
+      "blob": "1dc1ab1ced7214703e00d6d61054b70bf14a25aa",
+      "destination": "legacy_benchmarks/v1/youtube/1_final_day1.py"
+    },
+    {
+      "source": "fpl_fdr/__init__.py",
+      "blob": "8139270ff995e2183b215d787a69491974387731",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/__init__.py"
+    },
+    {
+      "source": "fpl_fdr/config.py",
+      "blob": "55d3aee3a8a1b7c6c1d5ae9781400719d61b1bbb",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/config.py"
+    },
+    {
+      "source": "fpl_fdr/config.json",
+      "blob": "3c6f2fd893432064ec1a273c4b06a20983731f95",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/config.json"
+    },
+    {
+      "source": "fpl_fdr/strength.py",
+      "blob": "13e990dd8e0d04c207b77c7a10fe39890c988400",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/strength.py"
+    },
+    {
+      "source": "fpl_fdr/probabilities.py",
+      "blob": "dd48db0dc23ccc14cd8a4c2ad7bd2364460934bb",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/probabilities.py"
+    },
+    {
+      "source": "fpl_fdr/forward.py",
+      "blob": "44bcbd76bf0ea0bc1cfb8753c5ed3b4f8c231788",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/forward.py"
+    },
+    {
+      "source": "fpl_fdr/backtest.py",
+      "blob": "b3383a5cb6bece5ec7bdc2c065411cd5165560ee",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/backtest.py"
+    },
+    {
+      "source": "fpl_fdr/temporal.py",
+      "blob": "2dd9543ee354341d5d7a4e7f549a7147ff588922",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/temporal.py"
+    },
+    {
+      "source": "fpl_fdr/normalise.py",
+      "blob": "646cf274e167612ec6febaa615a7733e4f31ac80",
+      "destination": "legacy_benchmarks/v1/youtube/fpl_fdr/normalise.py"
+    },
+    {
+      "source": "wc_fh/model.py",
+      "blob": "da18c16c7412a3d9a068e1181c4080d8b1a3be0e",
+      "destination": "legacy_benchmarks/v1/youtube/wc_fh/model.py"
+    },
+    {
+      "source": "wc_fh/forecast_compat.py",
+      "blob": "a14d48a1b89e8335b7b581aad5a40e40b31ce84b",
+      "destination": "legacy_benchmarks/v1/youtube/wc_fh/forecast_compat.py"
+    },
+    {
+      "source": "day2/editorial.py",
+      "blob": "7acc19f79bc23f1a55b0846106ce77963f490fc9",
+      "destination": "legacy_benchmarks/v1/youtube/day2/editorial.py"
+    },
+    {
+      "source": "day3/chip_plan.py",
+      "blob": "f9872b7ff4097c6030c0bd5bf58df763a0bd6480",
+      "destination": "legacy_benchmarks/v1/youtube/day3/chip_plan.py"
+    },
+    {
+      "source": "vortex/day1_engine/forecast.py",
+      "blob": "889628d7df54d975387121ffe24630dcfc41235f",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/forecast.py"
+    },
+    {
+      "source": "vortex/day1_engine/models.py",
+      "blob": "7f34ea8703962da17bc19ac72d29f24447d7d1b4",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/models.py"
+    },
+    {
+      "source": "vortex/day1_engine/adaptive.py",
+      "blob": "1dc331ea32735137f3905ae5d5577c4f9c64ba45",
+      "destination": "legacy_benchmarks/v1/youtube/vortex/day1_engine/adaptive.py"
+    }
+  ],
+  "local_source_repository": "mukundacity-glitch/MY-FPL-DATA",
+  "local_source_commit": "cd7aac8480538a2c007d7ac6f547f2d9e95512a3",
+  "local_files": [
+    {
+      "source": "independent_data/accuracy_core.py",
+      "blob": "6b1c0dc2f6fb368adb42fc66377895efbc39dee3",
+      "destination": "legacy_benchmarks/v1/my_fpl_data/accuracy_core.py"
+    }
+  ],
+  "excluded": "Drive notebooks, additional runtime dependencies and media remain pending; no archived code is executed in production."
+}

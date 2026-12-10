@@ -1,0 +1,81 @@
+{
+  "scope": "private_technical_shadow_pilot",
+  "published": false,
+  "releases_enabled": false,
+  "voice_provider": "Microsoft Edge Speech",
+  "voice_client": "edge-tts==7.3.1",
+  "audio_content_words": 15,
+  "cases": {
+    "default": {
+      "status": "private_technical_pilot",
+      "production_release_enabled": false,
+      "video_frames": 296,
+      "fps": 40,
+      "native_pixels": [
+        3840,
+        2160
+      ],
+      "duration_seconds": 7.4,
+      "sample_rate_hz": 48000,
+      "cue_count": 2,
+      "integrated_lufs": -21.9,
+      "true_peak_dbtp": -7.3,
+      "narration_sha256": "9451664190b579703494950c5c9cea51ab80894c64fb34f29c5dfe3309e79bef",
+      "board_sha256": "81f2d25692b37fbeafdae3640157d477cfc528d98922a46b3288ded78f1f6d99",
+      "mp4_sha256": "0070ded3792fbfd0f5af4ee0bf6578ec96efec830c6e1374fad907b68b2ce7b6",
+      "timing_limit": "Provider raw words; not independently forced-aligned to audio.",
+      "voice_profile": {
+        "voice": "en-GB-RyanNeural",
+        "rate": "+7%",
+        "pitch": "+0Hz",
+        "volume": "+0%"
+      },
+      "provider_word_count": 15,
+      "local_asr_base_en_exact_normalized_transcript": true,
+      "local_asr_tiny_en_exact_normalized_transcript": true,
+      "provider_vs_local_asr_start_median_seconds": 0.1,
+      "provider_vs_local_asr_start_max_seconds": 0.362,
+      "provider_vs_local_asr_end_median_seconds": 0.113,
+      "provider_vs_local_asr_end_max_seconds": 0.471
+    },
+    "animated": {
+      "status": "private_technical_pilot",
+      "production_release_enabled": false,
+      "video_frames": 273,
+      "fps": 40,
+      "native_pixels": [
+        3840,
+        2160
+      ],
+      "duration_seconds": 6.825,
+      "sample_rate_hz": 48000,
+      "cue_count": 2,
+      "integrated_lufs": -21.8,
+      "true_peak_dbtp": -7.1,
+      "narration_sha256": "b68f113ff850e76919a789871f5ac60680961fb9e66cdfc65e18d61d53f2d7c0",
+      "board_sha256": "81f2d25692b37fbeafdae3640157d477cfc528d98922a46b3288ded78f1f6d99",
+      "mp4_sha256": "e694016c6086ce5148947bf4f8a312934108a15695f547fa53c5e87e5be42022",
+      "timing_limit": "Provider raw words; not independently forced-aligned to audio.",
+      "voice_profile": {
+        "voice": "en-GB-RyanNeural",
+        "rate": "+16%",
+        "pitch": "+4Hz",
+        "volume": "+0%"
+      },
+      "provider_word_count": 15,
+      "local_asr_base_en_exact_normalized_transcript": true,
+      "local_asr_tiny_en_exact_normalized_transcript": false,
+      "provider_vs_local_asr_start_median_seconds": 0.096,
+      "provider_vs_local_asr_start_max_seconds": 0.341,
+      "provider_vs_local_asr_end_median_seconds": 0.088,
+      "provider_vs_local_asr_end_max_seconds": 0.419
+    }
+  },
+  "limitations": [
+    "No production run or account data.",
+    "Single short script, not long-form narration parity.",
+    "ASR estimates are not frame-accurate phonetic alignment. Animated tiny.en returned 'outlet' for 'outlook'; base.en matched.",
+    "Caption packets preserved provider phrase timings. No silence editing or music in the private clips.",
+    "A static research board was used as a visual integration fixture, not as the production design."
+  ]
+}

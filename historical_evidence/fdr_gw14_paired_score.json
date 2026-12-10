@@ -1,0 +1,217 @@
+{
+  "status": "exploratory_no_promotion",
+  "gameweeks": 1,
+  "gameweek": 14,
+  "as_of_utc": "2026-12-05T10:46:02.986504+00:00",
+  "deadline_utc": "2026-12-05T11:00:00+00:00",
+  "outcome_observed_at": "2026-12-08T08:10:59.296999+00:00",
+  "model_fingerprint": "ea5d930881c9f7e19ff5831a5a40fa4a9e560b761d9f0bdd9b6f51056b7eb2d0",
+  "expected_fixtures": 10,
+  "scored_fixtures": 9,
+  "exclusions": [
+    {
+      "fixture_id": 137,
+      "reason": "kickoff changed after forecast",
+      "scheduled": "2026-12-05T15:00:00+00:00",
+      "official_final": "2026-12-05T16:35:00Z"
+    }
+  ],
+  "candidate_team_sides": 18,
+  "metrics": {
+    "base": {
+      "cs_log_loss": 0.7161333440046644,
+      "cs_brier": 0.24746355228274153,
+      "goal_rmse": 1.1910382223727123
+    },
+    "new": {
+      "cs_log_loss": 0.6776838941492703,
+      "cs_brier": 0.23570619833745776,
+      "goal_rmse": 1.1241118693956305
+    }
+  },
+  "method": "Latest pre-deadline archived FDR 0\u20132 day edition per fixture; matched independent final scores. One gameweek only; no block confidence interval, no promotion.",
+  "scores": [
+    {
+      "fixture_id": 131,
+      "home_team_id": 2,
+      "away_team_id": 8,
+      "kickoff_utc": "2026-12-05T15:00:00+00:00",
+      "base": {
+        "home_cs": 0.24368775511109805,
+        "home_xg": 1.8437201902888622,
+        "away_cs": 0.15861382600158544,
+        "away_xg": 1.4230877096587875
+      },
+      "new": {
+        "home_cs": 0.31529026577462765,
+        "home_xg": 1.8377654418429354,
+        "away_cs": 0.1686058868622886,
+        "away_xg": 1.191398182136101
+      },
+      "home_goals": 3,
+      "away_goals": 3
+    },
+    {
+      "fixture_id": 132,
+      "home_team_id": 3,
+      "away_team_id": 11,
+      "kickoff_utc": "2026-12-05T15:00:00+00:00",
+      "base": {
+        "home_cs": 0.48756033540446914,
+        "home_xg": 1.8097492666204615,
+        "away_cs": 0.16680543043326765,
+        "away_xg": 0.7183848976160744
+      },
+      "new": {
+        "home_cs": 0.48331501101151325,
+        "home_xg": 1.9279870782459962,
+        "away_cs": 0.15586261296576132,
+        "away_xg": 0.7471731040968222
+      },
+      "home_goals": 0,
+      "away_goals": 2
+    },
+    {
+      "fixture_id": 133,
+      "home_team_id": 4,
+      "away_team_id": 15,
+      "kickoff_utc": "2026-12-05T20:00:00+00:00",
+      "base": {
+        "home_cs": 0.20257105654396876,
+        "home_xg": 1.5016820316381727,
+        "away_cs": 0.22275516339122162,
+        "away_xg": 1.5966645550676315
+      },
+      "new": {
+        "home_cs": 0.24642343865681055,
+        "home_xg": 1.518988272352734,
+        "away_cs": 0.23134958747947515,
+        "away_xg": 1.4536255197369816
+      },
+      "home_goals": 1,
+      "away_goals": 1
+    },
+    {
+      "fixture_id": 134,
+      "home_team_id": 6,
+      "away_team_id": 14,
+      "kickoff_utc": "2026-12-05T12:30:00+00:00",
+      "base": {
+        "home_cs": 0.1397981640666954,
+        "home_xg": 1.1675840453285564,
+        "away_cs": 0.3111176802367749,
+        "away_xg": 1.9675555768265793
+      },
+      "new": {
+        "home_cs": 0.2284263590238295,
+        "home_xg": 1.3768169417696512,
+        "away_cs": 0.2653738998132518,
+        "away_xg": 1.5321760685806014
+      },
+      "home_goals": 3,
+      "away_goals": 0
+    },
+    {
+      "fixture_id": 135,
+      "home_team_id": 9,
+      "away_team_id": 10,
+      "kickoff_utc": "2026-12-06T14:00:00+00:00",
+      "base": {
+        "home_cs": 0.32757531197437145,
+        "home_xg": 1.1679078084722296,
+        "away_cs": 0.31235811029700344,
+        "away_xg": 1.1167460551603012
+      },
+      "new": {
+        "home_cs": 0.3284099138840523,
+        "home_xg": 1.3555851999148933,
+        "away_cs": 0.2687076654959159,
+        "away_xg": 1.1483333672261258
+      },
+      "home_goals": 2,
+      "away_goals": 2
+    },
+    {
+      "fixture_id": 136,
+      "home_team_id": 13,
+      "away_team_id": 12,
+      "kickoff_utc": "2026-12-05T15:00:00+00:00",
+      "base": {
+        "home_cs": 0.4365565277985827,
+        "home_xg": 2.556246034925757,
+        "away_cs": 0.0786892812548737,
+        "away_xg": 0.8288665608687781
+      },
+      "new": {
+        "home_cs": 0.4226285754104745,
+        "home_xg": 2.108867108113208,
+        "away_cs": 0.1289629230741835,
+        "away_xg": 0.8869937477937885
+      },
+      "home_goals": 2,
+      "away_goals": 1
+    },
+    {
+      "fixture_id": 138,
+      "home_team_id": 17,
+      "away_team_id": 20,
+      "kickoff_utc": "2026-12-06T14:00:00+00:00",
+      "base": {
+        "home_cs": 0.35630121108665314,
+        "home_xg": 1.9919272571231161,
+        "away_cs": 0.13769307964893032,
+        "away_xg": 1.0321670994872008
+      },
+      "new": {
+        "home_cs": 0.39486825178914753,
+        "home_xg": 1.7404300388658889,
+        "away_cs": 0.18461576039919952,
+        "away_xg": 0.9565206654206305
+      },
+      "home_goals": 0,
+      "away_goals": 1
+    },
+    {
+      "fixture_id": 139,
+      "home_team_id": 18,
+      "away_team_id": 5,
+      "kickoff_utc": "2026-12-05T17:30:00+00:00",
+      "base": {
+        "home_cs": 0.2546634478730028,
+        "home_xg": 1.1188166318806787,
+        "away_cs": 0.32670015972171734,
+        "away_xg": 1.3679316329206315
+      },
+      "new": {
+        "home_cs": 0.29481841064210756,
+        "home_xg": 1.226778517296605,
+        "away_cs": 0.30432041423819284,
+        "away_xg": 1.2612899004010123
+      },
+      "home_goals": 0,
+      "away_goals": 0
+    },
+    {
+      "fixture_id": 140,
+      "home_team_id": 19,
+      "away_team_id": 1,
+      "kickoff_utc": "2026-12-06T16:30:00+00:00",
+      "base": {
+        "home_cs": 0.29577680300373443,
+        "home_xg": 0.9765992325841754,
+        "away_cs": 0.37678053509899057,
+        "away_xg": 1.2294772182062028
+      },
+      "new": {
+        "home_cs": 0.2887324981994654,
+        "home_xg": 1.0589421392954887,
+        "away_cs": 0.35780549609359646,
+        "away_xg": 1.2895100603144254
+      },
+      "home_goals": 1,
+      "away_goals": 1
+    }
+  ],
+  "input_sha256": "9c71bacdc40b6ce8606df6e6ce31207553a001100b59cd72a007007f1bb5f17c",
+  "settlement_sha256": "4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707"
+}

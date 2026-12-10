@@ -1,0 +1,69 @@
+{
+  "scope": "official_input_BPS_shadow_not_selected_v3",
+  "season": "2026-27",
+  "target_gw": 15,
+  "cutoff": "2026-12-09T15:31:29.268820+00:00",
+  "deadline": "2026-12-12T13:30:00Z",
+  "source_sha256": {
+    "bootstrap-static/": "5d24a3b2aa57d80ab2239737d5c98f78a9ae07644a76936b304ecda63334bd83",
+    "fixtures/": "0286ff3771aaa3115d98e1e5f32538ef32d602bf115bd0ea3c81547bfd746f1a",
+    "event/1/live/": "d261ad0ed92dd6a473b661b3861fde6d629d0ea1adc7026b035f285039acaecd",
+    "event/2/live/": "a7850ee17641ddd2cc87b493000c182f99f620db11d694049b9f2d6fd059e7c1",
+    "event/3/live/": "71695e689cb814c3c80c24b83adb0dcc1a92aae9f55b5c4bd5c712b5fdf90ab5",
+    "event/4/live/": "1696dabf8386861da2b0a9d53e3536ce48d6b7e788008c007288faf476aef7a3",
+    "event/5/live/": "afa11b34fa6f69b830820224af0c8d2e6541612be15e66c81f02a85de761826f",
+    "event/6/live/": "1f0ef39d2407d056cc827cccd21f73b86dfc535f5fa683a11c051e9fcc951218",
+    "event/7/live/": "12a434cab5aa83deb8642562e54ddd1b1573dab5f238f7adf9b6644f47888c1b",
+    "event/8/live/": "a92196bf9e6dc6b3005c00f622bcc02ea1754a9055f13f56afdd213a8ecb4d01",
+    "event/9/live/": "7ca83bd3d917fb507ab78bffe502db17679455bd31be58b95d62586cc3f694b3",
+    "event/10/live/": "339c7619297458851ed58549f889b19ae5bdc9c6d9d0e41b16131ee687a799d0",
+    "event/11/live/": "4e334d7c8bc54ff345f6a294453c890d87d6315edcf191d341dcb4263369a207",
+    "event/12/live/": "2f596b8cb3144873e5e94e30446b6458283251c6826183e37312b9dbf25d468f",
+    "event/13/live/": "8603f7b14123f9260b73a916fac5968a4251ec1c9a6e31855b44360f4e45a5c3",
+    "event/14/live/": "af96b0d941d9e98b023475d0ad09068497bfa8d69b554b0ec3a34d0fbac608a3"
+  },
+  "input_rows": 9267,
+  "settled_gameweeks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "players": 679,
+  "full_fixture_bonus_and_selected_v3_recomputed": false,
+  "production_release_enabled": false,
+  "feature_sha256": "b00b5b4ba68bd5be3dc6214f07d5cbf5def0ce6e456199f74211bdb0acb5e84d",
+  "reference_feature_table_sha256": "edfb4b5fb03d595d9f0dad1bfddc3739aa4d8ac84d6c75b2ac080ac5474fd03c",
+  "frozen_cross_source_comparison": {
+    "bps_residual_per90": {
+      "compared": 679,
+      "equal_to_1e_9": 679,
+      "max_abs": 3.552713678800501e-15
+    },
+    "bps_residual_sd_per90": {
+      "compared": 679,
+      "equal_to_1e_9": 679,
+      "max_abs": 1.7763568394002505e-15
+    },
+    "bps_evidence_reliability": {
+      "compared": 679,
+      "equal_to_1e_9": 679,
+      "max_abs": 5.551115123125783e-17
+    }
+  },
+  "pinned_notebook_region_comparison": {
+    "comparisons": 2037,
+    "max_abs_error": 5.329070518200751e-15,
+    "notebook_sha256": "177d14c0a7058be21955552c5c9d0fc161b7e72486b2121eecb2d39f7a9b4380"
+  }
+}

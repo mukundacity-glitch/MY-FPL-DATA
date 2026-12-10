@@ -1,0 +1,1440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fpl-vortex:master-forecast:1.0.0-draft",
+  "title": "FPL Vortex Master Forecast — proposed Phase 1 contract",
+  "description": "A draft common forecast/observation contract, not a live data export. Personalized decisions use the separate decision_request definition and must not be embedded in shared public forecasts. Cross-row, arithmetic, point-in-time, distribution, checksum and readiness invariants require Python validation beyond JSON Schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0-draft"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "season": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+    },
+    "gameweek": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 38
+    },
+    "forecast_mode": {
+      "enum": [
+        "pre_deadline",
+        "live_update",
+        "historical_replay"
+      ]
+    },
+    "data_cutoff_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "target_deadline": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rules_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scenario_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rng_seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "team": {
+          "$ref": "#/$defs/component_version"
+        },
+        "player": {
+          "$ref": "#/$defs/component_version"
+        },
+        "decision": {
+          "$ref": "#/$defs/component_version"
+        }
+      },
+      "required": [
+        "team",
+        "player",
+        "decision"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "quality": {
+      "$ref": "#/$defs/quality"
+    },
+    "fixtures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fixture"
+      }
+    },
+    "actual_fixtures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/actual_fixture"
+      }
+    },
+    "actual_player_fixtures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/actual_player_fixture"
+      }
+    },
+    "team_fixture_forecasts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/team_fixture"
+      }
+    },
+    "player_fixture_forecasts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/player_fixture"
+      }
+    },
+    "player_gameweek_forecasts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/player_gameweek"
+      }
+    },
+    "player_horizon_forecasts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/player_horizon"
+      }
+    },
+    "team_horizon_forecasts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/team_horizon"
+      }
+    },
+    "table_artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/table_manifest"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "season",
+    "gameweek",
+    "forecast_mode",
+    "data_cutoff_timestamp",
+    "generated_at",
+    "target_deadline",
+    "valid_until",
+    "model_version",
+    "rules_version",
+    "scenario_id",
+    "rng_seed",
+    "versions",
+    "sources",
+    "quality",
+    "fixtures",
+    "actual_fixtures",
+    "actual_player_fixtures",
+    "team_fixture_forecasts",
+    "player_fixture_forecasts",
+    "player_gameweek_forecasts",
+    "player_horizon_forecasts",
+    "team_horizon_forecasts",
+    "table_artifacts"
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "effective_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "evidence_class": {
+          "enum": [
+            "point_in_time",
+            "reconstructed",
+            "unverified"
+          ]
+        }
+      },
+      "required": [
+        "source_id",
+        "provider",
+        "uri",
+        "observed_at",
+        "effective_at",
+        "sha256",
+        "evidence_class"
+      ]
+    },
+    "component_version": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "validation_report_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "model_id",
+        "version",
+        "code_revision",
+        "config_sha256",
+        "validation_report_sha256"
+      ]
+    },
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mean": {
+          "type": "number"
+        },
+        "p10": {
+          "type": "number"
+        },
+        "p50": {
+          "type": "number"
+        },
+        "p90": {
+          "type": "number"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "simulation_draws": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "mean",
+        "p10",
+        "p50",
+        "p90",
+        "method",
+        "simulation_draws"
+      ]
+    },
+    "pmf_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "integer"
+        },
+        "probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "value",
+        "probability"
+      ]
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fixture_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gameweek": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 38
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kickoff_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "home_team_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "away_team_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "scheduled",
+            "postponed",
+            "started",
+            "provisional",
+            "settled"
+          ]
+        }
+      },
+      "required": [
+        "fixture_id",
+        "gameweek",
+        "kickoff_utc",
+        "home_team_id",
+        "away_team_id",
+        "status"
+      ]
+    },
+    "actual_player_fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fixture_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "player_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "team_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "provisional",
+            "settled"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "points": {
+          "type": "integer"
+        },
+        "minutes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "xg": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "xa": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "defcon_count": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bonus": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "fixture_id",
+        "player_id",
+        "team_id",
+        "status",
+        "observed_at",
+        "points",
+        "minutes",
+        "xg",
+        "xa",
+        "defcon_count",
+        "bonus"
+      ]
+    },
+    "actual_fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fixture_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "enum": [
+            "provisional",
+            "settled"
+          ]
+        },
+        "home_goals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "away_goals": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "fixture_id",
+        "observed_at",
+        "status",
+        "home_goals",
+        "away_goals"
+      ]
+    },
+    "team_fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fixture_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "team_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "opponent_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "venue": {
+          "enum": [
+            "H",
+            "A"
+          ]
+        },
+        "gameweek": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 38
+        },
+        "status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "research_only"
+          ]
+        },
+        "projected_goals": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "projected_goals_against": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cs_probability": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "win_probability": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "draw_probability": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "loss_probability": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_league_points": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attack_fdr": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "defence_fdr": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "overall_fdr": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "official_fdr": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fdr_scale_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market_weight": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "fixture_id",
+        "team_id",
+        "opponent_id",
+        "venue",
+        "gameweek",
+        "status",
+        "projected_goals",
+        "projected_goals_against",
+        "cs_probability",
+        "win_probability",
+        "draw_probability",
+        "loss_probability",
+        "expected_league_points",
+        "attack_fdr",
+        "defence_fdr",
+        "overall_fdr",
+        "official_fdr",
+        "fdr_scale_version",
+        "market_weight",
+        "unavailable_reason"
+      ]
+    },
+    "player_fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fixture_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "player_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "team_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gameweek": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 38
+        },
+        "position": {
+          "enum": [
+            "GK",
+            "DEF",
+            "MID",
+            "FWD"
+          ]
+        },
+        "status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "research_only"
+          ]
+        },
+        "expected_minutes": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "p_appearance": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "p_start": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "p_60_plus": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_goals": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_assists": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "p_defcon_award": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_bonus": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "points": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/distribution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "points_pmf": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/pmf_entry"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "fixture_id",
+        "player_id",
+        "team_id",
+        "gameweek",
+        "position",
+        "status",
+        "expected_minutes",
+        "p_appearance",
+        "p_start",
+        "p_60_plus",
+        "expected_goals",
+        "expected_assists",
+        "p_defcon_award",
+        "expected_bonus",
+        "points",
+        "points_pmf",
+        "unavailable_reason"
+      ]
+    },
+    "player_gameweek": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "player_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gameweek": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 38
+        },
+        "fixture_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "research_only",
+            "blank"
+          ]
+        },
+        "expected_minutes": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "points": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/distribution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "player_id",
+        "gameweek",
+        "fixture_ids",
+        "status",
+        "expected_minutes",
+        "points",
+        "unavailable_reason"
+      ]
+    },
+    "player_horizon": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "player_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "start_gameweek": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 38
+        },
+        "end_gameweek": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 38
+        },
+        "fixture_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "research_only"
+          ]
+        },
+        "expected_minutes": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "points": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/distribution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "player_id",
+        "start_gameweek",
+        "end_gameweek",
+        "fixture_ids",
+        "status",
+        "expected_minutes",
+        "points",
+        "unavailable_reason"
+      ]
+    },
+    "team_horizon": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "team_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "start_gameweek": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 38
+        },
+        "end_gameweek": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 38
+        },
+        "fixture_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "research_only"
+          ]
+        },
+        "expected_goals_total": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_clean_sheets_total": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mean_cs_probability_per_fixture": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mean_attack_fdr_per_fixture": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mean_defence_fdr_per_fixture": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mean_overall_fdr_per_fixture": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unavailable_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "team_id",
+        "start_gameweek",
+        "end_gameweek",
+        "fixture_ids",
+        "status",
+        "expected_goals_total",
+        "expected_clean_sheets_total",
+        "mean_cs_probability_per_fixture",
+        "mean_attack_fdr_per_fixture",
+        "mean_defence_fdr_per_fixture",
+        "mean_overall_fdr_per_fixture",
+        "unavailable_reason"
+      ]
+    },
+    "table_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "format": {
+          "enum": [
+            "json",
+            "parquet"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "rows",
+        "format"
+      ]
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "release_status": {
+          "enum": [
+            "research_only",
+            "validated",
+            "blocked"
+          ]
+        },
+        "observations_status": {
+          "enum": [
+            "provisional",
+            "settled",
+            "mixed",
+            "unavailable"
+          ]
+        },
+        "team_forecast_status": {
+          "enum": [
+            "research_only",
+            "validated",
+            "blocked"
+          ]
+        },
+        "player_forecast_status": {
+          "enum": [
+            "research_only",
+            "validated",
+            "blocked"
+          ]
+        },
+        "decision_status": {
+          "enum": [
+            "research_only",
+            "validated",
+            "blocked"
+          ]
+        },
+        "missing_sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "release_status",
+        "observations_status",
+        "team_forecast_status",
+        "player_forecast_status",
+        "decision_status",
+        "missing_sources",
+        "warnings"
+      ]
+    },
+    "decision_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "forecast_snapshot_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "manager_state_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision_model_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objective_config_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "start_gameweek": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 38
+        },
+        "end_gameweek": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 38
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "enum": [
+            "research_only",
+            "validated",
+            "blocked"
+          ]
+        },
+        "solver_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "optimality_gap": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_net_points": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baseline_expected_net_points": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "gameweek": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 38
+              },
+              "kind": {
+                "enum": [
+                  "roll",
+                  "transfer",
+                  "captain",
+                  "vice_captain",
+                  "wildcard",
+                  "free_hit",
+                  "bench_boost",
+                  "triple_captain",
+                  "lineup"
+                ]
+              },
+              "players_in": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "players_out": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "player_ids": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "hit_cost": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "gameweek",
+              "kind",
+              "players_in",
+              "players_out",
+              "player_ids",
+              "hit_cost"
+            ]
+          }
+        }
+      },
+      "required": [
+        "forecast_snapshot_id",
+        "request_id",
+        "manager_state_sha256",
+        "decision_model_version",
+        "objective_config_sha256",
+        "start_gameweek",
+        "end_gameweek",
+        "created_at",
+        "status",
+        "solver_status",
+        "optimality_gap",
+        "expected_net_points",
+        "baseline_expected_net_points",
+        "actions"
+      ]
+    }
+  }
+}
