@@ -17,8 +17,8 @@ from ..ingestion.point_in_time import instant
 from .day3_bps_shadow import evaluate
 from .remaining_fixture_inputs import build as build_fixture_inputs
 
-SCHEMA = "v3-official-input-bundle-v2"
-FILES = ("players.json", "bonus_inputs.json", "target_fixtures.json", "remaining_fixture_inputs.json")
+SCHEMA = "v3-official-input-bundle-v3"
+FILES = ("players.json", "bonus_inputs.json", "target_fixtures.json", "remaining_fixture_inputs.json", "settled_fixtures.json")
 PIN = re.compile(r"[0-9a-f]{64}")
 
 
@@ -60,15 +60,22 @@ def assemble(src, *, season, gameweek, now=None):
         raise ValueError("Bonus evidence and model availability use different rosters")
     remaining = build_fixture_inputs(players, src["remaining_fixtures"], fixtures,
                                      gameweek=gameweek, deadline=src["deadline"])
+    settled = src["settled_fixtures"]
+    if (len({f["fixture_id"] for f in settled}) != len(settled)
+            or {f["gameweek"] for f in settled} != set(src["history_gws"])
+            or any(instant(f["kickoff_time"]) >= instant(src["cutoff"]) for f in settled)):
+        raise ValueError("Invalid settled fixture identities")
     files = {"players.json": canonical(players), "bonus_inputs.json": bps,
              "target_fixtures.json": canonical(fixtures),
-             "remaining_fixture_inputs.json": canonical(remaining)}
+             "remaining_fixture_inputs.json": canonical(remaining),
+             "settled_fixtures.json": canonical(settled)}
     receipt = {
         "schema_version": SCHEMA, "scope": "private_input_capture_only",
         "season": season, "gameweek": gameweek, "cutoff": src["cutoff"], "deadline": src["deadline"],
         "snapshot_id": src["snapshot_id"], "source_sha256": src["source_sha256"],
         "players": len(players), "fixtures": len(fixtures), "settled_gameweeks": src["history_gws"],
         "bps_input_rows": bps_report["input_rows"], "unknown_role_count": src["unknown_role_count"],
+        "settled_fixture_count": len(settled),
         "through_gameweek": 38, "remaining_confirmed_fixtures": len(remaining["confirmed"]),
         "remaining_pending_fixtures": len(remaining["pending"]),
         "remaining_player_fixture_rows": len(remaining["player_fixtures"]),
@@ -91,7 +98,8 @@ def verify(path, *, season, gameweek, now=None):
     if not cutoff <= clock < deadline or clock - cutoff > MAX_SOURCE_AGE:
         raise ValueError("Stale V3 input capture")
     for name, count in (("players.json", receipt["players"]), ("bonus_inputs.json", receipt["players"]),
-                        ("target_fixtures.json", receipt["fixtures"])):
+                        ("target_fixtures.json", receipt["fixtures"]),
+                        ("settled_fixtures.json", receipt["settled_fixture_count"])):
         member = path / name
         if member.is_symlink() or not member.is_file():
             raise ValueError("Unsafe V3 input member")

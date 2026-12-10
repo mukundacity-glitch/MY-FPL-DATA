@@ -398,6 +398,15 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
             if f["event"] is None or f["event"] >= target
             or (not f.get("started") and not f.get("finished"))
         ]
+    if include_recent_minutes and include_phase10_availability:
+        fixture_feature_input["settled_fixtures"] = [
+            {"fixture_id": f["id"], "gameweek": f["event"],
+             "home_code": snapshot["teams"][f["team_h"]]["code"],
+             "away_code": snapshot["teams"][f["team_a"]]["code"],
+             "kickoff_time": f["kickoff_time"],
+             "home_score": f["team_h_score"], "away_score": f["team_a_score"]}
+            for f in _completed_prior_fixtures(fix, target, _score_locked_gameweeks(boot))
+        ]
     if include_bps_history:
         from ..adapters.day3_bps import FIELDS
         loaded = []

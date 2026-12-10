@@ -16,6 +16,10 @@ def source():
         "rows": [{"player_id": 10, "player_code": 123, "team_id": 1, "phase10_availability_probability": .75},
                  {"player_id": 20, "player_code": 456, "team_id": 2, "phase10_availability_probability": 1.}],
         "target_fixtures": [{"id": 141, "team_h": 1, "team_a": 2, "kickoff_time": "2026-12-12T15:00:00Z"}],
+        "settled_fixtures": [
+            {"fixture_id": 131, "gameweek": 14, "home_code": 3, "away_code": 7,
+             "kickoff_time": "2026-12-05T15:00:00Z", "home_score": 1, "away_score": 0}
+        ],
         "remaining_fixtures": [
             {"id": 141, "event": 15, "team_h": 1, "team_a": 2, "kickoff_time": "2026-12-12T15:00:00Z", "started": False, "finished": False},
             {"id": 142, "event": 17, "team_h": 2, "team_a": 1, "kickoff_time": "2026-12-27T15:00:00Z", "started": False, "finished": False},

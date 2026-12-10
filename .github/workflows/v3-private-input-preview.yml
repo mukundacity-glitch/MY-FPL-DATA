@@ -5,6 +5,8 @@ on:
       - '.github/workflows/v3-private-input-preview.yml'
       - 'fpl_vortex_core/src/fpl_vortex_core/publishing/v3_input_bundle.py'
       - 'fpl_vortex_core/src/fpl_vortex_core/publishing/remaining_fixture_inputs.py'
+      - 'fpl_vortex_core/src/fpl_vortex_core/publishing/selected_rate_inputs.py'
+      - 'fpl_vortex_core/tests/test_selected_rate_inputs.py'
       - 'fpl_vortex_core/src/fpl_vortex_core/adapters/day3_phase10_availability.py'
       - 'fpl_vortex_core/src/fpl_vortex_core/ingestion/original_day3_feature_evidence.py'
       - 'fpl_vortex_core/tests/test_v3_input_bundle.py'
@@ -41,6 +43,8 @@ jobs:
         run: |
           python -m unittest discover -s fpl_vortex_core/tests -p test_v3_input_bundle.py -v
           python -m unittest discover -s fpl_vortex_core/tests -p test_day3_phase10_availability.py -v
+          python -m unittest discover -s fpl_vortex_core/tests -p test_day3_player_rates.py -v
+          python -m unittest discover -s fpl_vortex_core/tests -p test_selected_rate_inputs.py -v
       - name: Capture and verify one fresh official snapshot
         if: github.event_name == 'workflow_dispatch' && github.event.repository.private
         env:
@@ -57,11 +61,26 @@ jobs:
         run: |
           set -euo pipefail
           python -m fpl_vortex_core.publishing.v3_input_bundle --auto --output "$RUNNER_TEMP/v3-input-preview"
+      - name: Read the original public match and shot source
+        if: github.event.repository.private && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'master-engine/phase10-availability'))
+        uses: actions/checkout@v4
+        with:
+          repository: olbauday/FPL-Core-Insights
+          ref: 4436a0e074901c5fa0fa663c03da85f541afeb47
+          path: original-core-data
+          persist-credentials: false
+      - name: Calculate original player rates on the reconciled official settled schedule
+        if: github.event.repository.private && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'master-engine/phase10-availability'))
+        run: |
+          set -euo pipefail
+          python -m fpl_vortex_core.publishing.selected_rate_inputs --core-root original-core-data --bundle "$RUNNER_TEMP/v3-input-preview" --output "$RUNNER_TEMP/selected-rate-preview"
       - name: Retain inputs privately (not a forecast release)
         if: github.event.repository.private && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'master-engine/phase10-availability'))
         uses: actions/upload-artifact@v4
         with:
           name: v3-model-inputs-only
-          path: ${{ runner.temp }}/v3-input-preview/
+          path: |
+            ${{ runner.temp }}/v3-input-preview/
+            ${{ runner.temp }}/selected-rate-preview/
           if-no-files-found: error
           retention-days: 3
