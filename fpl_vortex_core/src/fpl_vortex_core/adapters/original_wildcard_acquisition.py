@@ -13,6 +13,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
+from ..selected_math_source import source_text
 from .original_wcfh_plan import PATH, PIN
 
 OPTIMIZER_SHA = "10969b65f5ca8aa91a384b508430db047b5df0c757182961287c66afeed9622f"
@@ -61,10 +62,13 @@ def _original(root, *, variable_horizon=False):
     import numpy as np
     from scipy.optimize import milp, Bounds, LinearConstraint
     from scipy.sparse import lil_matrix
-    notebook = (Path(root) / PATH).read_bytes()
-    if sha256(notebook).hexdigest() != PIN:
-        raise ValueError("WC-FH notebook source changed")
-    cell = ast.parse("".join(json.loads(notebook)["cells"][14]["source"]))
+    if root is None:
+        cell = ast.parse(source_text("squad"))
+    else:
+        notebook = (Path(root) / PATH).read_bytes()
+        if sha256(notebook).hexdigest() != PIN:
+            raise ValueError("WC-FH notebook source changed")
+        cell = ast.parse("".join(json.loads(notebook)["cells"][14]["source"]))
     wrapper = next(x for x in cell.body if getattr(x,"name","") == "_vx_sync_saved_wildcard_optimizer")
     encoded = next(ast.literal_eval(a.value) for a in wrapper.body if isinstance(a,ast.Assign)
                    and getattr(a.targets[0],"id","") == "compressed_b64")
