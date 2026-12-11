@@ -4,17 +4,20 @@ on:
     - cron: '12,42 * * * *'
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'independent_data/**.py'
       - 'independent_data/requirements.txt'
       - '.github/workflows/refresh-independent-data.yml'
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: independent-match-archive
   cancel-in-progress: false
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -25,6 +28,8 @@ jobs:
       - run: pip install -r independent_data/requirements.txt
       - run: python -m unittest discover -s independent_data -v
       - name: Collect and verify complete previous-gameweek archive
+        env:
+          FPL_DATA_READ_TOKEN: ${{ github.token }}
         run: python -u independent_data/refresh_archive.py
       - name: Commit only a verified complete archive
         run: |

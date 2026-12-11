@@ -75,9 +75,12 @@ def main(out=None):
             if abs(float(original[p['id']].get(field,0))-float(p[field]))>.021:raise ValueError(f'Cumulative FPL mismatch {p["id"]} {field}')
     live={gw:json.loads((ROOT/f'cache/events/{year}_GW{gw}.json').read_text()) for gw in range(1,current+1)}
     eo=sample_eo(current)
-    with requests.Session() as session:model,model_receipt=fetch_model(nxt['id'],now,session)
+    model,model_receipt=fetch_model(nxt['id'],now,deadline=nxt['deadline_time'])
+    expected_identity={p['id']:(p['code'],p['team']) for p in boot['elements']}
+    model_identity={p['id']:(p['code'],p['teamId']) for p in model['snapshot']['players']}
+    if model_identity!=expected_identity:raise ValueError('Canonical forecast roster differs from current official archive roster')
     model['predictions']=[{**r,'gameweeks':[v for v in r['gameweeks'] if v['gw']==nxt['id']]} for r in model['predictions']]
-    model={k:model[k] for k in ('targetGw','deadlineAt','computedAt','retrievedAt','season','snapshot','predictions','calibration')}
+    model={k:model[k] for k in ('targetGw','deadlineAt','computedAt','retrievedAt','season','snapshot','predictions','calibration','modelVersion')}
     totals={t['id']:{'winning':0.,'drawing':0.,'losing':0.,'matches':0} for t in boot['teams']}
     for a in archives:
         for state,value in a['home_minutes'].items():totals[a['home']][state]+=value
