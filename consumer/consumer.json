@@ -70,6 +70,13 @@
     "maximum_age_hours": 12,
     "scope": "verified_live_draft_no_consumer_activation",
     "production_release_enabled": false,
-    "access": "Actions: Read; Contents: Read for validator"
+    "access": "Actions: Read; Contents: Read for validator",
+    "metric_directory": "metrics",
+    "metric_manifest": "metrics/manifest.json",
+    "metric_formats": [
+      "json",
+      "csv",
+      "parquet"
+    ]
   }
 }
