@@ -26,3 +26,37 @@ class MetricViewsTests(unittest.TestCase):
     def test_missing_metric_not_invented(self):
         with self.assertRaises(KeyError):
             list(metric_views({"tables":{"player_gameweek":[{"player_id":1,"gameweek":1,"coverage":"complete"}]}}))
+
+
+    def test_full_export_readback_and_manifest(self):
+        import hashlib
+        import json
+        import pyarrow.parquet as pq
+        from metric_exports import write_views
+        import test_verify_forecast as fixture
+        case=fixture.ForecastEditionTests()
+        case.setUp()
+        try:
+            row=case.doc["tables"]["player_gameweek"][0]
+            row.update(expected_goals=.4,expected_assists=.2,start_any_probability=.9)
+            case.doc["tables"]["player_fixture"][0]["defcon_points"]=.6
+            case.doc["decisions"]["picks"]=[{}]
+            case.write()
+            receipt_path=case.root/"receipt.json"
+            receipt=json.loads(receipt_path.read_bytes())
+            receipt.update(engine_commit="a"*40,run_id="1",run_attempt="1")
+            receipt_path.write_text(json.dumps(receipt))
+            hashes=write_views(case.root,now=case.now)
+            self.assertEqual(len(hashes),40)
+            directory=case.root/"metrics"
+            manifest=json.loads((directory/"manifest.json").read_bytes())
+            self.assertEqual(manifest["sha256"],hashes)
+            for name,digest in hashes.items():
+                self.assertEqual(hashlib.sha256((directory/name).read_bytes()).hexdigest(),digest)
+            rows=json.loads((directory/"xpts.json").read_bytes())["rows"]
+            self.assertEqual(pq.read_table(directory/"xpts.parquet").to_pylist(),rows)
+            self.assertEqual(rows[0]["value"],5)
+            with self.assertRaisesRegex(ValueError,"already exists"):
+                write_views(case.root,now=case.now)
+        finally:
+            case.doCleanups()
