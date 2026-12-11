@@ -1,5 +1,18 @@
 # MY-FPL-DATA | FPL Vortex
 
+## Current mathematical data hub
+
+One selected live engine. One verified forecast edition. All player and team predictions through GW38. The live engine regenerates every six hours and after relevant source changes. Use the [latest successful main forecast run](https://github.com/mukundacity-glitch/MY-FPL-DATA/actions/workflows/live-math-forecast.yml) and its `vortex-forecast-edition` artifact, or download it with:
+
+```sh
+# Set FPL_DATA_READ_TOKEN with MY-FPL-DATA Actions: Read access.
+python consumer/current.py --output ./current-fpl-data
+```
+
+Open the `metrics/` directory for xPts, xMins, xG, xA, xGI, FDR, clean sheets, DEFCON points/probability/contributions, starting and appearance probabilities, ownership, captaincy and differential rankings, plus generic Free Hit, Wildcard and lineup plans. JSON, CSV and Parquet are derived from the same mathematical tables, never separate predictions. Read [the stable catalog](consumer/consumer.json) for exact filenames. Forecasts remain private validated drafts; this does not activate publication or promote a new model. Effective ownership and personal transfers require independently verified field/manager inputs, not ownership proxies.
+
+The following older observation and graphics interfaces remain solely for compatibility while their dependencies are verified. They are not the current mathematical engine.
+
 The shared source for FPL Vortex player and club stats, fixture-model research, and the native 4K graphics standard. If you're connecting a content repo, start with the **[connection guide](consumer/README.md)** and the **[machine-readable catalog](consumer/consumer.json)**. You don't need to run the original analytics workflow to read shared data.
 
 ## Table of contents
