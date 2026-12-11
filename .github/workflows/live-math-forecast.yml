@@ -143,9 +143,10 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for path in forecast_archive/selected forecast_archive/settlements reports/forecast_evaluation exports/topic3_current; do
+          for path in forecast_archive/selected forecast_archive/settlements reports/forecast_evaluation; do
             if [[ -d "$path" ]]; then git add -- "$path"; fi
           done
+          git add -f -- exports/topic3_current/current-predictions.json.gz exports/topic3_current/receipt.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Archive selected FPL forecast and settled evaluation [skip ci]'
           for attempt in 1 2 3; do
