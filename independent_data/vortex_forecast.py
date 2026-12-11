@@ -1,39 +1,57 @@
-import argparse
-import gzip
-import hashlib
+"""Compatibility view of the one selected MY-FPL-DATA forecast, not a second model."""
+from datetime import datetime, timezone
 import json
 import os
-from datetime import datetime, timezone, timedelta
 from pathlib import Path
-import requests
-MODEL_REPO = 'mukudahal/FPLVORTEX'
+import sys
+import tempfile
 
-def fresh(value, now, hours=24):
-    captured = datetime.fromisoformat(value.replace('Z', '+00:00'))
-    if not timedelta(0) <= now - captured <= timedelta(hours=hours):
-        raise ValueError('Source is stale or future-dated')
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"consumer"))
+from current import fetch_current
+from verify_forecast import stamp
 
-def fetch_model(gameweek, now, session):
-    api = f'https://api.github.com/repos/{MODEL_REPO}'
-    response = session.get(f'{api}/commits/main', timeout=(10, 45))
-    response.raise_for_status()
-    commit = response.json()['sha']
-    response = session.get(f'{api}/git/trees/{commit}', params={'recursive': '1'}, timeout=(10, 45))
-    response.raise_for_status()
-    tree = response.json()
-    if tree.get('truncated'):
-        raise ValueError('Incomplete model source inventory')
-    candidates = [p['path'] for p in tree['tree'] if p['path'].startswith('data/forecast-archive/') and f'/gw{gameweek}/' in p['path'] and p['path'].endswith('.json.gz') and (not p['path'].endswith('.outcome.json.gz'))]
-    if not candidates:
-        raise ValueError(f'No Vortex forecast published for next Gameweek {gameweek}')
-    for path in sorted(candidates, reverse=True):
-        url = f'https://raw.githubusercontent.com/{MODEL_REPO}/{commit}/{path}'
-        response = session.get(url, timeout=(10, 45))
-        response.raise_for_status()
-        model = json.loads(gzip.decompress(response.content))
-        if model['targetGw'] != gameweek:
-            continue
-        fresh(model['computedAt'], now)
-        fresh(model['retrievedAt'], now)
-        return (model, {'repository': MODEL_REPO, 'commit': commit, 'path': path, 'url': url, 'sha256': hashlib.sha256(response.content).hexdigest()})
-    raise ValueError('No matching fresh Vortex forecast')
+MODEL_REPO="mukundacity-glitch/MY-FPL-DATA"
+
+def compatibility_view(doc,receipt,gameweek,deadline=None):
+    if receipt["start_gameweek"]!=gameweek:
+        raise ValueError("Master forecast does not target requested gameweek")
+    actual_deadline=receipt["target_deadline"]
+    if deadline is not None and stamp(deadline)!=stamp(actual_deadline):
+        raise ValueError("Master forecast deadline differs from official target")
+    roster=doc["roster"]
+    ids={r["player_id"] for r in roster}
+    if len(ids)!=len(roster):
+        raise ValueError("Duplicate forecast player identity")
+    weekly=[r for r in doc["tables"]["player_gameweek"] if r["gameweek"]==gameweek]
+    if len(weekly)!=len(ids) or {r["player_id"] for r in weekly}!=ids:
+        raise ValueError("Incomplete forecast roster")
+    rows=[]
+    for r in weekly:
+        known=r["coverage"]=="complete"
+        rows.append(dict(playerId=r["player_id"],gameweeks=[dict(gw=gameweek,
+            points=r["analytical_xpts"] if known else None,
+            expectedMinutes=r["expected_minutes"] if known else None,minutesEvidence=None)]))
+    captured=receipt["calculated_at"]
+    season=receipt["season"].replace("-","/")
+    model=dict(targetGw=gameweek,deadlineAt=deadline or actual_deadline,computedAt=captured,
+        retrievedAt=captured,season=season,modelVersion="MY-FPL-DATA",calibration="unverified",
+        snapshot=dict(meta=dict(season=season,nextEventId=gameweek,generatedAt=captured),
+            players=[dict(id=r["player_id"],code=r["player_code"],teamId=r["team_id"]) for r in roster]),
+        predictions=rows)
+    provenance=dict(repository=MODEL_REPO,commit=receipt["engine_commit"],
+        path="vortex-forecast-edition/current-predictions.json",
+        url=f"https://github.com/{MODEL_REPO}/actions/runs/{receipt['run_id']}",
+        sha256=receipt["forecast_sha256"],run_id=receipt["run_id"],run_attempt=receipt["run_attempt"],
+        provider_commit=receipt["provider_commit"],scope=receipt["scope"])
+    return model,provenance
+
+def fetch_model(gameweek,now,session=None,*,deadline=None):
+    token=os.environ.get("FPL_DATA_READ_TOKEN")
+    if not token:
+        raise ValueError("Missing read-only MY-FPL-DATA Actions credential")
+    with tempfile.TemporaryDirectory(prefix="fpl-canonical-") as tmp:
+        out=Path(tmp)/"edition"
+        receipt=fetch_current(out,token=token,now=datetime.now(timezone.utc))
+        doc=json.loads((out/"current-predictions.json").read_bytes())
+        return compatibility_view(doc,receipt,gameweek,deadline)
