@@ -277,7 +277,7 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
     context=roster_context(boot["teams"],prior,src["cutoff"])
     injuries=[dict(team_id=p["team_id"],player_id=p["player_id"]) for p in roster if p["status"]=="i"]
     suspensions=[dict(team_id=p["team_id"],player_id=p["player_id"]) for p in roster if p["status"]=="s"]
-    forecasts=calculate_predictions(notebook=root/"legacy_benchmarks/v1/notebooks/DAY3_source.ipynb",
+    forecasts=calculate_predictions(notebook=None,
         team_match_rows=matches,team_context_rows=context,player_rows=roster,role_rows=obs["role_rows"],
         player_match_rows=obs["player_match_rows_raw"],gameweek_rows=gws,defcon_rows=dc,
         fixtures=src["remaining_fixtures"],team_codes=team_codes,previous_season=previous,
@@ -297,8 +297,8 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
         raise ValueError("Forecast crossed the target deadline")
     # JSON sanitizes optional absent metadata to null; required numeric values
     # were checked explicitly above.
-    weekly,horizons,decisions=presentation_math(root,src,f,budget_tenths=budget_tenths)
-    decisions['generic_wildcard_draft'] = live_wildcard_plan(root,src,f,weekly,
+    weekly,horizons,decisions=presentation_math(None,src,f,budget_tenths=budget_tenths)
+    decisions['generic_wildcard_draft'] = live_wildcard_plan(None,src,f,weekly,
         budget_tenths=budget_tenths,horizon=wildcard_weeks)
     if datetime.now(timezone.utc)>=stamp(src['deadline']):
         raise ValueError('Decision calculation crossed the target deadline')
