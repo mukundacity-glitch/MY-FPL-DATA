@@ -74,7 +74,7 @@ def _fetch_media(task, root, season):
                                   code=code, kind=kind,
                                   sha256=sha256(path.read_bytes()).hexdigest(),
                                   checked_at=datetime.now(timezone.utc).isoformat())
-            except (requests.RequestException, OSError, ValueError):
+            except (requests.RequestException, OSError, ValueError, SyntaxError):
                 continue
     return task, None
 
@@ -146,13 +146,54 @@ def resolve_inputs(doc, receipt, manager_id, media_root):
                  overall_rank=entry["summary_overall_rank"],
                  checked_at=datetime.now(timezone.utc).isoformat(),
                  source="Official FPL authenticated my-team and current bootstrap-static")
+    media, audit = resolve_media(doc, media_root, season)
+    if audit["unresolved"]:
+        raise ValueError("Unresolved current-CDN media: " + ", ".join(audit["unresolved"]))
+    return state, media
+
+
+def resolve_media(doc, media_root, season):
+    """Audit real official images; only a complete result can enter a payload."""
     root = Path(media_root) / season
     root.mkdir(parents=True, exist_ok=True)
     tasks = sorted({("club", int(t["code"])) for t in doc["teams"]}
-                   | {("player", int(p["player_code"])) for p in doc["roster"]})
+                   | {("player", int(p["player_code"])) for p in doc["roster"]
+                      if not p.get("has_temporary_code")})
+    temporary = [str(p["player_id"]) for p in doc["roster"] if p.get("has_temporary_code")]
     with ThreadPoolExecutor(max_workers=8) as pool:
         media = dict(pool.map(lambda task: _fetch_media(task, root, season), tasks))
     missing = [f"{kind}:{code}" for (kind, code), item in media.items() if item is None]
-    if missing:
-        raise ValueError("Unresolved current-CDN media: " + ", ".join(missing))
-    return state, media
+    missing += ["temporary-player-id:" + p for p in temporary]
+    resolved = {task: item for task, item in media.items() if item is not None}
+    player_count = sum(("player", int(p["player_code"])) in resolved
+                       and not p.get("has_temporary_code") for p in doc["roster"])
+    team_count = sum(("club", int(t["code"])) in resolved for t in doc["teams"])
+    audit = dict(season=season, checked_at=datetime.now(timezone.utc).isoformat(),
+                 players_total=len(doc["roster"]), players_resolved=player_count,
+                 teams_total=len(doc["teams"]), teams_resolved=team_count,
+                 unresolved=missing, legacy_fallback_count=0,
+                 complete=(not missing and player_count==len(doc["roster"])
+                           and team_count==len(doc["teams"])))
+    return resolved, audit
+
+
+def audit_live_media(media_root, report):
+    """Independently verify every live FPL roster entry and team, not a forecast."""
+    import json
+    bootstrap = _json("bootstrap-static/")
+    next_events = [e for e in bootstrap["events"] if e["is_next"]]
+    if len(next_events) != 1:
+        raise ValueError("Ambiguous active gameweek")
+    year = min(int(e["deadline_time"][:4]) for e in bootstrap["events"])
+    season = f"{year}-{year+1}"
+    doc = dict(teams=bootstrap["teams"],
+               roster=[dict(player_id=p["id"], player_code=p["code"],
+                            has_temporary_code=bool(p.get("has_temporary_code")))
+                       for p in bootstrap["elements"]])
+    _, audit = resolve_media(doc, media_root, season)
+    audit.update(gameweek=next_events[0]["id"], scope="official_live_bootstrap_roster",
+                 season_provenance="current official bootstrap identity; CDN has no per-image season label")
+    report = Path(report)
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(json.dumps(audit, indent=2), encoding="utf-8")
+    return audit
