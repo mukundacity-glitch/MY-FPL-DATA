@@ -103,10 +103,17 @@ def validate(directory, *, now=None, season=None, gameweek=None, deadline=None):
         equal(math.fsum(finite(row[k], 0, 1) for k in
               ("home_win_probability", "draw_probability", "away_win_probability")), 1)
     wildcard = doc["decisions"]["generic_wildcard_draft"]
-    require(wildcard["status"] == "ready" and
-            wildcard["analysis_gameweeks"] == list(range(start, min(start+10, 39))) and
-            len(wildcard["independent_weekly_xi_checks"]) == min(10, 39-start),
-            "Incomplete generic Wildcard validation")
+    weeks = list(range(start, min(start+10, 39)))
+    require(wildcard["analysis_gameweeks"] == weeks, "Wrong Wildcard horizon")
+    pending = any(r["coverage"] == "pending" and r["gameweek"] in weeks
+                  for r in ix["player_gameweek"].values())
+    if pending:
+        require(wildcard["status"] == "blocked_pending_schedule",
+                "Wildcard must disclose pending schedule")
+    else:
+        require(wildcard["status"] == "ready" and
+                len(wildcard["independent_weekly_xi_checks"]) == len(weeks),
+                "Incomplete generic Wildcard validation")
     require(bool(doc["decisions"]["generic_free_hit_draft"]) and bool(doc["decisions"]["plans"]),
             "Missing generic Free Hit or lineup plans")
     return receipt
