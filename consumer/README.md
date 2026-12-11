@@ -15,7 +15,7 @@ Start with [consumer.json](consumer.json) on **main**. It is the machine-readabl
 - Pin a reviewed `main` commit for the **entire** `design_system/premium_4k/` directory, not just the CSS. This gives you matching fonts, tokens, colours, guide, renderer and preflight. Record the commit in each render receipt. Don’t fork token copies or follow a moving design ref mid-render.
 - An Actions job can use a read-authorized checkout of this private repo, pinned to that SHA, with its own checkout path, sparse patterns `consumer` and `design_system/premium_4k`, and `persist-credentials: false`. Keep your consumer project checkout separate. Follow the [renderer instructions](../design_system/premium_4k/USAGE.md) to build locally, with real approved assets and checked data.
 
-## Data: one frozen snapshot per content run
+## Compatibility observations: one locked snapshot per content run
 
 | Product ID | Use |
 | --- | --- |
@@ -49,7 +49,7 @@ Explicit review only: add `--allow-research --product fixtures_research` or `--p
 - [FPL Copilot scoring](https://github.com/amit3992/fpl-copilot/blob/9cd606ce17c5436385f97309a71a5ed666c6e4b3/core/scoring.py) ranks players with a weighted mix of form, points per game and fixture ratings. It averages the next three fixtures rather than three distinct gameweeks, defaults missing fixtures to neutral, and scales this composite as if it were projected points for transfer hits. Do not import it as xPts, FDR or transfer math.
 - [Falcore](https://github.com/ngmoco/falcore/blob/0b26499d6ab1fab10dfb0dfc15cc382736bcc9e6/README.md) is a Go HTTP server framework. It provides no football data or forecast model.
 
-No code, data, dependencies or credentials were imported from either repository. Use official `players` and verified `clubs` fields with Premium 4K v2 for content now. Keep your existing approved projections if you need model figures. The [GW15 readiness check](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/f8a1fe8d0ad0efcecf32790d2bac625aafb54187/historical_evidence/phase1_validation/phase1_fresh_readiness_dec09.json) records that official player fields changed after the frozen V3 run; fresh selected V3 and its complete decision exports are not approved replacements. Neither external repository closes that gap.
+No code, data, dependencies or credentials were imported from either repository. Use official `players` and verified `clubs` fields with Premium 4K v2 for content now. The following is historical evidence from December 9, not the current release status. The [GW15 readiness check](https://github.com/mukundacity-glitch/MY-FPL-DATA/blob/f8a1fe8d0ad0efcecf32790d2bac625aafb54187/historical_evidence/phase1_validation/phase1_fresh_readiness_dec09.json) records that official player fields changed after the frozen V3 run; that checkpoint predates the successful live master forecast. Neither external repository was adopted as the selected model.
 
 ## Current mathematical forecast edition (private)
 
@@ -59,7 +59,7 @@ Validate downloaded bytes with `python consumer/verify_forecast.py DIRECTORY --s
 
 ### Stable metric names
 
-Each edition includes `metrics/` with xpts, xmins, xg, xa, xgi, starting_probability, defcon (expected FPL defensive-contribution points per fixture), fdr, clean_sheets, team_goals, match_probabilities and player_horizon as JSON/CSV/Parquet. Decision JSON: wildcard, free_hit, lineups, lineup_picks. These are views of the same forecast, not separate models. The manifest binds every file to its source edition and lists unavailable EO, personalized transfers and differential rankings. No values are fabricated.
+Each edition includes `metrics/` with xpts, xmins, xg, xa, xgi, starting_probability, defcon (expected FPL defensive-contribution points per fixture), fdr, clean_sheets, team_goals, match_probabilities and player_horizon as JSON/CSV/Parquet. Decision JSON: wildcard, free_hit, lineups, lineup_picks. These are views of the same forecast, not separate models. The manifest binds every file to its source edition and lists unavailable exact global/next-GW EO and personalized transfers. Differential rankings are now included. No values are fabricated.
 
 ### One current forecast command
 
