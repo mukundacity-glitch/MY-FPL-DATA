@@ -162,9 +162,13 @@ def presentation_math(root, src, f, *, budget_tenths=1000):
     horizon=[]
     for pid in player_by_id:
         row=dict(player_id=pid)
-        for n,key in ((1,"final_gameweek_xpts"),(3,"next_3_xpts"),(5,"next_5_xpts"),(6,"next_6_xpts")):
-            values=[by_id[pid,g]["analytical_xpts"] for g in range(start,min(39,start+n))]
-            row[key]=fsum(values) if all(v is not None for v in values) else None
+        for n,key in ((1,"final_gameweek_xpts"),(3,"next_3_xpts"),(5,"next_5_xpts"),(6,"next_6_xpts"),(8,"next_8_xpts"),(10,"next_10_xpts")):
+            window=[by_id[pid,g] for g in range(start,min(39,start+n))]
+            values=[r["analytical_xpts"] for r in window]
+            complete=all(r["coverage"]!="pending" and v is not None for r,v in zip(window,values))
+            row[key]=fsum(values) if complete else None
+            row[key+"_coverage"]="complete" if complete and len(window)==n else "season_end" if complete else "pending"
+            row[key+"_gameweeks"]=len(window)
         horizon.append(row)
     targets=[dict(player_id=r["player_id"],gameweek=start,expected_minutes=r["expected_minutes"],
                   gameweek_expected_points=r["analytical_xpts"],p_start=r["start_any_probability"])

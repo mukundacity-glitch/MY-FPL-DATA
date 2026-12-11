@@ -60,3 +60,7 @@ Validate downloaded bytes with `python consumer/verify_forecast.py DIRECTORY --s
 ### Stable metric names
 
 Each edition includes `metrics/` with xpts, xmins, xg, xa, xgi, starting_probability, defcon (expected FPL defensive-contribution points per fixture), fdr, clean_sheets, team_goals, match_probabilities and player_horizon as JSON/CSV/Parquet. Decision JSON: wildcard, free_hit, lineups, lineup_picks. These are views of the same forecast, not separate models. The manifest binds every file to its source edition and lists unavailable EO, personalized transfers and differential rankings. No values are fabricated.
+
+### One current forecast command
+
+With the read-only token in `FPL_DATA_READ_TOKEN`, run `python consumer/current.py --output ./current-fpl-data`. The reader selects the latest successful main forecast run, checks the official upcoming deadline, verifies the run receipt and all named metric hashes, and refuses stale, corrupted, mixed or unsafe artifacts. It never downloads an old mathematical branch as a fallback. Additional views expose DEFCON expected contributions/probability, availability, appearance and 60-minute probabilities, player clean-sheet probability, bonus points, overall ownership, captaincy by xPts, and under-10% overall ownership differentials ranked by xPts. Rankings use expected minutes and player ID as deterministic tie-breakers; blank or pending rows remain unranked. Horizon totals explicitly distinguish pending coverage and season-end truncation. EO is not overall ownership.

@@ -77,6 +77,37 @@
       "json",
       "csv",
       "parquet"
+    ],
+    "reader": "consumer/current.py",
+    "metric_names": [
+      "xpts",
+      "xmins",
+      "xg",
+      "xa",
+      "xgi",
+      "starting_probability",
+      "defcon",
+      "defcon_probability",
+      "defcon_contributions",
+      "appearance_probability",
+      "sixty_minute_probability",
+      "availability_probability",
+      "player_clean_sheets",
+      "bonus_points",
+      "ownership",
+      "captaincy",
+      "differentials",
+      "fdr",
+      "clean_sheets",
+      "team_goals",
+      "match_probabilities",
+      "player_horizon"
+    ],
+    "decision_names": [
+      "wildcard",
+      "free_hit",
+      "lineups",
+      "lineup_picks"
     ]
   }
 }
