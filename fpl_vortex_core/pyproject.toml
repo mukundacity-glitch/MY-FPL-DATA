@@ -14,3 +14,6 @@ voice = ["edge-tts>=7.3.1,<8"]
 media = ["Pillow>=11,<13"]
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+fpl_vortex_core = ["math_sources/*.py.txt"]

@@ -12,6 +12,8 @@ from math import isfinite
 from pathlib import Path
 import json
 
+from ..selected_math_source import source_text
+
 PIN = "d4f52f1987e6c80b9983b5a951886075d484cddb6f6ef49ae73af1f784507ae9"
 PATH = "legacy_benchmarks/v1/notebooks/WC_FH_source.ipynb"
 
@@ -19,10 +21,13 @@ PATH = "legacy_benchmarks/v1/notebooks/WC_FH_source.ipynb"
 def _load(root):
     import pandas as pd
     import numpy as np
-    raw = (Path(root) / PATH).read_bytes()
-    if sha256(raw).hexdigest() != PIN:
-        raise ValueError("WC-FH archived notebook checksum mismatch")
-    tree = ast.parse("".join(json.loads(raw)["cells"][14]["source"]))
+    if root is None:
+        tree = ast.parse(source_text("squad"))
+    else:
+        raw = (Path(root) / PATH).read_bytes()
+        if sha256(raw).hexdigest() != PIN:
+            raise ValueError("WC-FH archived notebook checksum mismatch")
+        tree = ast.parse("".join(json.loads(raw)["cells"][14]["source"]))
     names = ("_vx_best_lineup_local", "vx_static_plan_score")
     functions = [s for s in tree.body if isinstance(s, ast.FunctionDef) and s.name in names]
     if [f.name for f in functions] != list(names):

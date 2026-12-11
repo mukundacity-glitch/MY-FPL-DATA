@@ -7,6 +7,7 @@ from math import isfinite
 from pathlib import Path
 from types import ModuleType
 
+from ..selected_math_source import source_text
 from .original_wcfh_plan import PATH, PIN
 from ..ingestion.point_in_time import instant
 
@@ -17,10 +18,13 @@ PINS = {
 
 
 def _load(root):
-    raw = (Path(root) / PATH).read_bytes()
-    if sha256(raw).hexdigest() != PIN:
-        raise ValueError("WC-FH notebook identity mismatch")
-    tree = ast.parse("".join(json.loads(raw)["cells"][4]["source"]))
+    if root is None:
+        tree = ast.parse(source_text("free_hit"))
+    else:
+        raw = (Path(root) / PATH).read_bytes()
+        if sha256(raw).hexdigest() != PIN:
+            raise ValueError("WC-FH notebook identity mismatch")
+        tree = ast.parse("".join(json.loads(raw)["cells"][4]["source"]))
     modules = {}
     def pure_import(name, globals=None, locals=None, fromlist=(), level=0):
         if name in PINS:
