@@ -4,6 +4,7 @@ on:
     - cron: '12,42 * * * *'
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'independent_data/**.py'
       - 'independent_data/requirements.txt'
@@ -16,6 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
