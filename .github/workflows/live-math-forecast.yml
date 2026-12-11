@@ -1,5 +1,7 @@
 name: VORTEX live mathematical forecast
 on:
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
       budget_tenths:
@@ -10,6 +12,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/live-math-forecast.yml'
+      - 'fpl_vortex_core/src/**'
+      - 'fpl_vortex_core/pyproject.toml'
+      - 'consumer/verify_forecast.py'
+      - 'configs/**'
 permissions:
   contents: read
 concurrency:
@@ -83,6 +89,8 @@ jobs:
           print("Forecast table counts:",receipt["rows"])
           print("Forecast scope:",receipt["scope"])
           PY
+      - name: Validate complete forecast tables and generic decision coverage
+        run: python consumer/verify_forecast.py "$RUNNER_TEMP/forecast-edition"
       - uses: actions/upload-artifact@v4
         with:
           name: vortex-forecast-edition
