@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'fpl_vortex_core/**'
+      - 'legacy_benchmarks/**'
+      - 'docs/ONE_FPL_DATA_CONSOLIDATION.md'
+      - 'README.md'
       - 'consumer/**'
       - 'independent_data/**'
       - '.github/workflows/refresh-independent-data.yml'
@@ -45,7 +48,7 @@ jobs:
           f061f69de6db77ac3ce9a4ecee8871544d0c86d8cf56e0a0fc38693e869edcfc  consumer/planning/2026-27/GW15-dec08/FPL-Vortex-2026-27-GW15-V3-Dec08.zip
           EOF
   live-inputs:
-    if: github.event.repository.private && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'consolidation/one-fpl-data'
+    if: github.event.repository.private && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'consolidation/one-fpl-data' || github.event.pull_request.head.ref == 'engine/verify-legacy-retirement')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -59,9 +62,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: olbauday/FPL-Core-Insights
-          ref: 4436a0e074901c5fa0fa663c03da85f541afeb47
+          ref: main
           path: original-core-data
           persist-credentials: false
+      - name: Isolate archived mathematical source and frozen planning exports
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/legacy-isolation"
+          mv legacy_benchmarks "$RUNNER_TEMP/legacy-isolation/legacy_benchmarks"
+          mv consumer/planning "$RUNNER_TEMP/legacy-isolation/planning"
+          test ! -e legacy_benchmarks
+          test ! -e consumer/planning
       - name: Calculate current-season mathematical forecasts through GW38
         env:
           OPENBLAS_NUM_THREADS: '1'
