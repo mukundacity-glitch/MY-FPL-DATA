@@ -10,6 +10,7 @@ on:
       - '.github/workflows/refresh-independent-data.yml'
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: independent-match-archive
   cancel-in-progress: false
@@ -25,6 +26,8 @@ jobs:
       - run: pip install -r independent_data/requirements.txt
       - run: python -m unittest discover -s independent_data -v
       - name: Collect and verify complete previous-gameweek archive
+        env:
+          FPL_DATA_READ_TOKEN: ${{ github.token }}
         run: python -u independent_data/refresh_archive.py
       - name: Commit only a verified complete archive
         run: |
