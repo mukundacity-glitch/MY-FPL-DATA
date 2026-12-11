@@ -1,6 +1,8 @@
 """Stable metric exports from the verified master forecast, not another model."""
 import argparse
 import csv
+from collections import defaultdict
+from math import isfinite
 import hashlib
 import json
 from pathlib import Path
@@ -15,6 +17,40 @@ WEEKLY = {
     "starting_probability": ("start_any_probability", "probability_0_to_1"),
 }
 
+def ranked_points(weekly, roster, *, differential=False):
+    """Rank the same xPts by GW; no separate predictive formula or ownership proxy."""
+    ownership = {r["player_id"]:r["ownership_percent"] for r in roster}
+    if len(ownership)!=len(roster) or any(type(v) not in (int,float) or
+            not isfinite(v) or not 0 <= v <= 100 for v in ownership.values()):
+        raise ValueError("Invalid official overall ownership")
+    groups = defaultdict(list)
+    for r in weekly:
+        own=ownership[r["player_id"]]
+        if differential and own>=10:
+            continue
+        groups[r["gameweek"]].append(dict(player_id=r["player_id"],gameweek=r["gameweek"],
+            coverage=r["coverage"],overall_ownership_percent=own,
+            expected_points=r["analytical_xpts"],expected_minutes=r["expected_minutes"],rank=None))
+    rows=[]
+    for gw, group in sorted(groups.items()):
+        valid=[r for r in group if r["coverage"]=="complete" and
+               r["expected_points"] is not None and r["expected_minutes"] is not None]
+        for i,r in enumerate(sorted(valid,key=lambda r:(-r["expected_points"],-r["expected_minutes"],r["player_id"])),1):
+            r["rank"]=i
+        rows.extend(sorted(group,key=lambda r:(r["rank"] is None,r["rank"] or 0,r["player_id"])))
+    return rows
+
+FIXTURE = {
+    "defcon": ("defcon_points", "expected_fpl_defcon_points_per_fixture"),
+    "defcon_probability": ("defcon_probability", "probability_0_to_1"),
+    "defcon_contributions": ("defcon_expected_contributions", "expected_defensive_contributions"),
+    "appearance_probability": ("appearance_probability", "probability_0_to_1"),
+    "sixty_minute_probability": ("sixty_minute_probability", "probability_0_to_1"),
+    "availability_probability": ("availability_probability", "probability_0_to_1"),
+    "player_clean_sheets": ("clean_sheet_earning_probability", "probability_0_to_1"),
+    "bonus_points": ("bonus_points", "expected_fpl_bonus_points_per_fixture"),
+}
+
 def metric_views(doc):
     tables = doc["tables"]
     weekly = tables["player_gameweek"]
@@ -25,10 +61,15 @@ def metric_views(doc):
         dict(player_id=r["player_id"], gameweek=r["gameweek"], coverage=r["coverage"],
              value=None if r["expected_goals"] is None or r["expected_assists"] is None
              else r["expected_goals"]+r["expected_assists"]) for r in weekly]
-    yield "defcon", "expected_fpl_defcon_points_per_fixture", [
-        dict(player_id=r["player_id"], fixture_id=r["fixture_id"],
-             gameweek=r["gameweek"], value=r["defcon_points"])
-        for r in tables["player_fixture"]]
+    for name,(field,unit) in FIXTURE.items():
+        yield name,unit,[
+            dict(player_id=r["player_id"],fixture_id=r["fixture_id"],
+                 gameweek=r["gameweek"],value=r[field])
+            for r in tables["player_fixture"]]
+    yield "ownership", "official_overall_ownership_percent", [
+        dict(player_id=r["player_id"],value=r["ownership_percent"]) for r in doc["roster"]]
+    yield "captaincy", "rank_by_expected_points_not_captaincy_prediction", ranked_points(weekly,doc["roster"])
+    yield "differentials", "rank_by_expected_points_ownership_below_10_percent", ranked_points(weekly,doc["roster"],differential=True)
     team = tables["team_fixture"]
     for name, unit, fields in (
         ("fdr", "difficulty_1_to_5", ("attack_fdr", "defence_fdr", "overall_fdr")),
@@ -101,8 +142,7 @@ def write_views(directory, *, now=None):
             write_json(name+".json",dict(metadata=metadata,data=decisions[key],personalized=False))
         (stage/"manifest.json").write_bytes(canonical(dict(metadata=metadata,sha256=manifest,
              unavailable={"effective_ownership":"No verified field EO feed",
-                          "personal_transfers":"Requires fresh authorized manager state",
-                          "differentials":"No selected canonical ranking rule"})))
+                          "personal_transfers":"Requires fresh authorized manager state"})))
         stage.rename(target)
     return manifest
 
