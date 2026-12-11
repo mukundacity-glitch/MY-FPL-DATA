@@ -5,6 +5,8 @@ on:
     paths:
       - 'fpl_vortex_core/**'
       - 'consumer/**'
+      - 'independent_data/**'
+      - '.github/workflows/refresh-independent-data.yml'
       - 'configs/**'
       - 'tests/**'
       - '.github/workflows/verify-consolidated-engine.yml'
@@ -30,6 +32,10 @@ jobs:
         run: |
           python -m unittest discover -s fpl_vortex_core/tests -v
           python -m unittest discover -s consumer -p 'test_*.py' -v
+      - name: Verify independent archive compatibility
+        run: |
+          python -m pip install -r independent_data/requirements.txt
+          python -m unittest discover -s independent_data -v
       - name: Verify immutable historical test fixture
         run: echo '4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707  fpl_vortex_core/tests/fixtures/independent_archive_4a18831.json.gz' | sha256sum --check
       - name: Verify archived full-season and gameweek planning bytes
