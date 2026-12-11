@@ -121,6 +121,20 @@ jobs:
         with:
           name: vortex-forecast-edition
           path: ${{ runner.temp }}/forecast-edition
+      - name: Stage validated current forecast for Contents-only consumers
+        run: |
+          python - <<'PY'
+          import gzip, json, os, shutil
+          from pathlib import Path
+          from consumer.verify_forecast import validate
+          source = Path(os.environ['RUNNER_TEMP']) / 'forecast-edition'
+          validate(source)
+          dest = Path('exports/topic3_current')
+          dest.mkdir(parents=True, exist_ok=True)
+          raw = (source / 'current-predictions.json').read_bytes()
+          (dest / 'current-predictions.json.gz').write_bytes(gzip.compress(raw, mtime=0))
+          shutil.copyfile(source / 'receipt.json', dest / 'receipt.json')
+          PY
       - name: Archive selected forecast and evaluate completed gameweeks
         run: python consumer/evaluate_forecasts.py "$RUNNER_TEMP/forecast-edition"
       - name: Commit only forecast evaluation evidence
@@ -129,7 +143,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for path in forecast_archive/selected forecast_archive/settlements reports/forecast_evaluation; do
+          for path in forecast_archive/selected forecast_archive/settlements reports/forecast_evaluation exports/topic3_current; do
             if [[ -d "$path" ]]; then git add -- "$path"; fi
           done
           if git diff --cached --quiet; then exit 0; fi
