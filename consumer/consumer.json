@@ -109,5 +109,18 @@
       "lineups",
       "lineup_picks"
     ]
+  },
+  "day3_assets": {
+    "version": 1,
+    "resolver": "consumer/day3_assets.py",
+    "cdn_namespace": "premierleague25",
+    "namespace_basis": "Current FPL web-client asset namespace observed 2026-11-30; live validation required before release",
+    "required_player_fields": [
+      "cutout",
+      "crest"
+    ],
+    "cache_policy": "Season-specific; refresh from official live feed; fail closed on invalid/missing assets",
+    "asset_output": "assets/day3/live",
+    "production_release_enabled": false
   }
 }
