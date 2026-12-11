@@ -15,6 +15,7 @@ on:
       - 'fpl_vortex_core/src/**'
       - 'fpl_vortex_core/pyproject.toml'
       - 'consumer/verify_forecast.py'
+      - 'consumer/metric_exports.py'
       - 'configs/**'
 permissions:
   contents: read
@@ -37,7 +38,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -e './fpl_vortex_core[fdr,incumbent]'
+      - run: python -m pip install -e './fpl_vortex_core[fdr,incumbent,parquet]'
       - uses: actions/checkout@v4
         with:
           repository: olbauday/FPL-Core-Insights
@@ -91,6 +92,8 @@ jobs:
           PY
       - name: Validate complete forecast tables and generic decision coverage
         run: python consumer/verify_forecast.py "$RUNNER_TEMP/forecast-edition"
+      - name: Export canonical metric views
+        run: python consumer/metric_exports.py "$RUNNER_TEMP/forecast-edition"
       - uses: actions/upload-artifact@v4
         with:
           name: vortex-forecast-edition
