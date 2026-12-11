@@ -29,7 +29,7 @@ The shared source for FPL Vortex player and club stats, fixture-model research, 
 | --- | --- | --- |
 | **Player data** | [Player field audit](reports/player_table_field_audit.md) · catalog ID `players` | Official FPL stats, minutes, xG/xA, DEFCON, prices, ownership and availability. Check the snapshot date and field coverage. |
 | **Club data** | [Club field guide](reports/team_statistics_content.md) · `clubs` | JSON and CSV for all, home and away splits. Use complete observed fields; keep research projections separate. |
-| **VORTEX FDR and fixture forecasts** | [FDR model notes](fpl_vortex_core/docs/fdr_shadow_status.md) · `fixtures_research` | VORTEX fixture difficulty is separate from official FPL ratings and bookmaker odds. This catalog export is for private review, not a replacement for your approved forecasts. |
+| **Current predictions and FDR** | [Live forecast](https://github.com/mukundacity-glitch/MY-FPL-DATA/actions/workflows/live-math-forecast.yml) · `metrics/` | The selected, validated private forecast edition. Use the named metric exports, not the older research product. |
 | **Workbook views** | [Workbook field guide](reports/analytics_workbook_parity.md) · `workbook_review` | Private review only. Some views are blocked; never substitute a guess. |
 | **4K design, fonts and colors** | [Premium 4K v2](design_system/premium_4k/README.md) · [rendering instructions](design_system/premium_4k/USAGE.md) | Pin the whole graphics folder for native 3840 × 2160 landscape slides. Existing 8K and portrait profiles are separate. |
 | **Existing workbook and graphics** | [Workbook](output/FPL-Vortex.xlsx) · [Graphics and captions](output/Graphics/) | Generated output from the original workflow. Check freshness before reusing it; these are not the shared data interface. |
@@ -49,12 +49,12 @@ The data reader resolves the catalog's export branch once per run. It doesn't wr
 
 - **For content:** Read `players` and complete observed fields in `clubs` with the shared 4K profile.
 - **For private review:** `fixtures_research` and `workbook_review` require explicit opt-in.
-- **Not released by this connection:** fresh selected V3 predictions, complete V3 decision exports, and live bookmaker odds. Continue using your existing approved prediction source until a replacement is validated.
+- **Current mathematical outputs:** use `consumer/current.py` and the verified live forecast artifact. The live edition is private and validated; it does not authorize downstream publishing or establish historical superiority. Live bookmaker odds, exact global EO and verified personal transfer inputs are not provided.
 - Repo access is private. Read access and the connection guide don't grant permission to republish third-party material or activate a downstream workflow.
 
 ## Browse the model and archive
 
-The master engine source, historical evidence, and dated V3 planning archives are consolidated in this tree. The existing export branch remains temporarily available for compatibility with pinned downstream readers. The research forecasts remain labeled research; this source consolidation does not activate a new production model.
+The current mathematical source is `fpl_vortex_core/` on `main`. Dated forecasts and copied older mathematics are historical evidence, not alternative current outputs. The old observation branch remains temporarily available for compatible readers. See the consolidation status for specific deletion blockers.
 
 - [Shared mathematics contract](fpl_vortex_core/docs/shared_math_contract.md) and [engine layout](fpl_vortex_core/docs/master_layout.md)
 - [Model registry](configs/model_registry.yaml), [season scoring rules](configs/season_rules.yaml), and [narration settings](configs/voice_narration.yaml)
@@ -67,4 +67,4 @@ For maintainers only: [original analytics operations, authorization, and deliver
 
 ## Consolidation
 
-See [consolidation status](docs/ONE_FPL_DATA_CONSOLIDATION.md) for the retained model baseline, historical V3 archives, and remaining live calculation requirements.
+See [consolidation status](docs/ONE_FPL_DATA_CONSOLIDATION.md) for the active engine, historical evidence and conditional retirement checklist.
