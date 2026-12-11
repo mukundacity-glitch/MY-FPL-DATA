@@ -1,5 +1,5 @@
 import unittest
-from metric_exports import metric_views
+from metric_exports import metric_views, ranked_points, FIXTURE
 
 class MetricViewsTests(unittest.TestCase):
     def test_exact_views_and_nulls(self):
@@ -14,7 +14,7 @@ class MetricViewsTests(unittest.TestCase):
                          f"overall_fdr_{side}":3,f"{side}_clean_sheet_probability":.3,
                          f"model_lambda_{side}":1.4})
         doc={"tables":{"player_gameweek":weekly,"player_fixture":[dict(player_id=4,fixture_id=1,
-            gameweek=15,defcon_points=.6)],"team_fixture":[team],"player_horizon":[{"player_id":4}]}}
+            gameweek=15,**{field:.6 for field,_ in FIXTURE.values()})],"team_fixture":[team],"player_horizon":[{"player_id":4}]},"roster":[{"player_id":4,"ownership_percent":4.2}]}
         views={name:(unit,rows) for name,unit,rows in metric_views(doc)}
         self.assertEqual(views["xpts"][1][0]["value"],5.2)
         self.assertAlmostEqual(views["xgi"][1][0]["value"],.6)
@@ -22,7 +22,10 @@ class MetricViewsTests(unittest.TestCase):
         self.assertEqual(views["fdr"][1][0]["overall_fdr"],3)
         self.assertEqual(views["fdr"][1][1]["opponent_id"],1)
         self.assertEqual(views["defcon"][1][0]["value"],.6)
-        self.assertEqual(len(views),12)
+        self.assertEqual(len(views),22)
+        self.assertEqual(views["differentials"][1][0]["rank"],1)
+        self.assertIsNone(views["captaincy"][1][1]["rank"])
+        self.assertEqual(views["defcon_probability"][1][0]["value"],.6)
     def test_missing_metric_not_invented(self):
         with self.assertRaises(KeyError):
             list(metric_views({"tables":{"player_gameweek":[{"player_id":1,"gameweek":1,"coverage":"complete"}]}}))
@@ -39,7 +42,9 @@ class MetricViewsTests(unittest.TestCase):
         try:
             row=case.doc["tables"]["player_gameweek"][0]
             row.update(expected_goals=.4,expected_assists=.2,start_any_probability=.9)
-            case.doc["tables"]["player_fixture"][0]["defcon_points"]=.6
+            case.doc["tables"]["player_fixture"][0].update({field:.6 for field,_ in FIXTURE.values()})
+            for player in case.doc["roster"]:
+                player["ownership_percent"]=4.2
             case.doc["decisions"]["picks"]=[{}]
             case.write()
             receipt_path=case.root/"receipt.json"
@@ -47,7 +52,7 @@ class MetricViewsTests(unittest.TestCase):
             receipt.update(engine_commit="a"*40,run_id="1",run_attempt="1")
             receipt_path.write_text(json.dumps(receipt))
             hashes=write_views(case.root,now=case.now)
-            self.assertEqual(len(hashes),40)
+            self.assertEqual(len(hashes),70)
             directory=case.root/"metrics"
             manifest=json.loads((directory/"manifest.json").read_bytes())
             self.assertEqual(manifest["sha256"],hashes)
@@ -60,3 +65,13 @@ class MetricViewsTests(unittest.TestCase):
                 write_views(case.root,now=case.now)
         finally:
             case.doCleanups()
+
+    def test_rank_ownership_and_blanks(self):
+        roster=[{"player_id":1,"ownership_percent":10.0},{"player_id":2,"ownership_percent":9.9},
+                {"player_id":3,"ownership_percent":0.2}]
+        weekly=[dict(player_id=i,gameweek=15,coverage="complete" if i<3 else "pending",
+                     analytical_xpts=float(10-i),expected_minutes=80) for i in (1,2,3)]
+        ranked=ranked_points(weekly,roster,differential=True)
+        self.assertEqual([r["player_id"] for r in ranked],[2,3])
+        self.assertEqual([r["rank"] for r in ranked],[1,None])
+        self.assertEqual([r["rank"] for r in ranked_points(weekly,roster)],[1,2,None])
