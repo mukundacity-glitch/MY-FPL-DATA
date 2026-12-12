@@ -44,3 +44,12 @@ Run `python -m unittest discover -s fpl_vortex_core/tests -p test_private_planni
 after installing the package, followed by the full existing suite. No
 downstream changes, workflow activation or automatic publishing are authorized
 by this staging interface.
+
+The local `consumer/plan_manager.py` CLI validates the existing forecast receipt
+and accepts an externally verified manager state file. It writes a new private
+0600 output file; it does not authenticate or collect live manager state.
+Current-edition generic WC/FH squads are considered as candidates, not as
+personal-optimal drafts. The `consumer/compare_consumer_math.py` CLI compares
+declared normalized consumer rows and fields against the canonical edition,
+rejecting mismatched hashes, identity, duplicated rows and numeric differences.
+Full parity cannot be declared without actual downstream exports.

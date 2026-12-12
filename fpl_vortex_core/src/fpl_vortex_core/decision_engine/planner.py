@@ -169,17 +169,18 @@ def plan_routes(state, market, forecasts, *, weeks, chip_squads=None,
                     first = route[0] if route else step
                     key = (first["chip"],len(first["transfers"]),first["hit_points"])
                     candidate = (score+value-hits,nxt_owned,nxt_cash,nxt_ft,nxt_past,route+(step,))
-                    groups.setdefault(key,[]).append(candidate)
+                    group = groups.setdefault(key,{})
+                    identity = candidate[1:5]
+                    if identity not in group or candidate[0] > group[identity][0]:
+                        group[identity] = candidate
+                    if len(group) > 2*beam_width:
+                        retained = sorted(group.values(),key=lambda x:(-x[0],x[1],x[2]))[:beam_width]
+                        groups[key] = {x[1:5]: x for x in retained}
                     considered += 1
         require(bool(groups),"No legal route")
         beams = []
         for group in groups.values():
-            best = {}
-            for row in group:
-                identity = row[1:5]
-                if identity not in best or row[0] > best[identity][0]:
-                    best[identity] = row
-            beams.extend(sorted(best.values(),key=lambda x:(-x[0],x[1],x[2]))[:beam_width])
+            beams.extend(sorted(group.values(),key=lambda x:(-x[0],x[1],x[2]))[:beam_width])
         counts.append(considered)
     results = {}
     for score,_,_,_,_,steps in beams:
