@@ -13,7 +13,10 @@
       "one canonical complete forecast edition"
     ],
     "scope": "bounded expected-points scenario search; no live account write",
-    "export_public": false
+    "export_public": false,
+    "cli": "consumer/plan_manager.py",
+    "authenticated_reader": "consumer/private_manager_state.py",
+    "personal_acquisition": "fpl_vortex_core.decision_engine.acquisition.acquire"
   },
   "rank": {
     "module": "fpl_vortex_core.decision_engine.rank_scenarios",
@@ -22,8 +25,11 @@
       "joint externally generated manager/field outcomes",
       "historical calibration before claiming probability"
     ],
-    "calibrated_probability": null
+    "calibrated_probability": null,
+    "shared_draw_scorer": "fpl_vortex_core.decision_engine.field_rank.simulate",
+    "calibration_diagnostics": "fpl_vortex_core.decision_engine.field_rank.assess_calibration"
   },
   "promotion": false,
-  "consumer_activation": false
+  "consumer_activation": false,
+  "parity_checker": "consumer/compare_consumer_math.py"
 }

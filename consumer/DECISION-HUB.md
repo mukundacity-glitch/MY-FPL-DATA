@@ -53,3 +53,29 @@ personal-optimal drafts. The `consumer/compare_consumer_math.py` CLI compares
 declared normalized consumer rows and fields against the canonical edition,
 rejecting mismatched hashes, identity, duplicated rows and numeric differences.
 Full parity cannot be declared without actual downstream exports.
+
+## Additional staged implementation
+
+The optional `--manager-id` CLI input reads authenticated current FPL state
+using the existing FPL_SESSION_COOKIE environment variable. It never writes
+to the account or falls back to public deadline state. It refuses current
+transfer commitments, active chips, stale official prices/availability or
+inconsistent chip history. Private manager state and credentials are never
+included in public exports. `--personal-acquisition` adds per-round candidate
+WC/FH squads using a MILP against the initial personal liquidation budget
+and canonical xPts, with independent legal XI checks. Future acquisitions
+are fixed-price initial-state candidates, not a joint global optimization.
+
+`decision_engine.field_rank.simulate` scores every route and competing
+trajectory with the same supplied joint player outcome draw, including legal
+auto-substitution, captain fallback, hits and chips. It returns conditional
+rank intervals and points percentiles. No field trajectories or joint
+scenario distribution are fabricated. `assess_calibration` reports Brier,
+log loss and reliability bins from independently supplied prior forecast
+and subsequent settlement cases. Verified representative field data, joint
+outcome generator and held-out calibration remain outstanding. These
+interfaces must not be presented as calibrated rank chances.
+
+The existing live forecast publication and shadow-only promotion policy
+remain unchanged. New modules require targeted and full test execution
+before merging or activation. No real manager state is committed.

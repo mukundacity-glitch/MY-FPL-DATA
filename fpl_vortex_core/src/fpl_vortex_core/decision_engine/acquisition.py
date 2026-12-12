@@ -73,7 +73,9 @@ def acquire(state, market, forecasts, *, weeks, solver_seconds=15):
     require(legal(squad,market) and used<=budget,"Solver returned illegal acquisition")
     weekly=[lineup(squad,market,forecasts[g],None) for g in weeks]
     value=fsum(w[0] for w in weekly)
-    require(abs(value+float(result.fun))<1e-4,"Independent XI score differs from solver")
+    # A time-limited feasible incumbent may not have its best legal XI yet.
+    # Independent lineup enumeration may improve it but must never score less.
+    require(value+float(result.fun)>=-1e-4,"Independent XI score below solver")
     gap=getattr(result,"mip_gap",None)
     return dict(status="feasible",squad=squad,budget_tenths=budget,
                 liquidation_cost_tenths=used,net_xpts=value,solver_status=int(result.status),
