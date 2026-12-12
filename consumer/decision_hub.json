@@ -22,14 +22,20 @@
     "module": "fpl_vortex_core.decision_engine.rank_scenarios",
     "entrypoint": "conditional_top_rank",
     "requires": [
-      "joint externally generated manager/field outcomes",
-      "historical calibration before claiming probability"
+      "verified prior empirical fixture evidence",
+      "canonical forecast edition",
+      "representative field trajectories",
+      "held-out chronological rank evidence"
     ],
     "calibrated_probability": null,
     "shared_draw_scorer": "fpl_vortex_core.decision_engine.field_rank.simulate",
-    "calibration_diagnostics": "fpl_vortex_core.decision_engine.field_rank.assess_calibration"
+    "calibration_diagnostics": "fpl_vortex_core.decision_engine.field_rank.assess_calibration",
+    "outcome_generator": "fpl_vortex_core.decision_engine.correlated_outcomes.generate",
+    "calibrator": "fpl_vortex_core.decision_engine.rank_calibration.fit",
+    "evidence_collector": "consumer/capture_rank_evidence.py"
   },
   "promotion": false,
   "consumer_activation": false,
-  "parity_checker": "consumer/compare_consumer_math.py"
+  "parity_checker": "consumer/compare_consumer_math.py",
+  "independent_fdr_diagnostic": "consumer/compare_independent_fdr.py"
 }

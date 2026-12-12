@@ -79,3 +79,44 @@ interfaces must not be presented as calibrated rank chances.
 The existing live forecast publication and shadow-only promotion policy
 remain unchanged. New modules require targeted and full test execution
 before merging or activation. No real manager state is committed.
+
+## Correlated outcome generation and rank calibration (staged)
+
+The generator uses settled empirical conditional point/minute distributions,
+tilted to exactly match each canonical fixture's xPts and appearance/60+
+probabilities. Gaussian team/opponent/player factors generate correlated
+shared draws; the loadings are explicit research assumptions, not fitted
+correlations. It rejects missing empirical support and pending fixtures.
+`consumer/capture_rank_evidence.py` reads official settled fixture explanations
+with reconciled points and minutes and captures bounded official Overall
+standings samples. Store the outputs privately, outside the repository.
+Capture empirical evidence before the forecast edition that consumes it.
+No public manager IDs or prospective results are committed.
+`rank_calibration.fit` fits an isotonic map only on earlier settled cases
+and assesses Brier and log loss on a later untouched holdout with at least
+100 cases and ten target deadlines per split. No production promotion is
+permitted. A future probability needs representative field trajectories,
+genuinely point-in-time historical rank predictions and settlements; the
+current selected archive begins at GW15. Final-rank-selected historical
+samples are not representative pre-deadline cohorts and cannot be used to
+claim calibrated Top 10K odds without correcting selection and rules changes.
+
+### Read-only independent consumer audit
+
+- WC-FH successful run #48: no Actions artifact; production notebook output
+  is privately delivered via its existing workflow. No same-edition receipt
+  or normalized output was obtained. Numerical parity remains unverified.
+- FPL FDR successful run #85: artifact FPL-FDR-48722737297-1, independent
+  pipeline forecasts.json and original manifest contract. The pipeline
+  applies independent model selection, availability and market handling.
+  There is no canonical edition hash binding. `compare_independent_fdr.py`
+  can compare overlapping fixture-team values using original manifest
+  checksums, but explicitly does not certify parity across different editions.
+- Same-edition parity requires the existing strict
+  `compare_consumer_math.py` protocol with real canonical hashes and normalized
+  consumer rows. No downstream workflow or repo is modified here.
+
+Sources inspected: https://github.com/mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST/actions/runs/48921548222
+and https://github.com/mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST/actions/runs/48722737297.
+Potential historical research source: https://github.com/zakariae-boui/fpl-luck-or-skill
+(final-rank-stratified 2025/26 archive; not ingested or approved for calibration).
