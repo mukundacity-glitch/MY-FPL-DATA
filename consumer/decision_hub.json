@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "status": "research_staging_only",
+  "canonical_forecast": "exports/topic3_current/receipt.json",
+  "existing_metric_contract": "consumer/consumer.json",
+  "private_manager_planning": {
+    "module": "fpl_vortex_core.decision_engine.planner",
+    "entrypoint": "plan_routes",
+    "requires": [
+      "verified season and target GW",
+      "complete manager squad purchase prices and bank in tenths",
+      "verified free transfer count and chip history",
+      "one canonical complete forecast edition"
+    ],
+    "scope": "bounded expected-points scenario search; no live account write",
+    "export_public": false
+  },
+  "rank": {
+    "module": "fpl_vortex_core.decision_engine.rank_scenarios",
+    "entrypoint": "conditional_top_rank",
+    "requires": [
+      "joint externally generated manager/field outcomes",
+      "historical calibration before claiming probability"
+    ],
+    "calibrated_probability": null
+  },
+  "promotion": false,
+  "consumer_activation": false
+}
