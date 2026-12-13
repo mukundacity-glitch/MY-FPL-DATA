@@ -1,0 +1,75 @@
+name: MY-FPL-DATA private personal decisions
+on:
+  workflow_dispatch:
+    inputs:
+      forecast_run_id:
+        description: Successful MY-FPL-DATA live forecast run ID
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  recommend:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      FORECAST_RUN_ID: ${{ inputs.forecast_run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify source workflow run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$FORECAST_RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$FORECAST_RUN_ID" > "$RUNNER_TEMP/forecast-run.json"
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .head_repository.full_name == $repo and .head_branch == "main" and
+            .path == ".github/workflows/live-math-forecast.yml" and .conclusion == "success"
+          ' "$RUNNER_TEMP/forecast-run.json" >/dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          name: vortex-forecast-edition
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.forecast_run_id }}
+          path: ${{ runner.temp }}/source-edition
+      - name: Build private recommendation using the matching edition
+        env:
+          PERSONAL_SQUAD_JSON: ${{ secrets.PERSONAL_SQUAD_JSON }}
+          PYTHONPATH: fpl_vortex_core/src
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "$PERSONAL_SQUAD_JSON" ]; then
+            echo "::error::A current, manager-confirmed squad snapshot must be configured in this private repo."
+            exit 1
+          fi
+          state="$RUNNER_TEMP/personal-state.json"
+          trap 'rm -f -- "$state"' EXIT
+          printf '%s' "$PERSONAL_SQUAD_JSON" > "$state"
+          unset PERSONAL_SQUAD_JSON
+          src="$RUNNER_TEMP/source-edition"
+          receipt="$src/receipt.json"
+          jq -e --slurpfile run "$RUNNER_TEMP/forecast-run.json" '
+            .schema_version == 1 and
+            .scope == "verified_live_draft_no_consumer_activation" and
+            .run_id == ($run[0].id | tostring) and
+            .run_attempt == ($run[0].run_attempt | tostring) and
+            .engine_commit == $run[0].head_sha
+          ' "$receipt" >/dev/null
+          python -m fpl_vortex_core.publishing.personal_decisions             --edition "$src/current-predictions.json" --receipt "$receipt"             --forecast-sha256 "$(jq -er '.forecast_sha256' "$receipt")"             --state "$state" --output "$RUNNER_TEMP/personal-decisions.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vortex-private-personal-decisions
+          path: ${{ runner.temp }}/personal-decisions.json
+          if-no-files-found: error
+          retention-days: 3
