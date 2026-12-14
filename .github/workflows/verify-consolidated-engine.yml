@@ -45,7 +45,7 @@ jobs:
           f061f69de6db77ac3ce9a4ecee8871544d0c86d8cf56e0a0fc38693e869edcfc  consumer/planning/2026-27/GW15-dec08/FPL-Vortex-2026-27-GW15-V3-Dec08.zip
           EOF
   live-inputs:
-    if: github.event.repository.private && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'consolidation/one-fpl-data' || github.event.pull_request.head.ref == 'repair/phase1-coherent-live-inputs')
+    if: github.event.pull_request.head.repo.full_name == github.repository && ((github.event.repository.private && github.event.pull_request.head.ref == 'consolidation/one-fpl-data') || github.event.pull_request.head.ref == 'repair/phase1-coherent-live-inputs')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -70,6 +70,7 @@ jobs:
           python -m fpl_vortex_core.publishing.current_predictions --core-root original-core-data --output "$RUNNER_TEMP/current-predictions.json" --budget-tenths 1049 --wildcard-weeks 10
           python -c 'import json,os; d=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"current-predictions.json"))); w=d["decisions"]["generic_wildcard_draft"]; assert w["status"]=="ready" and w["budget_tenths"]==1049 and len(w["independent_weekly_xi_checks"])==min(10,39-d["metadata"]["start_gameweek"])'
       - uses: actions/upload-artifact@v4
+        if: github.event.repository.private
         with:
           name: current-predictions
           path: ${{ runner.temp }}/current-predictions.json
