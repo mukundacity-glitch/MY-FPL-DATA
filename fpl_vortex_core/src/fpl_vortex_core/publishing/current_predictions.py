@@ -72,6 +72,7 @@ def player_observations(src):
     teams={t["id"]:t for t in boot["teams"]}
     positions={p["id"]:p["singular_name_short"].replace("GKP","GK") for p in boot["element_types"]}
     official={p["id"]:p for p in boot["elements"]}
+    settled_roles={p["player_id"]:p for p in src["rows"]} if src.get("excluded_history_gameweeks") else {}
     roster=[]
     for p in official.values():
         pos=positions[p["element_type"]]
@@ -81,7 +82,8 @@ def player_observations(src):
             team_name=teams[p["team"]]["name"],player_name=p["web_name"],position=pos,
             price=p["now_cost"]/10,ownership_percent=float(p["selected_by_percent"]),
             status=p["status"],chance_of_playing_next_round=p["chance_of_playing_next_round"],
-            starts=p["starts"],minutes=p["minutes"],
+            starts=settled_roles[p["id"]]["season_starts"] if settled_roles else p["starts"],
+            minutes=settled_roles[p["id"]]["season_minutes"] if settled_roles else p["minutes"],
             **{k:p.get(k) for k in ("penalties_order","direct_freekicks_order","corners_and_indirect_freekicks_order")}))
     season=src["day3_bps"]["season"]
     fixtures={f["id"]:f for f in src["official_fixtures"]}
@@ -267,7 +269,12 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
     if subprocess.check_output(["git","-C",str(core_root),"status","--porcelain"],text=True).strip():
         raise ValueError("Provider checkout is modified")
     src=capture_role_inputs(include_recent_minutes=True,include_bps_history=True,
-        include_phase10_availability=True,include_raw_observations=True)
+        include_phase10_availability=True,include_raw_observations=True,
+        allow_pending_history=True)
+    if not src["history_gws"]:
+        raise ValueError("No verified settled history available for the selected model")
+    if src["excluded_history_gameweeks"]:
+        print("Pending history excluded from model training:", src["excluded_history_gameweeks"], flush=True)
     boot,fixtures=src["bootstrap"],src["official_fixtures"]
     gw=src["target_gw"]
     if target_gw is not None and target_gw!=gw:
@@ -318,11 +325,15 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
         row["analytical_xpts"]=row["fixture_expected_points"]
     return dict(metadata=dict(season=season,start_gameweek=gw,through_gameweek=38,
         review_gameweek=max(src["history_gws"]),target_deadline=src["deadline"],calculated_at=src["cutoff"],
+        settled_history_gameweeks=src["history_gws"],
+        excluded_history_gameweeks=src["excluded_history_gameweeks"],
+        excluded_history_fixture_ids=src["excluded_history_fixture_ids"],
         selected_math=PROFILE,provider_commit=source_commit,official_source_sha256=src["source_sha256"],
         excluded_red_card_matches=excluded,scope="fresh_draft_forecast_no_model_promotion",
         limitations=["Prior season initializes team strength only; player features use current season.",
                      "Matches with unavailable red-card timing excluded from team process fit.",
-                     "No future availability or transfer claims."]),
+                     "No future availability or transfer claims.",
+                     "Incomplete gameweeks are excluded from settled model training; live roster availability and prices remain current."]),
         tables=tables,pending_fixtures=forecasts["team_forecasts"]["pending_fixtures"],
         review_player_outcomes=review,roster=roster,teams=boot["teams"],
         decisions=decisions,player_history=gws)

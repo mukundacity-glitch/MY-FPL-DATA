@@ -4,11 +4,8 @@ No notebook execution, credential access, publishing, or writeback.
 """
 from __future__ import annotations
 from typing import Any
-from datetime import datetime,timezone,timedelta
-from email.utils import parsedate_to_datetime
+from datetime import datetime,timezone
 import re
-import time
-from urllib.request import Request,urlopen
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import math
@@ -171,8 +168,21 @@ def _describe_fixtures(fixtures: list[dict[str, Any]], bootstrap: dict[str, Any]
     return "; ".join(_describe_fixture_status(row, bootstrap) for row in fixtures)
 
 
+def _pending_prior_gameweeks(fixtures, next_gw, score_locked):
+    """Exclude a whole mixed-status GW: event totals cannot be split safely."""
+    prior = [row for row in fixtures if row.get("event") is not None
+             and int(row["event"]) < next_gw]
+    observed = {int(row["event"]) for row in prior if row.get("started")
+                or _fixture_verified_final(row, score_locked)}
+    return {int(row["event"]) for row in prior
+            if int(row["event"]) in observed
+            and (int(row["event"]) not in score_locked
+                 or not _fixture_verified_final(row, score_locked))}
+
+
 def build_evidence(bootstrap: dict[str, Any], fixtures: list[dict[str, Any]],
-                   live_events: dict[int, dict[str, Any]], cutoff: str) -> dict[str, Any]:
+                   live_events: dict[int, dict[str, Any]], cutoff: str, *,
+                   pending_live_events: dict[int, dict[str, Any]] | None = None) -> dict[str, Any]:
     # The notebook uses model-only FDR. Keep official fixture identity and
     # results, but leave the official difficulty fields out of model state.
     fixtures = [{key: value for key, value in row.items() if key not in OFFICIAL_DIFFICULTY_FIELDS}
@@ -189,11 +199,20 @@ def build_evidence(bootstrap: dict[str, Any], fixtures: list[dict[str, Any]],
     score_locked = _score_locked_gameweeks(bootstrap)
     completed = _completed_prior_fixtures(fixtures, next_gw, score_locked)
     unfinished = _unfinished_prior_fixtures(fixtures, next_gw, score_locked)
-    if unfinished:
-        raise RuntimeError(
-            "An earlier Gameweek fixture is not verified final: "
-            + _describe_fixtures(unfinished, bootstrap)
-        )
+    # Strict callers retain their existing rejection behavior. The live
+    # forecast caller explicitly supplies separately captured pending events.
+    pending_gws = set()
+    if pending_live_events is None:
+        if unfinished:
+            raise RuntimeError(
+                "An earlier Gameweek fixture is not verified final: "
+                + _describe_fixtures(unfinished, bootstrap)
+            )
+    else:
+        pending_gws = _pending_prior_gameweeks(fixtures, next_gw, score_locked)
+        if set(pending_live_events) != pending_gws:
+            raise RuntimeError("Pending event history does not cover excluded gameweeks")
+        completed = [row for row in completed if int(row["event"]) not in pending_gws]
     history_gws = sorted({int(row["event"]) for row in completed})
     if set(history_gws) != set(live_events):
         raise RuntimeError("Official event history does not cover the completed fixture set")
@@ -223,6 +242,23 @@ def build_evidence(bootstrap: dict[str, Any], fixtures: list[dict[str, Any]],
             if not math.isclose(explained_minutes, minutes, abs_tol=1e-6):
                 raise RuntimeError(f"Player {player_id} GW{gameweek}: minutes do not reconcile")
             event_totals[player_id].append({"gameweek": gameweek, "minutes": minutes, "dc": actions, "starts": starts})
+    # Use pending event aggregates only to reconcile live bootstrap totals.
+    # Never pass their fixture lines, BPS, minutes or DC into settled training.
+    pending_totals = {pid: {"minutes": 0.0, "dc": 0.0, "starts": 0.0} for pid in master}
+    for gameweek, event in (pending_live_events or {}).items():
+        elements = event.get("elements")
+        if not isinstance(elements, list) or not elements:
+            raise RuntimeError(f"Missing pending GW{gameweek} player evidence")
+        seen = set()
+        for element in elements:
+            player_id = int(element["id"])
+            if player_id in seen:
+                raise RuntimeError(f"Duplicate pending player {player_id} in GW{gameweek}")
+            seen.add(player_id)
+            if player_id not in master:
+                continue
+            for key, field in (("minutes", "minutes"), ("dc", "defensive_contribution"), ("starts", "starts")):
+                pending_totals[player_id][key] += number(element["stats"].get(field), f"pending {field}")
     output: dict[int, dict[str, Any]] = {}
     for player_id, player in master.items():
         team_id = int(player["team"])
@@ -231,10 +267,14 @@ def build_evidence(bootstrap: dict[str, Any], fixtures: list[dict[str, Any]],
         totals = event_totals[player_id]
         minutes = sum(row["minutes"] for row in totals)
         actions = sum(row["dc"] for row in totals)
-        if not math.isclose(minutes, number(player.get("minutes"), "season minutes"), abs_tol=1e-6):
+        starts = sum(row["starts"] for row in totals)
+        pending = pending_totals[player_id]
+        if not math.isclose(minutes + pending["minutes"], number(player.get("minutes"), "season minutes"), abs_tol=1e-6):
             raise RuntimeError(f"Player {player_id}: bootstrap/history season minutes conflict")
-        if not math.isclose(actions, number(player.get("defensive_contribution"), "season DC"), abs_tol=1e-6):
+        if not math.isclose(actions + pending["dc"], number(player.get("defensive_contribution"), "season DC"), abs_tol=1e-6):
             raise RuntimeError(f"Player {player_id}: bootstrap/history DC conflict")
+        if pending_gws and not math.isclose(starts + pending["starts"], number(player.get("starts"), "season starts"), abs_tol=1e-6):
+            raise RuntimeError(f"Player {player_id}: bootstrap/history starts conflict")
         appearances = sum(row["minutes"] > 0 for row in observations[player_id])
         matches = sorted([row for row in completed if team_id in (int(row["team_h"]), int(row["team_a"]))],
                          key=lambda row: (str(row.get("kickoff_time") or ""), int(row["id"])))
@@ -274,7 +314,7 @@ def build_evidence(bootstrap: dict[str, Any], fixtures: list[dict[str, Any]],
             "name": (str(player.get("first_name", "")) + " " + str(player.get("second_name", ""))).strip() or str(player["web_name"]),
             "team_id": team_id, "team_name": str(teams[team_id]["name"]),
             "position": positions[int(player["element_type"])], "price": number(player["now_cost"], "price") / 10,
-            "minutes": minutes, "actions": actions, "appearances": appearances,
+            "minutes": minutes, "actions": actions, "starts": starts, "appearances": appearances,
             "average_minutes": minutes / appearances if appearances else None,
             "rate90": actions * 90 / minutes if minutes else None,
             "hits": sum(row["dc_hit"] for row in observations[player_id]),
@@ -287,12 +327,15 @@ def build_evidence(bootstrap: dict[str, Any], fixtures: list[dict[str, Any]],
     source_state = material_state(bootstrap, fixtures)
     snapshot = {
         "version": VERSION, "cutoff": cutoff, "next_gw": next_gw, "deadline": target["deadline_time"],
-        "history_gameweeks": history_gws, "players": output, "teams": teams, "fixtures": fixtures,
+        "history_gameweeks": history_gws, "excluded_history_gameweeks": sorted(pending_gws),
+        "excluded_history_fixture_ids": sorted(int(f["id"]) for f in fixtures
+            if f.get("event") in pending_gws),
+        "players": output, "teams": teams, "fixtures": fixtures,
         "event_ids": [int(event["id"]) for event in bootstrap["events"]],
         "source_hash": digest(source_state),
         "source_section_hashes": {name: digest(rows) for name, rows in source_state.items()},
         "sources": [API_ROOT + "/bootstrap-static/", API_ROOT + "/fixtures/"]
-                   + [API_ROOT + f"/event/{gameweek}/live/" for gameweek in history_gws],
+                   + [API_ROOT + f"/event/{gameweek}/live/" for gameweek in sorted(set(history_gws) | pending_gws)],
         "rules_source": RULE_SOURCE, "projection_method": "Current-season DC/90 times recency-weighted official fixture minutes; Poisson threshold per fixture. Uncalibrated independent estimate.",
     }
     return snapshot
@@ -309,27 +352,18 @@ def live_role(snapshot: dict[str, Any], player_id: int) -> dict[str, float]:
             "sample": len(player["recent_minutes"])}
 
 def fetch_uncached(route):
-    """Read only the allowlisted official endpoint, asking for a fresh response.
-    A cache-busting GET does not waive Date/Age, redirect or size checks."""
+    """Read fresh official observations with the shared transport."""
     if route not in ('bootstrap-static/','fixtures/') and not re.fullmatch(r'event/(?:[1-9]|[12][0-9]|3[0-8])/live/',route):
         raise ValueError('unapproved official source route')
-    url=API_ROOT+'/'+route+'?_vortex='+str(time.time_ns())
-    request=Request(url,headers={'Cache-Control':'no-cache','Pragma':'no-cache','User-Agent':'FPL Vortex shadow research'})
-    with urlopen(request,timeout=25) as response:
-        if response.geturl()!=url:raise ValueError('unexpected official redirect')
-        raw=response.read(8_000_001);now=datetime.now(timezone.utc)
-        date=parsedate_to_datetime(response.headers['Date']);age=int(response.headers.get('Age','0'))
-        if not 0<=age<=1800 or not -60<=(now-date).total_seconds()<=1800:
-            raise ValueError('stale official header: '+route)
-    return raw,now,min(date,now-timedelta(seconds=age))
+    return fetch(route, timeout=25, cache_bust=True)
 
 
-def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False, include_bps_history=False, include_phase10_availability=False, include_raw_observations=False):
+def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False, include_bps_history=False, include_phase10_availability=False, include_raw_observations=False, allow_pending_history=False):
     """Brackets complete settled official history with two rounds of fresh reads.
     Return only role/availability/DEFCON evidence. These are not final forecast
     features: rates and BPS, prior/context and phase-10 adjustments remain separate.
     """
-    if any(type(flag) is not bool for flag in (include_recent_minutes, include_bps_history, include_phase10_availability, include_raw_observations)):
+    if any(type(flag) is not bool for flag in (include_recent_minutes, include_bps_history, include_phase10_availability, include_raw_observations, allow_pending_history)):
         raise ValueError("Expected a boolean history selection")
     def source(route):
         value=load(route)
@@ -342,9 +376,12 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
     start=clock()
     rounds,target=coherent_schedule(boot,fix,observed=start)
     if target is None:raise ValueError('no future GW')
-    history=sorted({x['event'] for x in _completed_prior_fixtures(fix,target,_score_locked_gameweeks(boot))})
+    locked=_score_locked_gameweeks(boot)
+    pending=_pending_prior_gameweeks(fix,target,locked) if allow_pending_history else set()
+    history=sorted({x['event'] for x in _completed_prior_fixtures(fix,target,locked)}-pending)
     routes=[f'event/{gw}/live/' for gw in history]
-    before.update(gather(routes))
+    pending_routes={gw:f'event/{gw}/live/' for gw in sorted(pending)}
+    before.update(gather(routes+list(pending_routes.values())))
     after=gather(tuple(before))
     # Public transfer counters may tick without changing selected mathematical inputs.
     def material(pair):
@@ -353,7 +390,7 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
         return (material_state(b,f), b['teams'], b['element_types'],
                 [(e['id'],e.get('now_cost'),e.get('web_name'),e.get('news_added')) for e in b['elements']],
                 [(e['id'],e.get('is_next')) for e in b['events']])
-    if material(before)!=material(after) or any(before[k][3]!=after[k][3] for k in routes):
+    if material(before)!=material(after) or any(before[k][3]!=after[k][3] for k in routes+list(pending_routes.values())):
         raise ValueError('official source changed during player evidence capture')
     now=clock()
     if not start<=now<datetime.fromisoformat(rounds[target]['deadline_time'].replace('Z','+00:00')):
@@ -361,7 +398,8 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
     all_times=[x[2] for batch in (before,after) for x in batch.values()]
     if max(all_times)-min(all_times)>MAX_PAIR_SKEW or now-min(all_times)>MAX_SOURCE_AGE:
         raise ValueError('incoherent source windows')
-    snapshot=build_evidence(boot,fix,{g:before[k][0] for g,k in zip(history,routes)},now.isoformat())
+    snapshot=build_evidence(boot,fix,{g:before[k][0] for g,k in zip(history,routes)},now.isoformat(),
+        pending_live_events={g:before[k][0] for g,k in pending_routes.items()} if allow_pending_history else None)
     model_availability = {}
     if include_phase10_availability:
         from ..adapters.day3_phase10_availability import inputs as availability_inputs
@@ -373,7 +411,7 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
         try: role=live_role(snapshot,pid)
         except RuntimeError: role=None
         rows.append({'player_id':pid,'player_code':p['player_code'],'team_id':p['team_id'],'position':p['position'],
-            'role':role,'season_minutes':p['minutes'],'season_dc':p['actions'],'dc_per90':p['rate90'],
+            'role':role,'season_minutes':p['minutes'],'season_dc':p['actions'],'season_starts':p['starts'],'dc_per90':p['rate90'],
             'availability':p['availability'],'availability_reason':p['availability_reason']})
         if include_phase10_availability:
             original = model_availability[pid]
@@ -405,7 +443,7 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
              "away_code": snapshot["teams"][f["team_a"]]["code"],
              "kickoff_time": f["kickoff_time"],
              "home_score": f["team_h_score"], "away_score": f["team_a_score"]}
-            for f in _completed_prior_fixtures(fix, target, _score_locked_gameweeks(boot))
+            for f in _completed_prior_fixtures(fix, target, locked) if f['event'] in history
         ]
     if include_bps_history:
         from ..adapters.day3_bps import FIELDS
@@ -425,5 +463,8 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
         fixture_feature_input["settled_events"] = {g:before[k][0] for g,k in zip(history,routes)}
     return {'snapshot_id':digest({'utc':now.isoformat(),'hashes':{k:x[3] for k,x in before.items()}}),
         'target_gw':target,'deadline':snapshot['deadline'],'cutoff':now.isoformat(),
-        'source_sha256':{k:x[3] for k,x in before.items()},'history_gws':history,'stage':'OFFICIAL_DAY3_ROLE_INPUTS_ONLY',
+        'source_sha256':{k:x[3] for k,x in before.items()},'history_gws':history,
+        'excluded_history_gameweeks':snapshot['excluded_history_gameweeks'],
+        'excluded_history_fixture_ids':snapshot['excluded_history_fixture_ids'],
+        'stage':'OFFICIAL_DAY3_ROLE_INPUTS_ONLY',
         'unknown_role_count':sum(r['role'] is None for r in rows),'rows':rows, **fixture_feature_input}
