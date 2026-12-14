@@ -1,15 +1,19 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T18:46:53.248887+00:00",
-  "through_gameweek": 14,
-  "next_gameweek": 15,
-  "verified_fixtures": 140,
-  "expected_fixtures": 140,
-  "source_commit": "4208ff65d04d9d1b7042aa8242c5a9a52092285b",
-  "sha256": "5c264a237218f59112bac961ba9e08f315f7aeaa7af4e38dbf4e98e0d90a4716",
+  "generated_at": "2026-12-14T17:16:24.446427+00:00",
+  "through_gameweek": 15,
+  "next_gameweek": 16,
+  "verified_fixtures": 149,
+  "expected_fixtures": 149,
+  "source_commit": "4c9061f059fe77e327163fa10f4736cca7c32bb7",
+  "sha256": "3c4b40064f1ef00a38ec415ac48874f952aa013c674e09e45202513cb9f52329",
   "provider_counts": {
-    "FPL-Core-Insights": 140
+    "FPL-Core-Insights": 149
   },
-  "model_computed_at": "2026-12-11T18:43:00.512392+00:00",
-  "complete": true
+  "model_computed_at": "2026-12-14T16:54:18.033794+00:00",
+  "complete": true,
+  "review_complete": false,
+  "pending_fixture_ids": [
+    146
+  ]
 }
