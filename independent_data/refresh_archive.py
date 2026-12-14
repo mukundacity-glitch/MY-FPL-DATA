@@ -8,6 +8,7 @@ import accuracy_core as core
 from refresh_data import refresh as official_refresh
 from player_data import FIELDS,sample_eo
 from vortex_forecast import fetch_model
+from archive_reader import review_period
 ROOT=Path(__file__).resolve().parent
 UPSTREAM='olbauday/FPL-Core-Insights'
 
@@ -24,7 +25,7 @@ def main(out=None):
     out=Path(out or ROOT/'archive');out.parent.mkdir(parents=True,exist_ok=True)
     snapshot=official_refresh(ROOT/'cache/official.json');boot=snapshot['bootstrap'];fixtures=snapshot['fixtures'];period=core.reporting_period(boot,fixtures)
     now=datetime.now(timezone.utc);future=[e for e in boot['events'] if datetime.fromisoformat(e['deadline_time'].replace('Z','+00:00'))>now];nxt=min(future,key=lambda e:e['deadline_time'])
-    if period['gameweek']!=nxt['id']-1:raise ValueError('Immediately previous whole gameweek unavailable; no older substitution')
+    period=review_period(period,fixtures,nxt['id']-1,snapshot['retrieved_at'])
     current=period['gameweek'];teams={t['id']:t for t in boot['teams']};bycode={t['code']:t for t in boot['teams']}
     commit=fetch(f'https://api.github.com/repos/{UPSTREAM}/commits/main').json()['sha'];base=f'https://raw.githubusercontent.com/{UPSTREAM}/{commit}/data/{period["season"].replace("–","-")}'
     # Repository uses YYYY-YYYY rather than the display-season YY suffix.
@@ -95,13 +96,13 @@ def main(out=None):
     bkeys=('id','code','team','element_type','web_name','first_name','second_name','now_cost','selected_by_percent','status','chance_of_playing_next_round')+fields
     slimboot={'elements':[{k:p.get(k) for k in bkeys} for p in boot['elements']],'teams':boot['teams'],'events':boot['events'],'element_types':boot['element_types']}
     slimlive={str(gw):{'elements':[{'id':r['id'],'stats':{k:r['stats'].get(k,0) for k in fields},'explain':r.get('explain',[])} for r in payload['elements']]} for gw,payload in live.items()}
-    slimfixtures=[{k:f.get(k) for k in ('id','event','team_h','team_a','team_h_score','team_a_score','kickoff_time','finished','finished_provisional','team_h_difficulty','team_a_difficulty','stats')} for f in fixtures]
-    archive={'schema_version':1,'generated_at':datetime.now(timezone.utc).isoformat(),'source_snapshot_at':snapshot['retrieved_at'],'through_gameweek':current,'next_gameweek':nxt['id'],'review_confirmed':bool(next(e for e in boot['events'] if e['id']==current).get('data_checked')),'period':core.period_metadata(period),'bootstrap':slimboot,'fixtures':slimfixtures,'live':slimlive,'timelines':archives,'game_state':state_rows,'eo':eo,'model':model,'model_receipt':model_receipt,'source_repository':UPSTREAM,'source_commit':commit,'runtime_provider_calls_required':False,'source_notes':'FPL-Core-Insights data credited to its maintainers. FPL authoritative for official statistics. FotMob/ESPN used only by ingestion to verify gaps; original provider provenance retained.'}
+    slimfixtures=[{k:f.get(k) for k in ('id','event','team_h','team_a','team_h_score','team_a_score','kickoff_time','finished','finished_provisional','started','team_h_difficulty','team_a_difficulty','stats')} for f in fixtures]
+    archive={'schema_version':1,'generated_at':datetime.now(timezone.utc).isoformat(),'source_snapshot_at':snapshot['retrieved_at'],'through_gameweek':current,'next_gameweek':nxt['id'],'review_confirmed':not period['provisional'] and not period['pending_fixture_ids'],'period':core.period_metadata(period),'bootstrap':slimboot,'fixtures':slimfixtures,'live':slimlive,'timelines':archives,'game_state':state_rows,'eo':eo,'model':model,'model_receipt':model_receipt,'source_repository':UPSTREAM,'source_commit':commit,'runtime_provider_calls_required':False,'source_notes':'FPL-Core-Insights data credited to its maintainers. FPL authoritative for official statistics. FotMob/ESPN used only by ingestion to verify gaps; original provider provenance retained.'}
     from archive_reader import validate
     validate(archive)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         temp=Path(tmp);payload=gzip.compress(json.dumps(archive,ensure_ascii=False,separators=(',',':')).encode(),mtime=0);(temp/'latest.json.gz').write_bytes(payload)
-        status={'schema_version':1,'generated_at':archive['generated_at'],'through_gameweek':current,'next_gameweek':nxt['id'],'verified_fixtures':len(archives),'expected_fixtures':len(period['fixtures']),'source_commit':commit,'sha256':hashlib.sha256(payload).hexdigest(),'provider_counts':dict(__import__('collections').Counter(a['provenance']['provider'] for a in archives)),'model_computed_at':model['computedAt'],'complete':True}
+        status={'schema_version':1,'generated_at':archive['generated_at'],'through_gameweek':current,'next_gameweek':nxt['id'],'verified_fixtures':len(archives),'expected_fixtures':len(period['fixtures']),'source_commit':commit,'sha256':hashlib.sha256(payload).hexdigest(),'provider_counts':dict(__import__('collections').Counter(a['provenance']['provider'] for a in archives)),'model_computed_at':model['computedAt'],'complete':True,'review_complete':not period['pending_fixture_ids'],'pending_fixture_ids':period['pending_fixture_ids']}
         if status['verified_fixtures']!=status['expected_fixtures']:raise ValueError('Incomplete coverage')
         (temp/'status.json').write_text(json.dumps(status,indent=2));
         with (temp/'game_state.csv').open('w') as f:
