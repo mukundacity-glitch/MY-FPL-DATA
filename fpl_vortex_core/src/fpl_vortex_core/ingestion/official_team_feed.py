@@ -6,7 +6,7 @@ import gzip
 from hashlib import sha256
 import json
 import re
-from time import sleep
+from time import sleep, time_ns
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -14,6 +14,16 @@ from .point_in_time import instant
 
 BASE = "https://fantasy.premierleague.com/api/"
 ROUTES = ("bootstrap-static/", "fixtures/")
+# Consistent public JSON request headers across the master engine.
+FPL_REQUEST_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-GB,en;q=0.9",
+    "Origin": "https://fantasy.premierleague.com",
+    "Referer": "https://fantasy.premierleague.com/",
+    "Cache-Control": "no-cache, no-store",
+    "Pragma": "no-cache",
+}
 FIXTURE_FIELDS = ("id", "event", "team_h", "team_a", "team_h_score", "team_a_score",
                   "kickoff_time", "finished", "started")
 
@@ -22,34 +32,52 @@ def _json_bytes(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
 
 
-def fetch(route, *, timeout=15, max_source_age=1800):
-    """Return actual fresh source bytes; retry only temporary failures of official GETs."""
+def fetch(route, *, timeout=15, max_source_age=1800, cache_bust=False):
+    """Read official bytes, enforce freshness and retry bounded transient GET failures."""
     if route not in ROUTES and not re.fullmatch(r"(?:event/(?:[1-9]|[12][0-9]|3[0-8])/live|element-summary/[1-9][0-9]{0,5})/",route):
         raise ValueError("Unsupported official FPL source")
-    request = Request(BASE + route, headers={"User-Agent": "FPL Vortex shadow research"})
     for attempt in range(3):
+        url = BASE + route + ("?_vortex=" + str(time_ns()) if cache_bust else "")
+        request = Request(url, headers=FPL_REQUEST_HEADERS)
         try:
             with urlopen(request, timeout=timeout) as response:
-                if response.geturl() != BASE + route:
-                    raise ValueError("Unexpected official FPL redirect")
+                if response.geturl() != url:
+                    raise ValueError("Unexpected official FPL redirect: " + route)
                 raw = response.read(8_000_001)
                 observed = datetime.now(timezone.utc)
                 origin = instant(parsedate_to_datetime(response.headers["Date"]).isoformat())
                 age = int(response.headers.get("Age", "0"))
             break
         except (URLError, TimeoutError, ConnectionResetError) as error:
+            delay = float(1 << attempt)
             if isinstance(error, HTTPError):
-                transient = error.code in (500, 502, 503, 504) and not (error.headers and error.headers.get("Retry-After"))
+                transient = error.code in (429, 500, 502, 503, 504)
+                retry = error.headers.get("Retry-After") if error.headers else None
+                if retry:
+                    try:
+                        delay = max(delay, float(retry))
+                    except ValueError:
+                        try:
+                            retry_at = parsedate_to_datetime(retry)
+                            if retry_at.tzinfo is None:
+                                retry_at = retry_at.replace(tzinfo=timezone.utc)
+                            delay = max(delay, (retry_at - datetime.now(timezone.utc)).total_seconds())
+                        except (TypeError, ValueError, OverflowError):
+                            pass
+                detail = "HTTP " + str(error.code)
             elif isinstance(error, URLError):
                 transient = isinstance(error.reason, (TimeoutError, ConnectionResetError))
+                detail = type(error.reason).__name__
             else:
                 transient = True
-            if not transient or attempt == 2:
-                raise
-            sleep(1 << attempt)
+                detail = type(error).__name__
+            if not transient or attempt == 2 or delay > 30:
+                # Route is allowlisted; retain the failure type without response bodies.
+                raise RuntimeError(f"Official FPL {route}: {detail} (attempt {attempt+1}/3)") from error
+            sleep(delay)
     if (not raw or len(raw) > 8_000_000 or not 0 <= age <= max_source_age
             or not -60 <= (observed-origin).total_seconds() <= max_source_age):
-        raise ValueError("Bad or stale official FPL source")
+        raise ValueError("Bad or stale official FPL source: " + route)
     source = min(origin, observed - timedelta(seconds=age))
     return raw, observed, source
 
