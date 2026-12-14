@@ -52,6 +52,6 @@ def fetch_model(gameweek,now,session=None,*,deadline=None):
         raise ValueError("Missing read-only MY-FPL-DATA Actions credential")
     with tempfile.TemporaryDirectory(prefix="fpl-canonical-") as tmp:
         out=Path(tmp)/"edition"
-        receipt=fetch_current(out,token=token,now=datetime.now(timezone.utc))
+        receipt=fetch_current(out,token=token)
         doc=json.loads((out/"current-predictions.json").read_bytes())
         return compatibility_view(doc,receipt,gameweek,deadline)

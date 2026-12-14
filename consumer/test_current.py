@@ -80,3 +80,19 @@ class CurrentTests(unittest.TestCase):
         (self.root/"metrics/xpts.json").write_text("{}")
         with self.assertRaisesRegex(ValueError,"checksum"):
             verify_metrics(self.root,self.receipt)
+
+    def test_live_clock_rechecks_deadline_after_download(self):
+        from datetime import datetime
+        from unittest.mock import patch
+        from verify_forecast import stamp
+        deadline=stamp(self.receipt["target_deadline"])
+        raw=self.archive()
+        output=self.root/"downloaded"
+        def get(path,token):
+            return {"workflow_runs":[self.run]} if "/workflows/" in path else {"artifacts":[self.artifact]}
+        with patch("current.datetime", wraps=datetime) as clock:
+            clock.now.side_effect=[self.case.now, self.case.now, deadline]
+            with self.assertRaisesRegex(ValueError,"Stale or post-deadline forecast after download"):
+                fetch_current(output,token="read-only",get_json=get,download=lambda *_:raw,
+                    target=lambda _:(self.receipt["season"],self.receipt["start_gameweek"],deadline))
+        self.assertFalse(output.exists())
