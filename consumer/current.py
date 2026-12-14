@@ -129,6 +129,7 @@ def fetch_current(output, *, token, now=None, get_json=github_json,
     output=Path(output)
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new output directory")
+    fixed_now = now  # Explicit clocks are retained for deterministic replay/tests.
     now=now or datetime.now(timezone.utc)
     season,gw,deadline=target(now)
     runs=get_json("/actions/workflows/"+WORKFLOW+"/runs?branch=main&status=success&per_page=1",token)["workflow_runs"]
@@ -148,11 +149,18 @@ def fetch_current(output, *, token, now=None, get_json=github_json,
         stage=Path(tmp)/"edition"
         stage.mkdir()
         safe_extract(raw,stage)
-        receipt=validate(stage,now=now,season=season,gameweek=gw,deadline=deadline)
+        receipt=validate(stage,now=fixed_now or datetime.now(timezone.utc),season=season,gameweek=gw,deadline=deadline)
         if (receipt["engine_commit"],str(receipt["run_id"]),str(receipt["run_attempt"]))!=(
                 run["head_sha"],str(run["id"]),str(run["run_attempt"])):
             raise ValueError("Forecast receipt does not match selected run")
         verify_metrics(stage,receipt)
+        # Download and metric validation may straddle an FPL deadline. Never
+        # activate an edition which expired while we were reading it.
+        from verify_forecast import MAX_AGE
+        checked_at = fixed_now or datetime.now(timezone.utc)
+        captured = stamp(receipt["calculated_at"])
+        if not captured <= checked_at < deadline or checked_at-captured > MAX_AGE:
+            raise ValueError("Stale or post-deadline forecast after download")
         if output.exists() or output.is_symlink():
             raise ValueError("Output appeared during download")
         stage.rename(output)

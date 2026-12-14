@@ -15,6 +15,8 @@ on:
       - 'fpl_vortex_core/src/**'
       - 'fpl_vortex_core/pyproject.toml'
       - 'consumer/verify_forecast.py'
+      - 'consumer/current.py'
+      - 'independent_data/vortex_forecast.py'
       - 'consumer/metric_exports.py'
       - 'consumer/evaluate_forecasts.py'
       - 'configs/**'
