@@ -176,7 +176,8 @@ def _pending_prior_gameweeks(fixtures, next_gw, score_locked):
                 or _fixture_verified_final(row, score_locked)}
     return {int(row["event"]) for row in prior
             if int(row["event"]) in observed
-            and not _fixture_verified_final(row, score_locked)}
+            and (int(row["event"]) not in score_locked
+                 or not _fixture_verified_final(row, score_locked))}
 
 
 def build_evidence(bootstrap: dict[str, Any], fixtures: list[dict[str, Any]],
