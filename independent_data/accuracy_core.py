@@ -123,6 +123,14 @@ def cumulative_player_bootstrap(boot: dict, period: dict, fields: tuple[str, ...
         url = f'https://fantasy.premierleague.com/api/event/{event_id}/live/'
         payload = get_json(url)
         games = [fixture for fixture in period['fixtures'] if fixture['event'] == event_id]
+        # Future review fixtures may have zero-value explain placeholders, but never include live statistics.
+        pending = set(period.get('pending_fixture_ids', ())) if event_id == period['gameweek'] else set()
+        if pending:
+            for record in payload['elements']:
+                for explanation in record.get('explain', []):
+                    if explanation['fixture'] in pending and any(float(item.get('value', 0)) != 0 or float(item.get('points', 0)) != 0 for item in explanation.get('stats', [])):
+                        raise ValueError('Pending review fixture has live player statistics')
+                record['explain'] = [e for e in record.get('explain', []) if e['fixture'] not in pending]
         _validate_event_statistics(payload, games, fields)
         return (event_id, payload)
     totals = {int(player['id']): {field: 0.0 for field in fields} for player in boot['elements']}
