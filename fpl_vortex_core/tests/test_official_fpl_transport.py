@@ -54,8 +54,10 @@ class OfficialTransportTests(unittest.TestCase):
     @patch("fpl_vortex_core.ingestion.official_team_feed.urlopen")
     def test_403_reports_status_without_retry(self, open_url, sleep):
         open_url.side_effect = HTTPError(BASE+"fixtures/",403,"forbidden",Message(),None)
-        with self.assertRaisesRegex(RuntimeError, "fixtures/: HTTP 403"):
+        with self.assertRaises(HTTPError) as failure:
             fetch("fixtures/")
+        self.assertEqual(failure.exception.code,403)
+        self.assertIn("fixtures/: HTTP 403", "\n".join(failure.exception.__notes__))
         sleep.assert_not_called()
         self.assertEqual(open_url.call_count,1)
 
