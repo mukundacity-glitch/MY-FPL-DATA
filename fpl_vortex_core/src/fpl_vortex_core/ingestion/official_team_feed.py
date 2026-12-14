@@ -73,7 +73,8 @@ def fetch(route, *, timeout=15, max_source_age=1800, cache_bust=False):
                 detail = type(error).__name__
             if not transient or attempt == 2 or delay > 30:
                 # Route is allowlisted; retain the failure type without response bodies.
-                raise RuntimeError(f"Official FPL {route}: {detail} (attempt {attempt+1}/3)") from error
+                error.add_note(f"Official FPL {route}: {detail} (attempt {attempt+1}/3)")
+                raise
             sleep(delay)
     if (not raw or len(raw) > 8_000_000 or not 0 <= age <= max_source_age
             or not -60 <= (observed-origin).total_seconds() <= max_source_age):
