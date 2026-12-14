@@ -90,3 +90,34 @@ class RoleEvidence(unittest.TestCase):
         self.assertEqual(snapshot["excluded_history_fixture_ids"],[3,4])
         self.assertEqual(snapshot["history_gameweeks"],[1])
         self.assertEqual(snapshot["players"][100]["minutes"],75)
+
+    def test_completed_but_unlocked_round_is_not_settled(self):
+        b,f,live,pending=self.pending_sample()
+        f[-1].update(finished=True)
+        snapshot=build_evidence(b,f,live,"2026-08-09T00:00:00Z",pending_live_events=pending)
+        self.assertEqual(snapshot["history_gameweeks"],[1])
+        self.assertEqual(snapshot["excluded_history_gameweeks"],[2])
+
+    def test_capture_pending_round_full_schedule(self):
+        import json
+        now=datetime(2026,8,9,tzinfo=timezone.utc)
+        b,f,live,pending=self.pending_sample()
+        b["events"]=[dict(id=i,deadline_time=(datetime(2026,8,1,11,tzinfo=timezone.utc)+timedelta(days=7*(i-1))).isoformat(),
+                          is_next=i==3,data_checked=i==1) for i in range(1,39)]
+        b["teams"]=[dict(id=i,code=i,name=str(i)) for i in range(1,21)]
+        f[1].update(team_h=2,team_a=1)
+        f.extend(dict(id=100*a+h,event=3+(a+h)%36,team_h=h,team_a=a,started=False,finished=False,
+                      kickoff_time=None) for a in range(1,21) for h in range(1,21)
+                 if h!=a and (h,a) not in ((1,2),(2,1)))
+        responses={"bootstrap-static/":b,"fixtures/":f,"event/1/live/":live[1],
+                   "event/2/live/":pending[2]}
+        def load(k):
+            return json.dumps(responses[k]).encode(),now,now
+        result=capture_role_inputs(load=load,clock=lambda:now,include_raw_observations=True,
+                                   allow_pending_history=True)
+        self.assertEqual(result["history_gws"],[1])
+        self.assertEqual(result["excluded_history_gameweeks"],[2])
+        self.assertEqual(set(result["settled_events"]),{1})
+        self.assertEqual(result["rows"][0]["season_minutes"],75)
+        self.assertEqual(result["rows"][0]["season_starts"],1)
+        self.assertIn("event/2/live/",result["source_sha256"])
