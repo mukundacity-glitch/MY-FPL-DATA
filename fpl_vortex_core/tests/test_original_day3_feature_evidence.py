@@ -49,3 +49,44 @@ class RoleEvidence(unittest.TestCase):
             if k=="bootstrap-static/" and calls.get(k):b["elements"][0]["now_cost"]+=1
             return load(k)
         with self.assertRaisesRegex(ValueError,'source changed'):capture_role_inputs(load=changed,clock=lambda:now)
+
+    def pending_sample(self):
+        b,f,live=self.sample()
+        b["events"].append(dict(id=3,deadline_time="2026-08-15T11:00:00Z",data_checked=False))
+        b["elements"][0].update(minutes=165,defensive_contribution=23,starts=2)
+        f.append(dict(id=3,event=2,team_h=1,team_a=2,kickoff_time="2026-08-08T14:00:00Z",
+                      started=True,finished=False,finished_provisional=True))
+        pending={2:{"elements":[dict(id=100,stats=dict(minutes=90,starts=1,defensive_contribution=12))]}}
+        return b,f,live,pending
+
+    def test_pending_round_excluded_but_reconciled(self):
+        b,f,live,pending=self.pending_sample()
+        cutoff="2026-08-09T00:00:00Z"
+        with self.assertRaisesRegex(RuntimeError,"not verified final"):
+            build_evidence(b,f,live,cutoff)
+        snapshot=build_evidence(b,f,live,cutoff,pending_live_events=pending)
+        self.assertEqual(snapshot["history_gameweeks"],[1])
+        self.assertEqual(snapshot["excluded_history_gameweeks"],[2])
+        self.assertEqual(snapshot["excluded_history_fixture_ids"],[3])
+        self.assertEqual(snapshot["players"][100]["minutes"],75)
+        self.assertEqual(snapshot["players"][100]["actions"],11)
+        self.assertEqual(snapshot["players"][100]["starts"],1)
+        self.assertEqual(live_role(snapshot,100),dict(mean=75,app=1,p60=1,start=1,sample=1))
+
+    def test_pending_missing_or_inconsistent_totals_fail_closed(self):
+        b,f,live,pending=self.pending_sample()
+        cutoff="2026-08-09T00:00:00Z"
+        with self.assertRaisesRegex(RuntimeError,"Pending event history"):
+            build_evidence(b,f,live,cutoff,pending_live_events={})
+        pending[2]["elements"][0]["stats"]["minutes"]=89
+        with self.assertRaisesRegex(RuntimeError,"season minutes conflict"):
+            build_evidence(b,f,live,cutoff,pending_live_events=pending)
+
+    def test_mixed_status_round_excluded_as_whole(self):
+        b,f,live,pending=self.pending_sample()
+        f.append(dict(id=4,event=2,team_h=2,team_a=1,kickoff_time="2026-08-10T14:00:00Z",
+                      started=True,finished=True))
+        snapshot=build_evidence(b,f,live,"2026-08-11T00:00:00Z",pending_live_events=pending)
+        self.assertEqual(snapshot["excluded_history_fixture_ids"],[3,4])
+        self.assertEqual(snapshot["history_gameweeks"],[1])
+        self.assertEqual(snapshot["players"][100]["minutes"],75)
