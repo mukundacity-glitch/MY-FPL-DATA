@@ -4,11 +4,8 @@ No notebook execution, credential access, publishing, or writeback.
 """
 from __future__ import annotations
 from typing import Any
-from datetime import datetime,timezone,timedelta
-from email.utils import parsedate_to_datetime
+from datetime import datetime,timezone
 import re
-import time
-from urllib.request import Request,urlopen
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import math
@@ -354,19 +351,10 @@ def live_role(snapshot: dict[str, Any], player_id: int) -> dict[str, float]:
             "sample": len(player["recent_minutes"])}
 
 def fetch_uncached(route):
-    """Read only the allowlisted official endpoint, asking for a fresh response.
-    A cache-busting GET does not waive Date/Age, redirect or size checks."""
+    """Read fresh official observations with the shared transport."""
     if route not in ('bootstrap-static/','fixtures/') and not re.fullmatch(r'event/(?:[1-9]|[12][0-9]|3[0-8])/live/',route):
         raise ValueError('unapproved official source route')
-    url=API_ROOT+'/'+route+'?_vortex='+str(time.time_ns())
-    request=Request(url,headers={'Cache-Control':'no-cache','Pragma':'no-cache','User-Agent':'FPL Vortex shadow research'})
-    with urlopen(request,timeout=25) as response:
-        if response.geturl()!=url:raise ValueError('unexpected official redirect')
-        raw=response.read(8_000_001);now=datetime.now(timezone.utc)
-        date=parsedate_to_datetime(response.headers['Date']);age=int(response.headers.get('Age','0'))
-        if not 0<=age<=1800 or not -60<=(now-date).total_seconds()<=1800:
-            raise ValueError('stale official header: '+route)
-    return raw,now,min(date,now-timedelta(seconds=age))
+    return fetch(route, timeout=25, cache_bust=True)
 
 
 def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False, include_bps_history=False, include_phase10_availability=False, include_raw_observations=False, allow_pending_history=False):
