@@ -1,0 +1,79 @@
+name: Audit selected team forecast equations
+on:
+  push:
+    branches: [verify/team-forecast-equations]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: fpl_vortex_core/src:.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e './fpl_vortex_core[fdr,incumbent]'
+      - name: Existing team mathematical regression suites
+        run: |
+          set -euo pipefail
+          python -m unittest discover -v -s fpl_vortex_core/tests -p 'test_day3_team*.py'
+      - name: Independent numerical audit of the actual selected forecast
+        run: |
+          python - <<'PY'
+          import gzip,json,math,hashlib
+          from pathlib import Path
+          import numpy as np
+          from scipy.stats import poisson,skellam
+          root=Path("exports/topic3_current")
+          raw=gzip.decompress((root/"current-predictions.json.gz").read_bytes())
+          rc=json.loads((root/"receipt.json").read_text())
+          assert hashlib.sha256(raw).hexdigest()==rc["forecast_sha256"]
+          d=json.loads(raw)
+          assert d["metadata"]["selected_math"]==rc["selected_math"]
+          rows=d["tables"]["team_fixture"]
+          assert len(rows)==rc["rows"]["team_fixture"]
+          seen=set(); n=0; error=0.
+          def check(a,b):
+              global n,error
+              assert math.isfinite(a) and math.isfinite(b)
+              error=max(error,abs(a-b));n+=1
+              assert math.isclose(a,b,rel_tol=0,abs_tol=1e-10),(a,b)
+          for r in rows:
+              assert r["fixture_id"] not in seen
+              seen.add(r["fixture_id"])
+              assert r["home_team_id"]!=r["away_team_id"]
+              assert d["metadata"]["start_gameweek"]<=r["gameweek"]<=38
+              assert r["is_pre_deadline_data"] is True
+              for s,o in (("home","away"),("away","home")):
+                  npg=r["league_"+s+"_nonpenalty_baseline"]*r[s+"_attack_strength"]*r[o+"_defensive_weakness"]*r["context_"+s+"_multiplier"]
+                  pen=r["league_"+s+"_penalty_baseline"]*r[s+"_penalty_attack_signal"]*r[o+"_penalty_defence_signal"]*r["context_"+s+"_penalty_multiplier"]
+                  check(r["model_lambda_"+s+"_nonpenalty"],npg)
+                  check(r["model_lambda_"+s+"_penalty"],pen)
+                  check(r["model_lambda_"+s],npg+pen)
+                  u=r[s+"_lambda_uncertainty"]
+                  check(r["model_lambda_"+s+"_low"],(npg+pen)*math.exp(-u))
+                  check(r["model_lambda_"+s+"_high"],(npg+pen)*math.exp(u))
+                  check(r["model_confidence"],math.exp(-u))
+                  rate=r["model_lambda_"+s]; opp=r["model_lambda_"+o]
+                  cs=poisson.pmf(0,opp)
+                  check(r[s+"_clean_sheet_probability"],cs)
+                  check(r[s+"_scores_probability"],poisson.sf(0,rate))
+                  check(r[s+"_scores_2plus_probability"],poisson.sf(1,rate))
+                  atk=np.clip(1+4*(3.2-rate)/2.8,1,5)
+                  df=np.clip(1+4*(math.exp(-.4)-cs)/(math.exp(-.4)-math.exp(-3.2)),1,5)
+                  check(r["attack_fdr_"+s],atk)
+                  check(r["defence_fdr_"+s],df)
+                  check(r["overall_fdr_"+s],(atk+df)/2)
+              h,a=r["model_lambda_home"],r["model_lambda_away"]
+              check(r["home_win_probability"],skellam.sf(0,h,a))
+              check(r["draw_probability"],skellam.pmf(0,h,a))
+              check(r["away_win_probability"],skellam.cdf(-1,h,a))
+              check(r["both_teams_score_probability"],poisson.sf(0,h)*poisson.sf(0,a))
+              check(r["over_1_5_goals_probability"],poisson.sf(1,h+a))
+              check(r["over_2_5_goals_probability"],poisson.sf(2,h+a))
+              check(r["poisson_matrix_covered_mass_0_to_8"],poisson.cdf(8,h)*poisson.cdf(8,a))
+          print("AUDIT_RESULT",json.dumps(dict(fixtures=len(rows),comparisons=n,max_absolute_error=error,edition=rc["forecast_sha256"],calculated_at=rc["calculated_at"],engine_commit=rc["engine_commit"],scope=rc["scope"])))
+          PY
