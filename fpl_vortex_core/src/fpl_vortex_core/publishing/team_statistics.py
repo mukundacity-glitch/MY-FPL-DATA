@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 import re
 import os
 import subprocess
+from tempfile import TemporaryDirectory
 
 from ..ingestion.official_team_feed import checked_response
 from ..ingestion.point_in_time import instant
@@ -28,10 +29,11 @@ def _public_xg_head():
     url = f"https://github.com/{XG_REPOSITORY}.git"
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
     try:
-        output = subprocess.check_output(
-            ["git", "-c", "credential.helper=", "-c", "http.extraHeader=",
-             "ls-remote", "--refs", url, "refs/heads/main"],
-            env=env, timeout=20, stderr=subprocess.DEVNULL, text=True)
+        with TemporaryDirectory(prefix="vortex-public-ref-") as work:
+            output = subprocess.check_output(
+                ["git", "-c", "credential.helper=", "-c", "http.extraHeader=",
+                 "ls-remote", "--refs", url, "refs/heads/main"],
+                cwd=work, env=env, timeout=20, stderr=subprocess.DEVNULL, text=True)
     except (OSError, subprocess.SubprocessError) as error:
         raise ConnectionError("Public xG provider branch resolution unavailable") from error
     match = re.fullmatch(r"([0-9a-f]{40})\trefs/heads/main\n?", output)
