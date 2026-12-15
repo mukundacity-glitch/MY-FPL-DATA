@@ -43,8 +43,10 @@ def xg_rows(root, season, fixtures, teams, *, load=None):
         raise ValueError("Duplicate official team identity")
     grouped = defaultdict(list)
     for fid, fixture in fixtures.items():
-        if fixture["finished"] is not True or fixture["id"] != fid:
-            raise ValueError("Non-final or inconsistent observed fixture")
+        if (fixture["id"] != fid or fixture["event"] is None or
+                not (fixture["finished"] is True or fixture.get("finished_provisional") is True) or
+                any(type(fixture[k]) is not int or fixture[k] < 0 for k in ("team_h_score","team_a_score"))):
+            raise ValueError("Non-completed or inconsistent observed fixture")
         grouped[fixture["event"]].append(fixture)
     receipt = {"provider": "FPL-Core-Insights match xG", "source_mode": "live_immutable_provider_edition",
                "fixture_count": 0, "expected_fixture_count": len(fixtures),
@@ -221,7 +223,38 @@ def build(root, boot, fixtures, events, stats, research, *, history_load=None):
     settled={f["id"]:f for f in fixtures if f["event"] in completed}
     if any(not r["finished"] for r in settled.values()):
         raise ValueError("Club window includes an unfinished fixture")
-    observed,xg_receipt=xg_rows(root,season,settled,boot["teams"])
+    # A provider-confirmed completed match may be available before FPL settles
+    # the whole round. Keep this evidence separate from official settled totals.
+    eligible = {fid:f for fid,f in lookup.items() if f["event"] is not None
+                and (f["finished"] is True or f.get("finished_provisional") is True)
+                and all(type(f[k]) is int and f[k] >= 0 for k in ("team_h_score","team_a_score"))
+                and f["kickoff_time"] is not None}
+    if not set(settled).issubset(eligible):
+        raise ValueError("Settled fixture is missing a valid result")
+    observed,match_receipt=xg_rows(root,season,eligible,boot["teams"])
+    match_rows = []
+    for fid,f in sorted(eligible.items(),key=lambda item:(item[1]["kickoff_time"],item[0])):
+        h,a = observed.get(fid,(None,None))
+        match_rows.append(dict(fixture_id=fid,gameweek=f["event"],kickoff_utc=f["kickoff_time"],
+                               home_team_id=f["team_h"],away_team_id=f["team_a"],
+                               home_goals=f["team_h_score"],away_goals=f["team_a_score"],
+                               home_xg=h,away_xg=a,
+                               settlement="settled" if fid in settled else "awaiting_official_settlement",
+                               provider_confirmed=fid in observed))
+    settled_observed = set(settled) & set(observed)
+    settled_missing = sorted(set(settled) - settled_observed)
+    xg_receipt = dict(match_receipt, fixture_count=len(settled_observed),
+                      expected_fixture_count=len(settled), missing_fixture_ids=settled_missing,
+                      provider_stats_incomplete_fixture_ids=[fid for fid in
+                          match_receipt.get("provider_stats_incomplete_fixture_ids",[]) if fid in settled],
+                      unavailable_gameweeks=[gw for gw in match_receipt.get("unavailable_gameweeks",[])
+                                              if gw in completed],
+                      source_status=("complete" if not settled_missing else "partial" if settled_observed else
+                                     "provider_unavailable" if match_receipt.get("source_status")=="provider_unavailable"
+                                     else "unavailable"))
+    match_receipt = dict(match_receipt,scope="completed_match_evidence_separate_from_settled_fpl_totals",
+                         settled_observed_count=len(settled_observed),
+                         awaiting_settlement_observed_count=len(set(observed)-set(settled)))
     attrib,proof=points_by_side(events,settled,history_load=history_load)
     clubs={t["id"]:t for t in boot["teams"]}
     inputs=defaultdict(list)
@@ -281,10 +314,11 @@ def build(root, boot, fixtures, events, stats, research, *, history_load=None):
                         "generated_at":stats["metadata"].get("generated_at"),
                         "schedule_sha256":research["metadata"].get("schedule_sha256"),
                         "settled_fixture_count":len(settled),"observed_xg":xg_receipt,
+                        "match_observations":match_receipt,
                         "attribution":proof,"future_fixtures":"research_forecasts_not_observed",
                         "content_policy":"display strings are never blank; numerical nulls preserve missingness",
                         "production_release_enabled":False},
-            "teams":team_rows}
+            "teams":team_rows,"match_observations":match_rows}
 
 
 def content_csv(doc):
