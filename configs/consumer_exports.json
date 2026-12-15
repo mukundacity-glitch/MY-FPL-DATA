@@ -60,6 +60,15 @@
       "timestamp_json_path": "metadata.generated_at",
       "coverage_policy": "complete_verified_settled_match_total_and_non_penalty_xg_or_unavailable",
       "publication_policy": "descriptive_analytics_not_selected_forecast"
+    },
+    "season_market_comparison": {
+      "format": "json",
+      "latest": "exports/season_market_comparison/latest.json",
+      "scope": "settled_current_season_observed_xg_xgc_vs_documented_pre_match_closing_consensus",
+      "refresh": "three_daily_plus_conditional_gameweek_completion_and_freshness_recovery",
+      "timestamp_json_path": "metadata.generated_at",
+      "coverage_policy": "complete_per_team_totals_only_no_mixed_odds_sources",
+      "timing_policy": "closing_consensus_not_verified_at_fpl_deadline"
     }
   },
   "production_release_enabled": false
