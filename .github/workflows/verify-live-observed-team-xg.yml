@@ -1,0 +1,60 @@
+name: Verify live observed team xG (read-only)
+on:
+  push:
+    branches: [verify/live-observed-team-xg]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: fpl_vortex_core/src:.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install existing dependencies
+        run: python -m pip install -e './fpl_vortex_core[fdr]'
+      - name: Verify data contracts and regressions
+        run: |
+          set -euo pipefail
+          python -m compileall -q fpl_vortex_core/src/fpl_vortex_core/publishing/team_statistics.py
+          for test in player_statistics remaining_season v3_player_context team_statistics workbook_views; do
+            python -m unittest discover -v -s fpl_vortex_core/tests -p "test_${test}.py"
+          done
+      - name: Read-only live refresh and fixture coverage
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from fpl_vortex_core.ingestion.official_team_feed import ROUTES, coherent_pair, fetch
+          from fpl_vortex_core.publishing import player_statistics as ps, remaining_season as rs, team_statistics as ts
+          pair = dict(zip(ROUTES, coherent_pair(fetch), strict=True))
+          boot = json.loads(pair["bootstrap-static/"][0])
+          fixtures = json.loads(pair["fixtures/"][0])
+          research = rs.build(Path.cwd(), load=pair.__getitem__)
+          events = {}
+          stats = ps.capture(live_load=pair.__getitem__, settled_sink=events)
+          doc = ts.build(Path.cwd(), boot, fixtures, events, stats, research,
+                         history_load=lambda route: fetch(route,max_source_age=int(ts.HISTORY_AGE.total_seconds())))
+          assert len(doc["teams"]) == 20
+          receipt = doc["metadata"]["match_observations"]
+          assert receipt["fixture_count"] == receipt["expected_fixture_count"], receipt
+          assert len(doc["match_observations"]) == receipt["fixture_count"]
+          assert all(r["provider_confirmed"] for r in doc["match_observations"])
+          assert all(t["views"]["all"]["per_match"]["observed_xg"]["value"] is not None
+                     for t in doc["teams"])
+          assert abs(sum(t["views"]["all"]["totals"]["observed_xg"]["value"] for t in doc["teams"])
+                     -sum(t["views"]["all"]["totals"]["observed_xgc"]["value"] for t in doc["teams"])) < 0.001
+          print(json.dumps({"metadata":receipt,"settled_gameweeks":doc["metadata"]["settled_gameweeks"],
+                            "club_count":len(doc["teams"]),
+                            "latest_match_gameweek":max(r["gameweek"] for r in doc["match_observations"])},indent=2))
+          print("Read-only live xG integration verified; no exports, forecasts or production branch modified.")
+          PY
