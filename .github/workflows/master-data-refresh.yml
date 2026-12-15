@@ -124,7 +124,7 @@ jobs:
         if: steps.refresh_gate.outputs.run == 'true'
         run: |
           set -euo pipefail
-          for test in player_statistics remaining_season v3_player_context team_statistics workbook_views market_reference; do
+          for test in player_statistics remaining_season v3_player_context team_statistics workbook_views market_reference fixture_adjusted; do
             python -m unittest discover -s fpl_vortex_core/tests -p "test_${test}.py"
           done
       - name: Capture coherent observations and refresh verified catalog exports
@@ -146,6 +146,7 @@ jobs:
           from fpl_vortex_core.publishing import player_statistics as ps, remaining_season as rs
           from fpl_vortex_core.publishing import team_statistics as ts, v3_player_context as ctx
           from fpl_vortex_core.market_reference.hub import build as build_market_comparison
+          from fpl_vortex_core.publishing.fixture_adjusted import build as build_fixture_adjusted
 
           root = Path.cwd()
           pair = dict(zip(ROUTES, coherent_pair(fetch), strict=True))
@@ -184,6 +185,14 @@ jobs:
               print("::warning::Complete historical market comparison unavailable; no substitute odds used.")
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
               print(f"Market comparison GW{market['gameweek']}: {market['covered']}/{market['expected']}; source: {market['source'] if market.get('source') else 'unavailable'}.", file=summary)
+          adjusted = build_fixture_adjusted(clubs, json.loads(pair["bootstrap-static/"][0])["events"])
+          adj_meta = adjusted["metadata"]
+          if len(adjusted["teams"]) != len(clubs["teams"]) or adj_meta["covered_fixture_count"] > adj_meta["expected_fixture_count"]:
+              raise ValueError("Adjusted team coverage does not reconcile")
+          if adj_meta["source_status"] != "complete":
+              print("::warning::Fixture-adjusted rankings unavailable: incomplete verified NPxG coverage.")
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              print(f"Fixture-adjusted team analytics: {adj_meta['covered_fixture_count']}/{adj_meta['expected_fixture_count']} fixtures; {adj_meta['source_status']}.", file=summary)
           context["club_statistics"] = clubs
           context["metadata"]["club_statistics"] = clubs["metadata"]
           now = datetime.now(timezone.utc)
@@ -217,6 +226,7 @@ jobs:
                   "team_statistics/latest.json": (stage / "context/club_statistics.json").read_bytes(),
                   "team_statistics/latest.csv": (stage / "context/club_statistics.csv").read_bytes(),
                   "market_comparison/latest.json": (json.dumps(market, sort_keys=True, allow_nan=False, separators=(",", ":"))+"\n").encode(),
+                  "fixture_adjusted_team/latest.json": (json.dumps(adjusted, sort_keys=True, allow_nan=False, separators=(",", ":"))+"\n").encode(),
                   "workbook_views/latest.json.gz": (stage / "context/workbook_views.json.gz").read_bytes(),
               }
               # Retain the last verified edition only after a successful new capture
@@ -265,7 +275,7 @@ jobs:
                   raise SystemExit(0)
               for relative, body in files.items():
                   dest = output / relative
-                  if relative == "market_comparison/latest.json":
+                  if relative in ("market_comparison/latest.json", "fixture_adjusted_team/latest.json"):
                       dest.parent.mkdir(parents=True, exist_ok=True)
                   elif not dest.is_file():
                       raise ValueError(f"Missing existing catalog product: {relative}")
@@ -285,7 +295,8 @@ jobs:
           git add -- exports/player_statistics/latest.json.gz exports/player_statistics/receipt.json \
             exports/remaining_season/latest.json.gz exports/remaining_season/receipt.json \
             exports/team_statistics/latest.json exports/team_statistics/latest.csv \
-            exports/market_comparison/latest.json exports/workbook_views/latest.json.gz
+            exports/market_comparison/latest.json exports/fixture_adjusted_team/latest.json \
+            exports/workbook_views/latest.json.gz
           if git diff --cached --quiet; then
             echo 'No catalog change; retaining existing edition.'
             exit 0
