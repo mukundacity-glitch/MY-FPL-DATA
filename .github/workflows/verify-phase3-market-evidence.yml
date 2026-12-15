@@ -1,0 +1,48 @@
+name: Verify Phase 3 market evidence
+on:
+  push:
+    branches: [verify/phase3-market-evidence]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: fpl_vortex_core/src:.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: selected-reference
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e './fpl_vortex_core[fdr]'
+      - name: Regressions
+        run: |
+          set -euo pipefail
+          for test in player_statistics remaining_season v3_player_context team_statistics workbook_views market_reference fixture_adjusted season_market market_evidence; do
+            python -m unittest discover -s fpl_vortex_core/tests -p "test_${test}.py"
+          done
+      - name: Actual season and predeadline data validation
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from fpl_vortex_core.ingestion.official_team_feed import coherent_pair_retry
+          from fpl_vortex_core.market_reference.season import build
+          from fpl_vortex_core.market_reference.evidence import run
+          b,f=coherent_pair_retry()
+          boot,fixtures=json.loads(b[0]),json.loads(f[0])
+          clubs=json.loads(Path("exports/team_statistics/latest.json").read_text())
+          market=build(boot,fixtures,clubs)
+          assert market["metadata"]["source_status"]=="complete",market["metadata"]
+          with TemporaryDirectory() as tmp:
+              result=run(boot,fixtures,market,tmp,Path("selected-reference"))
+              print("PHASE3",json.dumps(dict(season_coverage=market["metadata"]["covered_fixture_count"],metadata=result["metadata"],errors=result["closing_xg_errors"])))
+              assert result["metadata"]["historical_paired_fixture_count"]>0
+          PY
