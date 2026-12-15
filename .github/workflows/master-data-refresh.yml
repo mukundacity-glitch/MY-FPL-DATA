@@ -58,7 +58,7 @@ jobs:
           from collections import defaultdict
           from datetime import datetime, timezone, timedelta
           from pathlib import Path
-          from fpl_vortex_core.ingestion.official_team_feed import coherent_pair, coherent_schedule, fetch
+          from fpl_vortex_core.ingestion.official_team_feed import coherent_pair_retry, coherent_schedule, fetch
           from fpl_vortex_core.ingestion.point_in_time import instant
 
           def decision():
@@ -76,7 +76,7 @@ jobs:
                   old = {r["fixture_id"]:r for r in clubs["match_observations"]}
               except (OSError, ValueError, KeyError, TypeError):
                   return True, "missing or invalid prior receipt"
-              b, f = coherent_pair(fetch)
+              b, f = coherent_pair_retry(fetch)
               boot, fixtures = json.loads(b[0]), json.loads(f[0])
               observed = max(b[1], f[1])
               rounds, target = coherent_schedule(boot, fixtures, observed=observed)
@@ -113,6 +113,12 @@ jobs:
               print(f"Refresh decision: {reason}; full refresh: {run}.", file=summary)
           print(f"Refresh decision: {reason}; full refresh: {run}.")
           PY
+      - uses: actions/checkout@v4
+        if: steps.refresh_gate.outputs.run == 'true'
+        with:
+          ref: main
+          path: selected-reference
+          persist-credentials: false
       - uses: actions/setup-node@v4
         if: steps.refresh_gate.outputs.run == 'true'
         with:
@@ -124,7 +130,7 @@ jobs:
         if: steps.refresh_gate.outputs.run == 'true'
         run: |
           set -euo pipefail
-          for test in player_statistics remaining_season v3_player_context team_statistics workbook_views market_reference fixture_adjusted season_market; do
+          for test in player_statistics remaining_season v3_player_context team_statistics workbook_views market_reference fixture_adjusted season_market market_evidence; do
             python -m unittest discover -s fpl_vortex_core/tests -p "test_${test}.py"
           done
       - name: Capture coherent observations and refresh verified catalog exports
@@ -141,16 +147,17 @@ jobs:
           from hashlib import sha256
           from pathlib import Path
           from tempfile import TemporaryDirectory
-          from fpl_vortex_core.ingestion.official_team_feed import ROUTES, coherent_pair, fetch
+          from fpl_vortex_core.ingestion.official_team_feed import ROUTES, coherent_pair_retry, fetch
           from fpl_vortex_core.ingestion.point_in_time import instant
           from fpl_vortex_core.publishing import player_statistics as ps, remaining_season as rs
           from fpl_vortex_core.publishing import team_statistics as ts, v3_player_context as ctx
           from fpl_vortex_core.market_reference.hub import build as build_market_comparison, download_closing
           from fpl_vortex_core.market_reference.season import build as build_season_market
+          from fpl_vortex_core.market_reference.evidence import run as build_market_evidence
           from fpl_vortex_core.publishing.fixture_adjusted import build as build_fixture_adjusted
 
           root = Path.cwd()
-          pair = dict(zip(ROUTES, coherent_pair(fetch), strict=True))
+          pair = dict(zip(ROUTES, coherent_pair_retry(fetch), strict=True))
           research = rs.build(root, load=pair.__getitem__)
           events = {}
           stats = ps.capture(live_load=pair.__getitem__, settled_sink=events)
@@ -193,6 +200,11 @@ jobs:
                                              json.loads(pair["fixtures/"][0]), clubs, root=root, closing_load=closing_once)
           season_market = build_season_market(json.loads(pair["bootstrap-static/"][0]),
                                              json.loads(pair["fixtures/"][0]), clubs, closing_load=closing_once)
+          market_evidence = build_market_evidence(json.loads(pair["bootstrap-static/"][0]),
+                            json.loads(pair["fixtures/"][0]), season_market, root, root / "selected-reference")
+          me = market_evidence["metadata"]
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              print(f"Market evidence: {me['historical_paired_fixture_count']} original closing pairs, {me['predeadline_paired_fixture_count']} predeadline pairs, {me['next_market_covered']}/{me['next_expected']} next GW coverage; {me['capture_status']}.", file=summary)
           sm = season_market["metadata"]
           if len(season_market["teams"]) != len(clubs["teams"]) or sm["covered_fixture_count"] > sm["expected_fixture_count"]:
               raise ValueError("Season market coverage does not reconcile")
@@ -249,6 +261,7 @@ jobs:
                   "market_comparison/latest.json": (json.dumps(market, sort_keys=True, allow_nan=False, separators=(",", ":"))+"\n").encode(),
                   "fixture_adjusted_team/latest.json": (json.dumps(adjusted, sort_keys=True, allow_nan=False, separators=(",", ":"))+"\n").encode(),
                   "season_market_comparison/latest.json": (json.dumps(season_market, sort_keys=True, allow_nan=False, separators=(",", ":"))+"\n").encode(),
+                  "market_evidence/latest.json": (json.dumps(market_evidence, sort_keys=True, allow_nan=False, separators=(",", ":"))+"\n").encode(),
                   "workbook_views/latest.json.gz": (stage / "context/workbook_views.json.gz").read_bytes(),
               }
               # Retain the last verified edition only after a successful new capture
@@ -297,7 +310,7 @@ jobs:
                   raise SystemExit(0)
               for relative, body in files.items():
                   dest = output / relative
-                  if relative in ("market_comparison/latest.json", "fixture_adjusted_team/latest.json", "season_market_comparison/latest.json"):
+                  if relative in ("market_comparison/latest.json", "fixture_adjusted_team/latest.json", "season_market_comparison/latest.json", "market_evidence/latest.json"):
                       dest.parent.mkdir(parents=True, exist_ok=True)
                   elif not dest.is_file():
                       raise ValueError(f"Missing existing catalog product: {relative}")
@@ -318,7 +331,10 @@ jobs:
             exports/remaining_season/latest.json.gz exports/remaining_season/receipt.json \
             exports/team_statistics/latest.json exports/team_statistics/latest.csv \
             exports/market_comparison/latest.json exports/fixture_adjusted_team/latest.json \
-            exports/season_market_comparison/latest.json exports/workbook_views/latest.json.gz
+            exports/season_market_comparison/latest.json exports/market_evidence/latest.json exports/workbook_views/latest.json.gz
+          if [[ -d historical_data/market_odds/observations ]]; then
+            git add -- historical_data/market_odds/observations historical_data/market_odds/objects
+          fi
           if git diff --cached --quiet; then
             echo 'No catalog change; retaining existing edition.'
             exit 0
