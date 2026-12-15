@@ -18,10 +18,10 @@
       "format": "json",
       "latest": "exports/team_statistics/latest.json",
       "display_csv": "exports/team_statistics/latest.csv",
-      "scope": "official_settled_club_statistics_plus_pinned_observed_xg_and_labeled_research_fixture_references",
-      "refresh": "daily",
+      "scope": "official_settled_club_statistics_plus_live_observed_xg_and_labeled_research_fixture_references",
+      "refresh": "twice_daily",
       "timestamp_json_path": "metadata.generated_at",
-      "historical_xg_scope": "pinned_2026_27_gw01_to_gw14_not_a_live_feed",
+      "historical_xg_scope": "current_season_settled_fixtures_from_immutable_provider_commit",
       "coverage_policy": "use_numeric_values_only_when_complete_keep_partial_status"
     },
     "remaining_season_research": {
