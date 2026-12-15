@@ -150,3 +150,32 @@ class LiveObservedXGTest(unittest.TestCase):
         self.assertEqual(receipt["source_status"],"provider_unavailable")
         self.assertEqual(receipt["missing_fixture_ids"],[100])
         self.assertEqual(receipt["unavailable_gameweeks"],[14])
+
+
+    def test_provisional_match_can_be_verified_without_reclassifying_fpl(self):
+        load,_ = self.loader([self.row])
+        f=dict(self.f,finished=False,finished_provisional=True)
+        result,_ = xg_rows(".", "2026-27",{100:f},self.teams,load=load)
+        self.assertEqual(result,{100:(1.8,0.0)})
+        with self.assertRaises(ValueError):
+            xg_rows(".", "2026-27",{100:dict(f,finished_provisional=False)},self.teams,load=load)
+
+    def test_completed_match_evidence_stays_separate_from_settled_totals(self):
+        f,e=sample()
+        provisional=dict(f,id=101,event=15,finished=False,finished_provisional=True,
+                         kickoff_time="2026-12-12T14:00:00Z",team_h_score=1,team_a_score=1)
+        future_fixture=dict(f,id=102,event=16,finished=False,finished_provisional=False,
+                            kickoff_time="2026-12-19T14:00:00Z",team_h_score=None,team_a_score=None)
+        boot={"teams":[dict(id=i,code=i+20,name=str(i),short_name=str(i)) for i in (1,2)]}
+        stats={"metadata":dict(season="2026-27",settled_gameweeks=[14])}
+        future={"metadata":{"start_gameweek":16},"schedule":{"pending":[]},"team_fixture_forecasts":[]}
+        with patch("fpl_vortex_core.publishing.team_statistics.xg_rows",
+                   return_value=({100:(1.9,.4),101:(2.1,1.1)},{"fixture_count":2})) as reader:
+            doc=build(".",boot,[f,provisional,future_fixture],e,stats,future)
+        self.assertEqual(set(reader.call_args.args[2]),{100,101})
+        self.assertEqual(doc["metadata"]["settled_fixture_count"],1)
+        self.assertEqual(doc["metadata"]["observed_xg"]["fixture_count"],1)
+        self.assertEqual(doc["metadata"]["match_observations"]["awaiting_settlement_observed_count"],1)
+        self.assertEqual(doc["match_observations"][1]["settlement"],"awaiting_official_settlement")
+        self.assertEqual(doc["match_observations"][1]["home_xg"],2.1)
+        self.assertEqual(doc["teams"][0]["views"]["all"]["totals"]["observed_xg"]["value"],1.9)
