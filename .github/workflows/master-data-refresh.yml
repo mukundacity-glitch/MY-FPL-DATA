@@ -3,7 +3,10 @@ run-name: FPL DATA refresh · ${{ github.event_name }} · ${{ inputs.request_id 
 
 on:
   schedule:
-    - cron: '0 3,15 * * *'
+    - cron: '0 3,11,19 * * *'
+      timezone: America/New_York
+    # Lightweight conditional check, staggered away from full refreshes.
+    - cron: '23 * * * *'
       timezone: America/New_York
   workflow_dispatch:
     inputs:
@@ -41,18 +44,91 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Decide whether an additional refresh is necessary
+        id: refresh_gate
+        env:
+          TRIGGER_EVENT: ${{ github.event_name }}
+          TRIGGER_SCHEDULE: ${{ github.event.schedule }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from collections import defaultdict
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+          from fpl_vortex_core.ingestion.official_team_feed import coherent_pair, coherent_schedule, fetch
+          from fpl_vortex_core.ingestion.point_in_time import instant
+
+          def decision():
+              if os.environ["TRIGGER_EVENT"] != "schedule" or os.environ["TRIGGER_SCHEDULE"] != "23 * * * *":
+                  return True, "regular scheduled, manual or workflow-change refresh"
+              now = datetime.now(timezone.utc)
+              try:
+                  prior = json.loads(Path("exports/player_statistics/receipt.json").read_text())
+                  clubs = json.loads(Path("exports/team_statistics/latest.json").read_text())
+                  generated = instant(prior["generated_at"])
+                  if not timedelta(0) <= now-generated < timedelta(hours=8):
+                      return True, "eight-hour freshness recovery"
+                  if not prior["unfinished_gameweeks"] and prior["next_deadline_utc"] and now < instant(prior["next_deadline_utc"]):
+                      return False, "before next deadline; no unsettled round"
+                  old = {r["fixture_id"]:r for r in clubs["match_observations"]}
+              except (OSError, ValueError, KeyError, TypeError):
+                  return True, "missing or invalid prior receipt"
+              b, f = coherent_pair(fetch)
+              boot, fixtures = json.loads(b[0]), json.loads(f[0])
+              observed = max(b[1], f[1])
+              rounds, target = coherent_schedule(boot, fixtures, observed=observed)
+              groups = defaultdict(list)
+              for row in fixtures:
+                  if row["event"] is not None:
+                      groups[row["event"]].append(row)
+              def valid_score(row):
+                  return all(type(row[k]) is int and row[k] >= 0 for k in ("team_h_score","team_a_score"))
+              def complete(row):
+                  return valid_score(row) and (row["finished"] is True or row.get("finished_provisional") is True)
+              settled = sorted(gw for gw,e in rounds.items()
+                               if instant(e["deadline_time"]) <= observed
+                               and e["finished"] is True and e["data_checked"] is True
+                               and all(r["finished"] is True and valid_score(r) for r in groups[gw]))
+              if settled != prior["settled_gameweeks"]:
+                  return True, "official gameweek settlement changed"
+              for gw, rows in groups.items():
+                  if instant(rounds[gw]["deadline_time"]) > observed or not rows or not all(map(complete, rows)):
+                      continue
+                  for row in rows:
+                      existing = old.get(row["id"])
+                      if existing is None or any(existing.get(k) != row[v] for k,v in (
+                          ("gameweek","event"), ("kickoff_utc","kickoff_time"),
+                          ("home_team_id","team_h"), ("away_team_id","team_a"),
+                          ("home_goals","team_h_score"), ("away_goals","team_a_score"))):
+                          return True, "new or corrected completed-gameweek match evidence"
+              return False, "no newly completed or settled gameweek"
+
+          run, reason = decision()
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+              print("run=" + str(run).lower(), file=output)
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
+              print(f"Refresh decision: {reason}; full refresh: {run}.", file=summary)
+          print(f"Refresh decision: {reason}; full refresh: {run}.")
+          PY
       - uses: actions/setup-node@v4
+        if: steps.refresh_gate.outputs.run == 'true'
         with:
           node-version: '24'
       - name: Install existing master-engine dependencies
+        if: steps.refresh_gate.outputs.run == 'true'
         run: python -m pip install -e './fpl_vortex_core[fdr]'
       - name: Check existing data and export contracts
+        if: steps.refresh_gate.outputs.run == 'true'
         run: |
           set -euo pipefail
           for test in player_statistics remaining_season v3_player_context team_statistics workbook_views; do
             python -m unittest discover -s fpl_vortex_core/tests -p "test_${test}.py"
           done
       - name: Capture coherent observations and refresh verified catalog exports
+        if: steps.refresh_gate.outputs.run == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -155,7 +231,7 @@ jobs:
                       prior_research = rs.verify(output / "remaining_season")
                       for stamp in (previous["generated_at"], previous["market_as_of"],
                                     prior_research["generated_at"], prior_research["source_effective_at"]):
-                          if not timedelta(0) <= now - instant(stamp) <= timedelta(hours=12):
+                          if not timedelta(0) <= now - instant(stamp) <= timedelta(hours=8):
                               return False
                       for relative, body in files.items():
                           if relative.endswith("receipt.json"):
@@ -175,7 +251,7 @@ jobs:
 
               if unchanged():
                   with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
-                      print("Fresh capture verified unchanged data; reusing the last verified edition within 12 hours.", file=summary)
+                      print("Fresh capture verified unchanged data; reusing the last verified edition within 8 hours.", file=summary)
                   raise SystemExit(0)
               for relative, body in files.items():
                   dest = output / relative
@@ -190,6 +266,7 @@ jobs:
               print("No external content delivery, media generation or model promotion.", file=summary)
           PY
       - name: Commit only verified catalog products
+        if: steps.refresh_gate.outputs.run == 'true'
         shell: bash
         run: |
           set -euo pipefail
