@@ -1,0 +1,43 @@
+{
+  "source_repository": "mukundacity-glitch/FPL-VORTEX-YOUTUBE-POST",
+  "source_commit": "19d777d3d40d146593a897d8d68b8fe2c8436d37",
+  "files": {
+    "market_comparison.py": {
+      "source_blob_sha": "1d3f99b55cff32a8492d0ebe243105878068a5b0",
+      "adaptation": "byte-for-byte copy"
+    },
+    "market_coverage.py": {
+      "source_blob_sha": "b0ec7839dd2f624494c932e5c6e0db328640113b",
+      "adaptation": "byte-for-byte copy"
+    },
+    "odds.py": {
+      "source_blob_sha": "8de9ba1ce0b8c637b5bf987550bd1055fa461ba1",
+      "adaptation": "byte-for-byte copy"
+    },
+    "probabilities.py": {
+      "source_blob_sha": "dd48db0dc23ccc14cd8a4c2ad7bd2364460934bb",
+      "adaptation": "byte-for-byte copy"
+    },
+    "temporal.py": {
+      "source_blob_sha": "2dd9543ee354341d5d7a4e7f549a7147ff588922",
+      "adaptation": "byte-for-byte copy"
+    },
+    "schedule.py": {
+      "source_blob_sha": "f9afb0895b03febde4dd3e1a19c22e80af9abde0",
+      "adaptation": "unchanged instant helper retained"
+    },
+    "market_board.py": {
+      "source_blob_sha": "30932cba226029bc8649c3a4d90c2e222b65549e",
+      "adaptation": "infer and build retained verbatim; presentation functions omitted"
+    },
+    "config.py": {
+      "source_blob_sha": "55d3aee3a8a1b7c6c1d5ae9781400719d61b1bbb",
+      "adaptation": "byte-for-byte copy"
+    },
+    "config.json": {
+      "source_blob_sha": "8e4ca9d770cb842f03d7f36f95c0168583ab0d1f",
+      "adaptation": "exact original probability and market configuration sections"
+    }
+  },
+  "scope": "Local copies of the FDR market-comparison mathematics; no cross-repository execution."
+}
