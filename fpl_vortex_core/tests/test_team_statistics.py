@@ -1,9 +1,12 @@
 from datetime import datetime, timezone
 import json
+import csv
+import io
+from urllib.error import HTTPError
 import unittest
 from unittest.mock import patch
 
-from fpl_vortex_core.publishing.team_statistics import build, cell, points_by_side
+from fpl_vortex_core.publishing.team_statistics import build, cell, points_by_side, xg_rows
 
 
 def sample():
@@ -60,3 +63,73 @@ class TeamStatisticsTest(unittest.TestCase):
         self.assertEqual(home["views"]["all"]["totals"]["fpl_points"]["display"],"Not available")
         self.assertEqual(home["next_five_gameweeks"][0]["display"],"2 (A) / Pending fixture")
         self.assertEqual(away["next_five_gameweeks"][1]["display"],"Blank GW")
+
+
+class LiveObservedXGTest(unittest.TestCase):
+    def setUp(self):
+        self.f, _ = sample()
+        self.teams = [{"id":1,"code":101},{"id":2,"code":102}]
+        self.commit = "a"*40
+        self.row = dict(gameweek="14",kickoff_time="2026-12-05T14:00:00",
+                        home_team="101.0",away_team="102.0",home_score="2",away_score="0",
+                        finished="True",stats_processed="True",home_expected_goals_xg="1.80",
+                        away_expected_goals_xg="0.0",tournament="prem")
+
+    def loader(self, rows, *, missing=False):
+        calls = []
+        def load(url):
+            calls.append(url)
+            if url.endswith("/commits/main"):
+                return json.dumps({"sha":self.commit}).encode()
+            self.assertIn("/"+self.commit+"/data/2026-2027/By%20Gameweek/GW14/fixtures.csv",url)
+            if missing:
+                raise HTTPError(url,404,"missing",None,None)
+            out = io.StringIO()
+            writer = csv.DictWriter(out,fieldnames=list(self.row))
+            writer.writeheader()
+            writer.writerows(rows)
+            return out.getvalue().encode()
+        return load,calls
+
+    def test_live_xg_preserves_zero_and_provider_provenance(self):
+        load,calls = self.loader([self.row])
+        result,receipt = xg_rows(".", "2026-27",{100:self.f},self.teams,load=load)
+        self.assertEqual(result,{100:(1.8,0.0)})
+        self.assertEqual(receipt["source_tree"],self.commit)
+        self.assertEqual(receipt["fixture_count"],1)
+        self.assertEqual(receipt["missing_fixture_ids"],[])
+        self.assertEqual(len(receipt["source_files_sha256"]["GW14"]),64)
+        self.assertEqual(len(calls),2)
+
+    def test_missing_or_corrected_match_is_not_zero_or_forecast(self):
+        for rows,missing in [([],True),([dict(self.row,home_score="3")],False),
+                             ([dict(self.row,home_expected_goals_xg="")],False),
+                             ([dict(self.row,stats_processed="False")],False)]:
+            with self.subTest(rows=rows,missing=missing):
+                load,_ = self.loader(rows,missing=missing)
+                result,receipt = xg_rows(".", "2026-27",{100:self.f},self.teams,load=load)
+                self.assertEqual(result,{})
+                self.assertEqual(receipt["missing_fixture_ids"],[100])
+
+    def test_duplicate_and_invalid_xg_are_rejected(self):
+        for rows in [[self.row,self.row],[dict(self.row,home_expected_goals_xg="nan")]]:
+            load,_ = self.loader(rows)
+            with self.assertRaises(ValueError):
+                xg_rows(".", "2026-27",{100:self.f},self.teams,load=load)
+
+    def test_empty_season_does_not_contact_provider(self):
+        result,receipt = xg_rows(".", "2027-28",{},self.teams,
+                                  load=lambda url:self.fail("unexpected request"))
+        self.assertEqual(result,{})
+        self.assertEqual(receipt["expected_fixture_count"],0)
+
+    def test_future_season_path_is_dynamic(self):
+        calls=[]
+        def load(url):
+            calls.append(url)
+            if url.endswith("/commits/main"):
+                return json.dumps({"sha":self.commit}).encode()
+            raise HTTPError(url,404,"missing",None,None)
+        f=dict(self.f,kickoff_time="2027-12-05T14:00:00Z")
+        xg_rows(".", "2027-28",{100:f},self.teams,load=load)
+        self.assertIn("/data/2027-2028/",calls[1])
