@@ -69,6 +69,14 @@
       "timestamp_json_path": "metadata.generated_at",
       "coverage_policy": "complete_per_team_totals_only_no_mixed_odds_sources",
       "timing_policy": "closing_consensus_not_verified_at_fpl_deadline"
+    },
+    "market_evidence": {
+      "format": "json",
+      "latest": "exports/market_evidence/latest.json",
+      "scope": "paired_selected_forecasts_vs_closing_and_observed_predeadline_consensus_separately",
+      "refresh": "three_daily_plus_conditional_gameweek_completion_and_freshness_recovery",
+      "timestamp_json_path": "metadata.generated_at",
+      "timing_policy": "strictly_predeadline_observed_availability; closing_comparison_unequal_information_times"
     }
   },
   "production_release_enabled": false

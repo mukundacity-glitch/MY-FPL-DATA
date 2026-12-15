@@ -26,7 +26,7 @@ def fetch(route, *, timeout=15, max_source_age=1800):
     """Return actual fresh source bytes; retry only temporary failures of official GETs."""
     if route not in ROUTES and not re.fullmatch(r"(?:event/(?:[1-9]|[12][0-9]|3[0-8])/live|element-summary/[1-9][0-9]{0,5})/",route):
         raise ValueError("Unsupported official FPL source")
-    request = Request(BASE + route, headers={"User-Agent": "FPL Vortex shadow research"})
+    request = Request(BASE + route, headers={"User-Agent": "FPL Vortex shadow research", "Cache-Control": "no-cache"})
     for attempt in range(3):
         try:
             with urlopen(request, timeout=timeout) as response:
@@ -161,3 +161,14 @@ def capture(*, load=fetch):
                        "fixtures": {"url": BASE + ROUTES[1], "sha256": digest2, "as_of": stamp2.isoformat()},
                    })
     return gzip.compress(_json_bytes(capture), mtime=0), capture
+
+
+def coherent_pair_retry(load=fetch, *, pause=sleep):
+    """Bounded re-capture, preserving the original age and skew limits."""
+    for attempt in range(4):
+        try:
+            return coherent_pair(load)
+        except ValueError as error:
+            if str(error) != "Official FPL observations are stale or too far apart" or attempt == 3:
+                raise
+            pause((3, 9, 27)[attempt])

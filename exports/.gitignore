@@ -28,3 +28,7 @@ fixture_adjusted_team/*
 !season_market_comparison/
 season_market_comparison/*
 !season_market_comparison/latest.json
+
+!market_evidence/
+market_evidence/*
+!market_evidence/latest.json
