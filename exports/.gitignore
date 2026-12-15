@@ -20,3 +20,7 @@ workbook_views/*
 !market_comparison/
 market_comparison/*
 !market_comparison/latest.json
+
+!fixture_adjusted_team/
+fixture_adjusted_team/*
+!fixture_adjusted_team/latest.json

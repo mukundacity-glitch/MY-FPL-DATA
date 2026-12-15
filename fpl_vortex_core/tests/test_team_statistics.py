@@ -118,6 +118,17 @@ class LiveObservedXGTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 xg_rows(".", "2026-27",{100:self.f},self.teams,load=load)
 
+    def test_penalty_split_is_verified_not_assumed(self):
+        self.row.update(home_non_penalty_xg="1.01",away_non_penalty_xg="0.0")
+        load,_ = self.loader([self.row])
+        result,receipt=xg_rows(".", "2026-27",{100:self.f},self.teams,load=load)
+        self.assertEqual(result,{100:(1.8,0.)})
+        self.assertEqual(receipt["non_penalty_pairs"],{100:(1.01,0.)})
+        load,_ = self.loader([dict(self.row,home_non_penalty_xg="1.9")])
+        result,receipt=xg_rows(".", "2026-27",{100:self.f},self.teams,load=load)
+        self.assertEqual(result,{100:(1.8,0.)})
+        self.assertEqual(receipt["non_penalty_pairs"],{})
+
     def test_empty_season_does_not_contact_provider(self):
         result,receipt = xg_rows(".", "2027-28",{},self.teams,
                                   load=lambda url:self.fail("unexpected request"))

@@ -80,7 +80,7 @@ def xg_rows(root, season, fixtures, teams, *, load=None):
                "fixture_count": 0, "expected_fixture_count": len(fixtures),
                "source_files_sha256": {}, "missing_fixture_ids": [], "source_tree": None,
                "provider_stats_incomplete_fixture_ids": [], "unavailable_gameweeks": [],
-               "source_status": "complete"}
+               "source_status": "complete", "non_penalty_pairs": {}}
     if not grouped:
         return {}, receipt
     try:
@@ -147,6 +147,14 @@ def xg_rows(root, season, fixtures, teams, *, load=None):
                     continue  # an unprocessed all-zero pair is ambiguous
                 receipt["provider_stats_incomplete_fixture_ids"].append(f["id"])
             out[f["id"]] = (h,a)
+            # The provider exposes separate total and non-penalty xG fields.
+            # Missing splits do not invalidate an otherwise verified total.
+            try:
+                hn,an = (float(row[k]) for k in ("home_non_penalty_xg","away_non_penalty_xg"))
+            except (KeyError, TypeError, ValueError):
+                continue
+            if all(isfinite(n) and 0 <= n <= x + 1e-9 for n,x in ((hn,h),(an,a))):
+                receipt["non_penalty_pairs"][f["id"]] = (min(hn,h),min(an,a))
     receipt["fixture_count"] = len(out)
     receipt["missing_fixture_ids"] = sorted(set(fixtures) - set(out))
     receipt["provider_stats_incomplete_fixture_ids"].sort()
@@ -260,19 +268,27 @@ def build(root, boot, fixtures, events, stats, research, *, history_load=None):
     if not set(settled).issubset(eligible):
         raise ValueError("Settled fixture is missing a valid result")
     observed,match_receipt=xg_rows(root,season,eligible,boot["teams"])
+    non_penalty = match_receipt.pop("non_penalty_pairs", {})
+    match_receipt["non_penalty_fixture_count"] = len(non_penalty)
+    match_receipt["missing_non_penalty_fixture_ids"] = sorted(set(eligible)-set(non_penalty))
     match_rows = []
     for fid,f in sorted(eligible.items(),key=lambda item:(item[1]["kickoff_time"],item[0])):
         h,a = observed.get(fid,(None,None))
+        hn,an = non_penalty.get(fid,(None,None))
         match_rows.append(dict(fixture_id=fid,gameweek=f["event"],kickoff_utc=f["kickoff_time"],
                                home_team_id=f["team_h"],away_team_id=f["team_a"],
                                home_goals=f["team_h_score"],away_goals=f["team_a_score"],
-                               home_xg=h,away_xg=a,
+                               home_xg=h,away_xg=a,home_npxg=hn,away_npxg=an,
+                               home_penalty_xg=h-hn if hn is not None else None,
+                               away_penalty_xg=a-an if an is not None else None,
                                settlement="settled" if fid in settled else "awaiting_official_settlement",
                                provider_confirmed=fid in observed))
     settled_observed = set(settled) & set(observed)
     settled_missing = sorted(set(settled) - settled_observed)
     xg_receipt = dict(match_receipt, fixture_count=len(settled_observed),
                       expected_fixture_count=len(settled), missing_fixture_ids=settled_missing,
+                      non_penalty_fixture_count=len(set(settled)&set(non_penalty)),
+                      missing_non_penalty_fixture_ids=sorted(set(settled)-set(non_penalty)),
                       provider_stats_incomplete_fixture_ids=[fid for fid in
                           match_receipt.get("provider_stats_incomplete_fixture_ids",[]) if fid in settled],
                       unavailable_gameweeks=[gw for gw in match_receipt.get("unavailable_gameweeks",[])

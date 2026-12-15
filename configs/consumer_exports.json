@@ -51,6 +51,15 @@
       "timestamp_json_path": "metadata.generated_at",
       "coverage_policy": "complete_single_market_source_or_unavailable",
       "runtime_dependency": "local_market_reference_package_only"
+    },
+    "fixture_adjusted_team": {
+      "format": "json",
+      "latest": "exports/fixture_adjusted_team/latest.json",
+      "scope": "descriptive_current_season_neutral_venue_opponent_adjusted_xg_and_xgc_plus_chronological_reconstructed_backtest",
+      "refresh": "three_daily_plus_conditional_gameweek_completion_and_freshness_recovery",
+      "timestamp_json_path": "metadata.generated_at",
+      "coverage_policy": "complete_verified_settled_match_total_and_non_penalty_xg_or_unavailable",
+      "publication_policy": "descriptive_analytics_not_selected_forecast"
     }
   },
   "production_release_enabled": false
