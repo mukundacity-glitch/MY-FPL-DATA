@@ -104,7 +104,8 @@ class LiveObservedXGTest(unittest.TestCase):
     def test_missing_or_corrected_match_is_not_zero_or_forecast(self):
         for rows,missing in [([],True),([dict(self.row,home_score="3")],False),
                              ([dict(self.row,home_expected_goals_xg="")],False),
-                             ([dict(self.row,stats_processed="False")],False)]:
+                             ([dict(self.row,stats_processed="False",home_expected_goals_xg="0")],False),
+                             ([dict(self.row,kickoff_time="2026-12-05T15:00:00")],False)]:
             with self.subTest(rows=rows,missing=missing):
                 load,_ = self.loader(rows,missing=missing)
                 result,receipt = xg_rows(".", "2026-27",{100:self.f},self.teams,load=load)
@@ -133,3 +134,19 @@ class LiveObservedXGTest(unittest.TestCase):
         f=dict(self.f,kickoff_time="2027-12-05T14:00:00Z")
         xg_rows(".", "2027-28",{100:f},self.teams,load=load)
         self.assertIn("/data/2027-2028/",calls[1])
+
+
+    def test_broader_stats_flag_does_not_discard_present_xg(self):
+        load,_ = self.loader([dict(self.row,stats_processed="False")])
+        result,receipt = xg_rows(".", "2026-27",{100:self.f},self.teams,load=load)
+        self.assertEqual(result,{100:(1.8,0.0)})
+        self.assertEqual(receipt["provider_stats_incomplete_fixture_ids"],[100])
+
+    def test_provider_outage_does_not_block_official_tables(self):
+        def load(url):
+            raise TimeoutError("provider unavailable")
+        result,receipt = xg_rows(".", "2026-27",{100:self.f},self.teams,load=load)
+        self.assertEqual(result,{})
+        self.assertEqual(receipt["source_status"],"provider_unavailable")
+        self.assertEqual(receipt["missing_fixture_ids"],[100])
+        self.assertEqual(receipt["unavailable_gameweeks"],[14])
