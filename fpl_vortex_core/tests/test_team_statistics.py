@@ -179,3 +179,20 @@ class LiveObservedXGTest(unittest.TestCase):
         self.assertEqual(doc["match_observations"][1]["settlement"],"awaiting_official_settlement")
         self.assertEqual(doc["match_observations"][1]["home_xg"],2.1)
         self.assertEqual(doc["teams"][0]["views"]["all"]["totals"]["observed_xg"]["value"],1.9)
+
+
+class PublicProviderRecoveryTest(unittest.TestCase):
+    def test_rest_outage_resolves_same_live_git_ref(self):
+        from fpl_vortex_core.publishing.team_statistics import _xg_fetch, XG_REPOSITORY
+        url = f"https://api.github.com/repos/{XG_REPOSITORY}/commits/main"
+        with patch("fpl_vortex_core.publishing.team_statistics.urlopen", side_effect=HTTPError(url,403,"rate limited",None,None)), patch("fpl_vortex_core.publishing.team_statistics._public_xg_head", return_value="b"*40) as resolve:
+            self.assertEqual(json.loads(_xg_fetch(url)), {"sha":"b"*40})
+            resolve.assert_called_once_with()
+
+    def test_public_git_ref_requires_exact_identity(self):
+        from fpl_vortex_core.publishing.team_statistics import _public_xg_head
+        with patch("fpl_vortex_core.publishing.team_statistics.subprocess.check_output", return_value="a"*40+"\trefs/heads/main\n"):
+            self.assertEqual(_public_xg_head(),"a"*40)
+        with patch("fpl_vortex_core.publishing.team_statistics.subprocess.check_output", return_value="a"*40+"\trefs/heads/other\n"):
+            with self.assertRaises(ValueError):
+                _public_xg_head()
