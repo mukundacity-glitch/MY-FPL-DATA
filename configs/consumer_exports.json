@@ -9,7 +9,7 @@
       "latest": "exports/player_statistics/latest.json.gz",
       "receipt": "exports/player_statistics/receipt.json",
       "scope": "official_settled_statistics_and_current_market_fields",
-      "refresh": "daily",
+      "refresh": "three_daily_plus_conditional_gameweek_completion_and_freshness_recovery",
       "sha256_compressed_receipt_key": "gzip_sha256",
       "sha256_json_receipt_key": "bundle_sha256",
       "timestamp_receipt_key": "generated_at"
@@ -19,7 +19,7 @@
       "latest": "exports/team_statistics/latest.json",
       "display_csv": "exports/team_statistics/latest.csv",
       "scope": "official_settled_club_statistics_plus_live_observed_xg_and_labeled_research_fixture_references",
-      "refresh": "twice_daily",
+      "refresh": "three_daily_plus_conditional_gameweek_completion_and_freshness_recovery",
       "timestamp_json_path": "metadata.generated_at",
       "historical_xg_scope": "current_season_settled_fixtures_from_immutable_provider_commit",
       "coverage_policy": "use_numeric_values_only_when_complete_keep_partial_status"
@@ -29,7 +29,7 @@
       "latest": "exports/remaining_season/latest.json.gz",
       "receipt": "exports/remaining_season/receipt.json",
       "scope": "research_player_and_team_forecasts_not_selected_v3_or_bookmaker_odds",
-      "refresh": "hourly_schedule_watch_plus_daily_refresh",
+      "refresh": "three_daily_plus_conditional_gameweek_completion_and_freshness_recovery",
       "sha256_compressed_receipt_key": "gzip_sha256",
       "sha256_json_receipt_key": "json_sha256",
       "timestamp_receipt_key": "generated_at",
@@ -39,7 +39,7 @@
       "format": "json.gz",
       "latest": "exports/workbook_views/latest.json.gz",
       "scope": "read_only_workbook_parity_official_observations_research_rankings_and_explicit_blocks",
-      "refresh": "daily_with_private_v3_context",
+      "refresh": "three_daily_plus_conditional_gameweek_completion_and_freshness_recovery",
       "timestamp_json_path": "metadata.generated_at",
       "publication_policy": "blocked_tabs_must_not_post_research_is_not_selected_v3"
     }
