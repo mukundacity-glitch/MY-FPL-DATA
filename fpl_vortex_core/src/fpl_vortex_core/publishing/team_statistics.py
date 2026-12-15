@@ -287,6 +287,8 @@ def build(root, boot, fixtures, events, stats, research, *, history_load=None):
     settled_missing = sorted(set(settled) - settled_observed)
     xg_receipt = dict(match_receipt, fixture_count=len(settled_observed),
                       expected_fixture_count=len(settled), missing_fixture_ids=settled_missing,
+                      non_penalty_fixture_count=len(set(settled)&set(non_penalty)),
+                      missing_non_penalty_fixture_ids=sorted(set(settled)-set(non_penalty)),
                       provider_stats_incomplete_fixture_ids=[fid for fid in
                           match_receipt.get("provider_stats_incomplete_fixture_ids",[]) if fid in settled],
                       unavailable_gameweeks=[gw for gw in match_receipt.get("unavailable_gameweeks",[])
