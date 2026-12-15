@@ -10,6 +10,8 @@ from pathlib import Path
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 import re
+import os
+import subprocess
 
 from ..ingestion.official_team_feed import checked_response
 from ..ingestion.point_in_time import instant
@@ -21,11 +23,35 @@ METRICS=("league_points","fpl_points","goals","goals_conceded","observed_xg","ob
          "observed_xgd","clean_sheets","defcon_hits","defcon_hits_against")
 
 
+def _public_xg_head():
+    """Resolve the same public branch through Git when GitHub REST is unavailable."""
+    url = f"https://github.com/{XG_REPOSITORY}.git"
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    try:
+        output = subprocess.check_output(
+            ["git", "-c", "credential.helper=", "-c", "http.extraHeader=",
+             "ls-remote", "--refs", url, "refs/heads/main"],
+            env=env, timeout=20, stderr=subprocess.DEVNULL, text=True)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ConnectionError("Public xG provider branch resolution unavailable") from error
+    match = re.fullmatch(r"([0-9a-f]{40})\trefs/heads/main\n?", output)
+    if not match:
+        raise ValueError("Unexpected public xG branch identity")
+    return match.group(1)
+
+
 def _xg_fetch(url):
     """Read public evidence only; no paid API or credentials."""
     request = Request(url, headers={"User-Agent": "FPL-VORTEX-observed-xg/1.0"})
-    with urlopen(request, timeout=20) as response:
-        return response.read(8_000_001)
+    try:
+        with urlopen(request, timeout=20) as response:
+            return response.read(8_000_001)
+    except (URLError, TimeoutError, ConnectionError):
+        if url != f"https://api.github.com/repos/{XG_REPOSITORY}/commits/main":
+            raise
+        # GitHub REST access can be rate limited on shared hosted runners.
+        # Resolve the current public ref instead, never a stale pinned edition.
+        return json.dumps({"sha": _public_xg_head()}).encode()
 
 
 def xg_rows(root, season, fixtures, teams, *, load=None):
