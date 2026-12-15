@@ -7,45 +7,102 @@ from hashlib import sha256
 import json
 from math import fsum, isfinite
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+import re
 
 from ..ingestion.official_team_feed import checked_response
 from ..ingestion.point_in_time import instant
 from ..ingestion.settled_player_lines import fixture_lines
 
-XG_PATH="historical_data/team_xg/2026-27-gw01-14.json"
-XG_SHA="fd8c245c0bd44dcdc2ee873c7d8ba3978fec5ee44ee60345ab6cc8277f35d17d"
+XG_REPOSITORY = "olbauday/FPL-Core-Insights"
 HISTORY_AGE=timedelta(hours=24)
 METRICS=("league_points","fpl_points","goals","goals_conceded","observed_xg","observed_xgc",
          "observed_xgd","clean_sheets","defcon_hits","defcon_hits_against")
 
 
-def xg_rows(root, season, fixtures):
-    """Read a pinned observed match-xG edition, not model projections."""
-    if season!="2026-27":
-        return {},None
-    raw=(Path(root)/XG_PATH).read_bytes()
-    if sha256(raw).hexdigest()!=XG_SHA:
-        raise ValueError("Observed team xG archive checksum mismatch")
-    doc=json.loads(raw)
-    if doc["season"]!=season or doc["schema_version"]!="observed-team-xg-v1":
-        raise ValueError("Observed team xG archive identity mismatch")
-    out={}
-    for x in doc["rows"]:
-        fid=x["id"]
-        if fid in out or fid not in fixtures:
-            raise ValueError("Duplicate or unknown observed xG fixture")
-        f=fixtures[fid]
-        if not f["finished"] or any(x[k]!=f[k] for k in (
-                "event","team_h","team_a","kickoff_time","team_h_score","team_a_score")):
-            # A correction supersedes old enrichment. Do not use its xG with the changed fixture.
+def _xg_fetch(url):
+    """Read public evidence only; no paid API or credentials."""
+    request = Request(url, headers={"User-Agent": "FPL-VORTEX-observed-xg/1.0"})
+    with urlopen(request, timeout=20) as response:
+        return response.read(8_000_001)
+
+
+def xg_rows(root, season, fixtures, teams, *, load=None):
+    """Fetch one immutable provider edition, matching only official settled fixtures.
+
+    Historical archives remain intact for reproducibility, never as a live fallback.
+    Missing observations stay null; a provider transport failure aborts the refresh.
+    """
+    load = load or _xg_fetch
+    year = int(season.split("-")[0])
+    if season != f"{year}-{(year+1)%100:02}":
+        raise ValueError("Invalid season for observed xG")
+    codes = {t["id"]: t["code"] for t in teams}
+    if len(codes) != len(teams) or len(set(codes.values())) != len(codes):
+        raise ValueError("Duplicate official team identity")
+    grouped = defaultdict(list)
+    for fid, fixture in fixtures.items():
+        if fixture["finished"] is not True or fixture["id"] != fid:
+            raise ValueError("Non-final or inconsistent observed fixture")
+        grouped[fixture["event"]].append(fixture)
+    receipt = {"provider": "FPL-Core-Insights match xG", "source_mode": "live_immutable_provider_edition",
+               "fixture_count": 0, "expected_fixture_count": len(fixtures),
+               "source_files_sha256": {}, "missing_fixture_ids": [], "source_tree": None}
+    if not grouped:
+        return {}, receipt
+    commit = json.loads(load(f"https://api.github.com/repos/{XG_REPOSITORY}/commits/main"))["sha"]
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("Invalid upstream commit")
+    receipt["source_tree"] = commit
+    base = f"https://raw.githubusercontent.com/{XG_REPOSITORY}/{commit}/data/{year}-{year+1}/By%20Gameweek"
+    out = {}
+    for gw, games in sorted(grouped.items()):
+        try:
+            raw = load(f"{base}/GW{gw}/fixtures.csv")
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+            # Provider has not published this round. Preserve explicit missingness.
             continue
-        h,a=x["home_xg"],x["away_xg"]
-        if any(type(v) not in (float,int) or not isfinite(v) or not 0<=v<=20 for v in (h,a)):
-            raise ValueError("Invalid observed team xG")
-        out[fid]=(h,a)
-    return out,{"provider":doc["provider"],"sha256":XG_SHA,"fixture_count":len(out),
-                "source_tree":doc["source_tree"],"source_mode":"pinned_observations_not_a_live_xg_feed"}
+        if len(raw) > 8_000_000:
+            raise ValueError("Observed xG response exceeds expected size")
+        receipt["source_files_sha256"][f"GW{gw}"] = sha256(raw).hexdigest()
+        reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+        required = {"gameweek","kickoff_time","home_team","away_team","home_score","away_score",
+                    "finished","stats_processed","home_expected_goals_xg","away_expected_goals_xg","tournament"}
+        if not required.issubset(reader.fieldnames or []):
+            raise ValueError("Observed xG source schema changed")
+        index = defaultdict(list)
+        for row in reader:
+            if row["tournament"] != "prem":
+                continue
+            home, away = float(row["home_team"]), float(row["away_team"])
+            if not home.is_integer() or not away.is_integer() or int(row["gameweek"]) != gw:
+                raise ValueError("Invalid upstream fixture identity")
+            key = (int(home), int(away), row["kickoff_time"][:10])
+            index[key].append(row)
+        for f in games:
+            key = (codes[f["team_h"]], codes[f["team_a"]], f["kickoff_time"][:10])
+            candidates = index.get(key, [])
+            if len(candidates) > 1:
+                raise ValueError("Ambiguous observed xG fixture")
+            if not candidates:
+                continue
+            row = candidates[0]
+            if row["finished"].lower() != "true" or row["stats_processed"].lower() != "true":
+                continue
+            if (float(row["home_score"]), float(row["away_score"])) != (f["team_h_score"], f["team_a_score"]):
+                continue
+            if not row["home_expected_goals_xg"].strip() or not row["away_expected_goals_xg"].strip():
+                continue
+            h, a = float(row["home_expected_goals_xg"]), float(row["away_expected_goals_xg"])
+            if any(not isfinite(v) or not 0 <= v <= 20 for v in (h,a)):
+                raise ValueError("Invalid observed team xG")
+            out[f["id"]] = (h,a)
+    receipt["fixture_count"] = len(out)
+    receipt["missing_fixture_ids"] = sorted(set(fixtures) - set(out))
+    return out, receipt
 
 
 def sides(fixture):
@@ -144,7 +201,7 @@ def build(root, boot, fixtures, events, stats, research, *, history_load=None):
     settled={f["id"]:f for f in fixtures if f["event"] in completed}
     if any(not r["finished"] for r in settled.values()):
         raise ValueError("Club window includes an unfinished fixture")
-    observed,xg_receipt=xg_rows(root,season,lookup)
+    observed,xg_receipt=xg_rows(root,season,settled,boot["teams"])
     attrib,proof=points_by_side(events,settled,history_load=history_load)
     clubs={t["id"]:t for t in boot["teams"]}
     inputs=defaultdict(list)
