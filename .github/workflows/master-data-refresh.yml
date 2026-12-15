@@ -81,6 +81,24 @@ jobs:
           clubs = ts.build(root, json.loads(pair["bootstrap-static/"][0]),
                            json.loads(pair["fixtures/"][0]), events, stats, research,
                            history_load=history)
+          # Validate the new match-level observation contract before exporting it.
+          evidence = clubs["metadata"]["match_observations"]
+          rows = clubs["match_observations"]
+          confirmed = [row for row in rows if row["provider_confirmed"]]
+          if (len(clubs["teams"]) != 20 or len(rows) != evidence["expected_fixture_count"]
+                  or len({row["fixture_id"] for row in rows}) != len(rows)
+                  or len(confirmed) != evidence["fixture_count"]
+                  or any((row["home_xg"] is None or row["away_xg"] is None) == row["provider_confirmed"]
+                         for row in rows)
+                  or sum(row["settlement"] == "settled" for row in confirmed)
+                      != evidence["settled_observed_count"]):
+              raise ValueError("Club xG evidence does not reconcile to its coverage receipt")
+          if evidence["fixture_count"] < evidence["expected_fixture_count"]:
+              print("::warning::Observed xG provider coverage is incomplete; missing values remain unavailable.")
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              print(f"Observed match xG: {evidence['fixture_count']}/{evidence['expected_fixture_count']} fixtures.", file=summary)
+              print(f"Settled: {evidence['settled_observed_count']}; awaiting official settlement: {evidence['awaiting_settlement_observed_count']}.", file=summary)
+              print(f"Provider edition: {evidence['source_tree']}; status: {evidence['source_status']}.", file=summary)
           context["club_statistics"] = clubs
           context["metadata"]["club_statistics"] = clubs["metadata"]
           now = datetime.now(timezone.utc)
