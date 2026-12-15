@@ -42,6 +42,15 @@
       "refresh": "three_daily_plus_conditional_gameweek_completion_and_freshness_recovery",
       "timestamp_json_path": "metadata.generated_at",
       "publication_policy": "blocked_tabs_must_not_post_research_is_not_selected_v3"
+    },
+    "market_comparison": {
+      "format": "json",
+      "latest": "exports/market_comparison/latest.json",
+      "scope": "last_officially_settled_gameweek_observed_xg_xgc_vs_historical_market_implied_goals",
+      "refresh": "three_daily_plus_conditional_gameweek_completion_and_freshness_recovery",
+      "timestamp_json_path": "metadata.generated_at",
+      "coverage_policy": "complete_single_market_source_or_unavailable",
+      "runtime_dependency": "local_market_reference_package_only"
     }
   },
   "production_release_enabled": false
