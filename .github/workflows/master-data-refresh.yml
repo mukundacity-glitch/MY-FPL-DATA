@@ -124,7 +124,7 @@ jobs:
         if: steps.refresh_gate.outputs.run == 'true'
         run: |
           set -euo pipefail
-          for test in player_statistics remaining_season v3_player_context team_statistics workbook_views market_reference fixture_adjusted; do
+          for test in player_statistics remaining_season v3_player_context team_statistics workbook_views market_reference fixture_adjusted season_market; do
             python -m unittest discover -s fpl_vortex_core/tests -p "test_${test}.py"
           done
       - name: Capture coherent observations and refresh verified catalog exports
@@ -145,7 +145,8 @@ jobs:
           from fpl_vortex_core.ingestion.point_in_time import instant
           from fpl_vortex_core.publishing import player_statistics as ps, remaining_season as rs
           from fpl_vortex_core.publishing import team_statistics as ts, v3_player_context as ctx
-          from fpl_vortex_core.market_reference.hub import build as build_market_comparison
+          from fpl_vortex_core.market_reference.hub import build as build_market_comparison, download_closing
+          from fpl_vortex_core.market_reference.season import build as build_season_market
           from fpl_vortex_core.publishing.fixture_adjusted import build as build_fixture_adjusted
 
           root = Path.cwd()
@@ -177,8 +178,28 @@ jobs:
               print(f"Observed match xG: {evidence['fixture_count']}/{evidence['expected_fixture_count']} fixtures.", file=summary)
               print(f"Settled: {evidence['settled_observed_count']}; awaiting official settlement: {evidence['awaiting_settlement_observed_count']}.", file=summary)
               print(f"Provider edition: {evidence['source_tree']}; status: {evidence['source_status']}.", file=summary)
+          closing_cache = {}
+          def closing_once(url):
+              if url not in closing_cache:
+                  try:
+                      closing_cache[url] = download_closing(url)
+                  except (OSError, RuntimeError, ValueError) as exc:
+                      closing_cache[url] = exc
+              value = closing_cache[url]
+              if isinstance(value, Exception):
+                  raise value
+              return value
           market = build_market_comparison(json.loads(pair["bootstrap-static/"][0]),
-                                             json.loads(pair["fixtures/"][0]), clubs, root=root)
+                                             json.loads(pair["fixtures/"][0]), clubs, root=root, closing_load=closing_once)
+          season_market = build_season_market(json.loads(pair["bootstrap-static/"][0]),
+                                             json.loads(pair["fixtures/"][0]), clubs, closing_load=closing_once)
+          sm = season_market["metadata"]
+          if len(season_market["teams"]) != len(clubs["teams"]) or sm["covered_fixture_count"] > sm["expected_fixture_count"]:
+              raise ValueError("Season market coverage does not reconcile")
+          if sm["source_status"] != "complete":
+              print("::warning::Season market comparison has incomplete source coverage.")
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              print(f"Season market comparison: {sm['covered_fixture_count']}/{sm['expected_fixture_count']} fixtures; {sm['source_status']}.", file=summary)
           if len(market["teams"]) != len(clubs["teams"]) or market["covered"] > market["expected"]:
               raise ValueError("Market comparison coverage does not reconcile")
           if not market.get("source"):
@@ -227,6 +248,7 @@ jobs:
                   "team_statistics/latest.csv": (stage / "context/club_statistics.csv").read_bytes(),
                   "market_comparison/latest.json": (json.dumps(market, sort_keys=True, allow_nan=False, separators=(",", ":"))+"\n").encode(),
                   "fixture_adjusted_team/latest.json": (json.dumps(adjusted, sort_keys=True, allow_nan=False, separators=(",", ":"))+"\n").encode(),
+                  "season_market_comparison/latest.json": (json.dumps(season_market, sort_keys=True, allow_nan=False, separators=(",", ":"))+"\n").encode(),
                   "workbook_views/latest.json.gz": (stage / "context/workbook_views.json.gz").read_bytes(),
               }
               # Retain the last verified edition only after a successful new capture
@@ -275,7 +297,7 @@ jobs:
                   raise SystemExit(0)
               for relative, body in files.items():
                   dest = output / relative
-                  if relative in ("market_comparison/latest.json", "fixture_adjusted_team/latest.json"):
+                  if relative in ("market_comparison/latest.json", "fixture_adjusted_team/latest.json", "season_market_comparison/latest.json"):
                       dest.parent.mkdir(parents=True, exist_ok=True)
                   elif not dest.is_file():
                       raise ValueError(f"Missing existing catalog product: {relative}")
@@ -296,7 +318,7 @@ jobs:
             exports/remaining_season/latest.json.gz exports/remaining_season/receipt.json \
             exports/team_statistics/latest.json exports/team_statistics/latest.csv \
             exports/market_comparison/latest.json exports/fixture_adjusted_team/latest.json \
-            exports/workbook_views/latest.json.gz
+            exports/season_market_comparison/latest.json exports/workbook_views/latest.json.gz
           if git diff --cached --quiet; then
             echo 'No catalog change; retaining existing edition.'
             exit 0
