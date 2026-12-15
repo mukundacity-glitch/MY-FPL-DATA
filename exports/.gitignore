@@ -16,3 +16,7 @@ team_statistics/*
 !workbook_views/
 workbook_views/*
 !workbook_views/latest.json.gz
+
+!market_comparison/
+market_comparison/*
+!market_comparison/latest.json
