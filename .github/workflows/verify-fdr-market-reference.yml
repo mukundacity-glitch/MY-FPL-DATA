@@ -1,0 +1,41 @@
+name: Verify local FDR market comparison
+on:
+  push:
+    branches: [verify/fdr-market-reference]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: fpl_vortex_core/src:.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e './fpl_vortex_core[fdr]'
+      - name: Validate copied numerical code
+        run: |
+          python -m compileall -q fpl_vortex_core/src/fpl_vortex_core/market_reference
+          python -m unittest discover -v -s fpl_vortex_core/tests -p test_market_reference.py
+      - name: Verify real market odds and observed fixtures
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from fpl_vortex_core.ingestion.official_team_feed import coherent_pair, fetch
+          from fpl_vortex_core.market_reference.hub import build
+          b,f=coherent_pair(fetch)
+          boot,fixtures=json.loads(b[0]),json.loads(f[0])
+          clubs=json.loads(Path("exports/team_statistics/latest.json").read_text())
+          result=build(boot,fixtures,clubs,root=Path.cwd())
+          print(json.dumps(result,indent=2))
+          assert len(result["teams"])==20
+          assert result["covered"]==result["expected"] and result["expected"]>0 and result["source"], result
+          assert len(result["matches"])==result["expected"]
+          assert abs(sum(t["attack_vs_market"] for t in result["teams"] if t["attack_vs_market"] is not None)
+                     +sum(t["defence_vs_market"] for t in result["teams"] if t["defence_vs_market"] is not None)) < 1e-8
+          print("Live market comparison verified.")
+          PY
