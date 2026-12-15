@@ -1,0 +1,46 @@
+name: Verify season-wide market comparison
+on:
+  push:
+    branches: [verify/season-market-comparison]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: fpl_vortex_core/src:.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e './fpl_vortex_core[fdr]'
+      - run: python -m unittest discover -v -s fpl_vortex_core/tests -p test_season_market.py
+      - name: Match real season archive and verify existing GW market parity
+        run: |
+          python - <<'PY'
+          import json,math
+          from pathlib import Path
+          from fpl_vortex_core.ingestion.official_team_feed import coherent_pair,fetch
+          from fpl_vortex_core.market_reference.season import build
+          from fpl_vortex_core.market_reference.hub import build as latest, download_closing
+          from fpl_vortex_core.market_reference.market_comparison import closing_url
+          b,f=coherent_pair(fetch)
+          boot,fixtures=json.loads(b[0]),json.loads(f[0])
+          clubs=json.loads(Path("exports/team_statistics/latest.json").read_text())
+          raw=download_closing(closing_url(boot["events"]))
+          result=build(boot,fixtures,clubs,closing_load=lambda _:raw)
+          last=latest(boot,fixtures,clubs,closing_load=lambda _:raw)
+          last_by_id={r["fixture_id"]:r for r in last["matches"]}
+          for r in result["matches"]:
+              if r["fixture_id"] in last_by_id:
+                  l=last_by_id[r["fixture_id"]]
+                  assert abs(r["home_market_xg"]-l["market_home_xg"])<1e-10
+                  assert abs(r["away_market_xg"]-l["market_away_xg"])<1e-10
+          print("SEASON_RESULT",json.dumps(dict(metadata=result["metadata"],teams=result["teams"],latest_parity=len(last_by_id))))
+          assert len(result["teams"])==20
+          assert result["metadata"]["covered_fixture_count"]==result["metadata"]["expected_fixture_count"],result["metadata"]
+          assert abs(sum(r["attack_vs_market_total"]+r["defence_vs_market_total"] for r in result["teams"]))<1e-8
+          print("Season comparison verified.")
+          PY
