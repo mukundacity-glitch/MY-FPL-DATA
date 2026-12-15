@@ -2,12 +2,12 @@
 from collections import defaultdict
 import csv
 import io
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 from math import fsum, isfinite
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 import re
 
@@ -32,7 +32,7 @@ def xg_rows(root, season, fixtures, teams, *, load=None):
     """Fetch one immutable provider edition, matching only official settled fixtures.
 
     Historical archives remain intact for reproducibility, never as a live fallback.
-    Missing observations stay null; a provider transport failure aborts the refresh.
+    Missing observations stay null. Provider transport failures cannot block official player data.
     """
     load = load or _xg_fetch
     year = int(season.split("-")[0])
@@ -48,10 +48,18 @@ def xg_rows(root, season, fixtures, teams, *, load=None):
         grouped[fixture["event"]].append(fixture)
     receipt = {"provider": "FPL-Core-Insights match xG", "source_mode": "live_immutable_provider_edition",
                "fixture_count": 0, "expected_fixture_count": len(fixtures),
-               "source_files_sha256": {}, "missing_fixture_ids": [], "source_tree": None}
+               "source_files_sha256": {}, "missing_fixture_ids": [], "source_tree": None,
+               "provider_stats_incomplete_fixture_ids": [], "unavailable_gameweeks": [],
+               "source_status": "complete"}
     if not grouped:
         return {}, receipt
-    commit = json.loads(load(f"https://api.github.com/repos/{XG_REPOSITORY}/commits/main"))["sha"]
+    try:
+        commit = json.loads(load(f"https://api.github.com/repos/{XG_REPOSITORY}/commits/main"))["sha"]
+    except (URLError, TimeoutError, ConnectionError):
+        receipt["source_status"] = "provider_unavailable"
+        receipt["missing_fixture_ids"] = sorted(fixtures)
+        receipt["unavailable_gameweeks"] = sorted(grouped)
+        return {}, receipt
     if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError("Invalid upstream commit")
     receipt["source_tree"] = commit
@@ -60,10 +68,9 @@ def xg_rows(root, season, fixtures, teams, *, load=None):
     for gw, games in sorted(grouped.items()):
         try:
             raw = load(f"{base}/GW{gw}/fixtures.csv")
-        except HTTPError as error:
-            if error.code != 404:
-                raise
-            # Provider has not published this round. Preserve explicit missingness.
+        except (URLError, TimeoutError, ConnectionError):
+            # Never substitute a stale edition or projected goals for missing observations.
+            receipt["unavailable_gameweeks"].append(gw)
             continue
         if len(raw) > 8_000_000:
             raise ValueError("Observed xG response exceeds expected size")
@@ -80,17 +87,21 @@ def xg_rows(root, season, fixtures, teams, *, load=None):
             home, away = float(row["home_team"]), float(row["away_team"])
             if not home.is_integer() or not away.is_integer() or int(row["gameweek"]) != gw:
                 raise ValueError("Invalid upstream fixture identity")
-            key = (int(home), int(away), row["kickoff_time"][:10])
+            kickoff = datetime.fromisoformat(row["kickoff_time"].replace("Z", "+00:00"))
+            if kickoff.tzinfo is None:
+                # The provider CSV uses naive UTC; official FPL uses explicit UTC.
+                kickoff = kickoff.replace(tzinfo=timezone.utc)
+            key = (int(home), int(away), kickoff.astimezone(timezone.utc))
             index[key].append(row)
         for f in games:
-            key = (codes[f["team_h"]], codes[f["team_a"]], f["kickoff_time"][:10])
+            key = (codes[f["team_h"]], codes[f["team_a"]], instant(f["kickoff_time"]))
             candidates = index.get(key, [])
             if len(candidates) > 1:
                 raise ValueError("Ambiguous observed xG fixture")
             if not candidates:
                 continue
             row = candidates[0]
-            if row["finished"].lower() != "true" or row["stats_processed"].lower() != "true":
+            if row["finished"].lower() != "true":
                 continue
             if (float(row["home_score"]), float(row["away_score"])) != (f["team_h_score"], f["team_a_score"]):
                 continue
@@ -99,9 +110,18 @@ def xg_rows(root, season, fixtures, teams, *, load=None):
             h, a = float(row["home_expected_goals_xg"]), float(row["away_expected_goals_xg"])
             if any(not isfinite(v) or not 0 <= v <= 20 for v in (h,a)):
                 raise ValueError("Invalid observed team xG")
+            # stats_processed refers to the broader provider record. Explicit valid
+            # xG fields may exist even when other statistics are incomplete.
+            if row["stats_processed"].lower() != "true":
+                if h == 0 and a == 0:
+                    continue  # an unprocessed all-zero pair is ambiguous
+                receipt["provider_stats_incomplete_fixture_ids"].append(f["id"])
             out[f["id"]] = (h,a)
     receipt["fixture_count"] = len(out)
     receipt["missing_fixture_ids"] = sorted(set(fixtures) - set(out))
+    receipt["provider_stats_incomplete_fixture_ids"].sort()
+    if receipt["missing_fixture_ids"]:
+        receipt["source_status"] = "partial" if out else "unavailable"
     return out, receipt
 
 
