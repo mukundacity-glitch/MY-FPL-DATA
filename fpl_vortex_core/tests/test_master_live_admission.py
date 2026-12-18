@@ -1,5 +1,6 @@
 import copy
 import gzip
+from hashlib import sha256
 import json
 from pathlib import Path
 import unittest
@@ -9,13 +10,15 @@ from fpl_vortex_core.live_comparison import verify_origins
 from fpl_vortex_core.master import PROFILE
 
 ROOT=Path(__file__).resolve().parents[2]
-ARCHIVE=ROOT/"independent_data/archive/latest.json.gz"
+ARCHIVE=ROOT/"fpl_vortex_core/tests/fixtures/independent_archive_4a18831.json.gz"
 CHECK="2026-12-08T12:00:00Z"
 
 
 class LiveMasterAdmissionTests(unittest.TestCase):
     def setUp(self):
-        self.old=json.loads(gzip.decompress(ARCHIVE.read_bytes()))
+        raw=ARCHIVE.read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(), "4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707")
+        self.old=json.loads(gzip.decompress(raw))
         self.boot=copy.deepcopy(self.old["bootstrap"])
         self.fixtures=copy.deepcopy(self.old["fixtures"])
         rows=[dict(fixture_id=f["id"],gameweek=f["event"],kickoff_utc=f["kickoff_time"],team_id=f[f"team_{s.lower()}"],venue=s)
