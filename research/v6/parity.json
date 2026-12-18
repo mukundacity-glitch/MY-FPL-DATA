@@ -1,0 +1,15 @@
+{
+  "provider": "4208ff65d04d9d1b7042aa8242c5a9a52092285b",
+  "origin": "2026-12-11T20:38:23.387077+00:00",
+  "prior_fixtures": 140,
+  "players": 679,
+  "identical_to_reference_code": true,
+  "archived_max_abs_delta": {
+    "fixture_expected_points": 2.6645352591003757e-15,
+    "expected_minutes": 2.842170943040401e-14,
+    "expected_assists": 6.106226635438361e-16,
+    "expected_goals": 5.551115123125783e-16,
+    "bonus_points": 4.996003610813204e-16,
+    "defcon_points": 1.2628786905111156e-15
+  }
+}

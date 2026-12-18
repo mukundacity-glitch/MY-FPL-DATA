@@ -1,0 +1,17 @@
+{
+  "complete": 15709,
+  "matched_fixture_values": 15709,
+  "team_fixtures": 230,
+  "gw16_players": 683,
+  "gw16_zero_minutes": 315,
+  "gw16_json_sha256": "af3b038a6dc66d970bafa0820c3262b6fbfaa34a619dc60456e67f15e0d8f60a",
+  "metadata": {
+    "version": "6.0.0",
+    "season": "2026-27",
+    "gameweek": 16,
+    "archive_sha256": "7d3a8082a5c36184d95fef8acd18a7da857ffd0e819565fa1fd615408f34a129",
+    "forecast_sha256": "986586e3bdc2e53d83fa9451ef5e78fac065ee816f487d48d5431bbb762d2ada",
+    "provisional": true
+  },
+  "tests_passed": 5
+}

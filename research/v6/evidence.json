@@ -1,0 +1,483 @@
+{
+  "v46_cells_parsed": 9,
+  "historical": {
+    "scope": "archived_research_recalculation",
+    "source_git_blobs": {
+      "forecast_archive/selected/2026-27/gw15.json.gz": "0a1962fafa07bceed5259044da3dc9529b92f3e8",
+      "forecast_archive/settlements/2026-27/gw15.json.gz": "af9a5b2610bb01c1ba08ab706c4e2c6edcf7abfd",
+      "reports/forecast_evaluation/2026-27/gw15-h01.json": "9d97415524eafc86636782255bb756a9542d8032",
+      "historical_evidence/continuous_shadow/player/forecasts/9a7e922e56e08a0b11f0767dafe04d796da8aac8294997f4b3911ff343643888.json.gz": "7527f2f7c10622e34b956a713d3ca6cd4e03ab17",
+      "historical_evidence/phase1_validation/openfootball_team_outcomes.json.gz": "e78ded566a094e624dc0b17caba5750ab7f7eea4",
+      "historical_evidence/phase1_validation/openfootball_team_benchmark.json": "d09bd4a2029c739218827e5427fc9c2ada699663"
+    },
+    "selected_v3_gw15": {
+      "schema_version": 1,
+      "season": "2026-27",
+      "origin_gameweek": 15,
+      "horizon": 1,
+      "target_deadline": "2026-12-12T13:30:00Z",
+      "calculated_at": "2026-12-11T20:38:23.387077+00:00",
+      "lead_hours": 16.86017025638889,
+      "forecast_sha256": "a2a39255a0377610d69bcdce0ac3b3a61a66c7d277022874995a30ef7d7cf3cf",
+      "archive_sha256": "7a63309f0feab668386cb3f5722cfa05faa16a7fe3856a528b2a916ddfaa51d0",
+      "engine_commit": "b20f1c27920e02ff2f8455bf8b6f09f65a794cf4",
+      "outcome_sha256": {
+        "15": "40be59770a8306fffc8128f1a4c1d45b9a54d9b6273385a683cedf3de406d16d"
+      },
+      "coverage": {
+        "matched_players": 679,
+        "forecast_players": 679
+      },
+      "player": {
+        "xpts": {
+          "matched": 679,
+          "mae": 1.1385377968610235,
+          "rmse": 2.1356823057630856,
+          "bias": 0.00925703105207771
+        },
+        "xmins": {
+          "matched": 679,
+          "mae": 12.706252261776555,
+          "rmse": 22.285569577893963,
+          "bias": 0.37067931276221644
+        },
+        "xg": {
+          "matched": 679,
+          "mae": 0.07265996992412592,
+          "rmse": 0.23266190021799668,
+          "bias": -0.0036364180629290827
+        },
+        "xa": {
+          "matched": 679,
+          "mae": 0.07490143175191158,
+          "rmse": 0.23349632568465523,
+          "bias": -0.007155846002102912
+        }
+      },
+      "team": {
+        "goals": {
+          "matched": 20,
+          "mae": 1.1478655132513287,
+          "rmse": 1.479297786096212,
+          "bias": -0.27345639323644233
+        },
+        "clean_sheet_brier": 0.19618471084506497,
+        "wdl_brier_sum": 0.5900581658397472,
+        "matched_fixtures": 10,
+        "unmatched_official_fixtures": 0
+      },
+      "promotion_allowed": false,
+      "scope": "prospective_selected_model_evaluation"
+    },
+    "archived_website_shadow_gw15": {
+      "gameweek": 15,
+      "model": "archived_website_player_xpts_917385a0",
+      "scheduled_deadline": "2026-12-12T13:30:00+00:00",
+      "coverage": {},
+      "unforecast_official_players": 4,
+      "minutes_matched": 679,
+      "minutes_mae": 14.649839040839703,
+      "paired": {
+        "matched": 679,
+        "model_mae": 1.1463328424153167,
+        "model_rmse": 2.1653111352006342,
+        "official_mae": 1.1916053019145803,
+        "official_rmse": 2.3490323266976123
+      },
+      "by_position": {
+        "DEF": {
+          "matched": 221,
+          "model_mae": 1.2672850678733032,
+          "model_rmse": 2.0211657180272247,
+          "official_mae": 1.2108597285067872,
+          "official_rmse": 2.041891590405408
+        },
+        "FWD": {
+          "matched": 79,
+          "model_mae": 1.2021518987341773,
+          "model_rmse": 2.921660920032571,
+          "official_mae": 1.3936708860759495,
+          "official_rmse": 3.3380241256304815
+        },
+        "GK": {
+          "matched": 77,
+          "model_mae": 0.8296103896103896,
+          "model_rmse": 1.7636937331678606,
+          "official_mae": 0.7389610389610389,
+          "official_rmse": 1.7595380149272213
+        },
+        "MID": {
+          "matched": 302,
+          "model_mae": 1.1239735099337749,
+          "model_rmse": 2.1274472468382077,
+          "official_mae": 1.240066225165563,
+          "official_rmse": 2.3772027080650457
+        }
+      },
+      "promotion_allowed": false,
+      "production_release_enabled": false
+    },
+    "team_date_ordered_holdout": {
+      "mode": "research_only_team_results_date_ordered",
+      "promotion_allowed": false,
+      "production_release_enabled": false,
+      "reference_method": "https://doi.org/10.1111/1467-9876.00065",
+      "initial_fit_seasons": [
+        "2016-17",
+        "2017-18",
+        "2018-19",
+        "2019-20",
+        "2020-21",
+        "2021-22"
+      ],
+      "validation_seasons": [
+        "2022-23",
+        "2023-24"
+      ],
+      "held_out_seasons": [
+        "2024-25",
+        "2025-26"
+      ],
+      "all_source_fixtures": 3800,
+      "warmup_replay_fixtures": 2270,
+      "selected": {
+        "local_weight": 0.9,
+        "league_weight": 0.09999999999999998,
+        "low_score_rho": 0.0,
+        "objective": "validation wdl log loss"
+      },
+      "validation_selected": {
+        "fixtures": 760,
+        "wdl_log_loss": 0.9800359911798368,
+        "wdl_brier": 0.5825440709401603,
+        "goals_rmse": 1.2671357606566294
+      },
+      "holdout": {
+        "expanding_league_poisson": {
+          "fixtures": 760,
+          "wdl_log_loss": 1.080904345576352,
+          "wdl_brier": 0.6548779515960959,
+          "goals_rmse": 1.184139714914557
+        },
+        "shrunk_team_poisson": {
+          "fixtures": 760,
+          "wdl_log_loss": 1.0567940404469802,
+          "wdl_brier": 0.6366181705443021,
+          "goals_rmse": 1.16150457064454
+        },
+        "validation_selected_blend": {
+          "fixtures": 760,
+          "wdl_log_loss": 1.051823052317937,
+          "wdl_brier": 0.6335118454822348,
+          "goals_rmse": 1.1563367043138437
+        }
+      },
+      "holdout_by_season": {
+        "2024-25": {
+          "fixtures": 380,
+          "wdl_log_loss": 1.0451166449404692,
+          "wdl_brier": 0.6288020466520777,
+          "goals_rmse": 1.2055288264412019
+        },
+        "2025-26": {
+          "fixtures": 380,
+          "wdl_log_loss": 1.0585294596954051,
+          "wdl_brier": 0.638221644312392,
+          "goals_rmse": 1.1049567394726827
+        }
+      },
+      "limitations": [
+        "Only team scorelines, not player forecasts or rule scoring",
+        "Assumes results become observable by the following match day; historical delivery receipts unavailable",
+        "No same-date scores used; no closing odds, retrospective xG, or claimed past FPL deadline snapshots",
+        "Same rows for the simple comparators; original FDR is not reproduced over these older seasons",
+        "Selection is research-only; no model is promoted"
+      ]
+    },
+    "same_cutoff_v3_v5_settled_origins": 0,
+    "selection": "retain_existing_incumbents",
+    "promotion_allowed": false,
+    "production_release_enabled": false,
+    "limitations": [
+      "Selected V3 and archived website shadow have different cutoffs and model identities.",
+      "The archived website shadow is not authenticated as portable V5.",
+      "The team-only replay is historical reconstruction, not the full original FDR model."
+    ]
+  },
+  "v3_origin": "2026-12-11T20:38:23.387077+00:00",
+  "974770019b49d8b081a3b510eb5463b7899cb626": {
+    "roster_differences": {
+      "starts": 0,
+      "minutes": 0,
+      "chance_of_playing_next_round": 24,
+      "status": 19
+    },
+    "origin_proxy": "2026-12-11T07:12:56Z",
+    "n": 679,
+    "snapshot": {
+      "model_id": "VORTEX calibrated xPts v5",
+      "source_blob": "b7b1f2eb62a46018d6900cd7157759f0654bbdfa",
+      "fdr_validator_blob": "2b3124e27654aeeee20408e037c23462513239ef",
+      "snapshot_sha256": "e47186ebc4a03cfd6508feaccc9190980dc228f4c5ca2df282eeae61cc6bd8c6",
+      "season": "2026-27",
+      "start_gameweek": 15,
+      "through_gameweek": 15,
+      "target_deadline": "2026-12-12T13:30:00Z",
+      "information_cutoff": "2026-12-11T07:12:56+00:00",
+      "official_observed_at": "2026-12-11T07:12:56+00:00",
+      "scope": "research_snapshot_replay",
+      "input_mode": "website_default_pool_no_summaries_or_overrides",
+      "production_release_enabled": false,
+      "promotion_allowed": false
+    },
+    "mae": {
+      "v3": {
+        "total_points": 1.1385377968610235,
+        "minutes": 12.706252261776555
+      },
+      "v46_base": {
+        "total_points": 1.1685125184094256,
+        "minutes": 16.317525773195875
+      },
+      "v5": {
+        "total_points": 1.6951693667157586,
+        "minutes": 28.428571428571427
+      },
+      "v5_recent_sensitivity": {
+        "total_points": 1.1279381443298968,
+        "minutes": 11.61119293078056
+      }
+    }
+  },
+  "df1f67fc15aaf1fa4a06ca0a4861cbfc6c50775c": {
+    "roster_differences": {
+      "starts": 0,
+      "minutes": 0,
+      "chance_of_playing_next_round": 0,
+      "status": 0
+    },
+    "origin_proxy": "2026-12-12T01:38:20Z",
+    "n": 679,
+    "snapshot": {
+      "model_id": "VORTEX calibrated xPts v5",
+      "source_blob": "b7b1f2eb62a46018d6900cd7157759f0654bbdfa",
+      "fdr_validator_blob": "2b3124e27654aeeee20408e037c23462513239ef",
+      "snapshot_sha256": "53517e2df73c225faf734f0b5959d22d203ed14025a0782593e7e3e2f0227c2e",
+      "season": "2026-27",
+      "start_gameweek": 15,
+      "through_gameweek": 15,
+      "target_deadline": "2026-12-12T13:30:00Z",
+      "information_cutoff": "2026-12-12T01:38:20+00:00",
+      "official_observed_at": "2026-12-12T01:38:20+00:00",
+      "scope": "research_snapshot_replay",
+      "input_mode": "website_default_pool_no_summaries_or_overrides",
+      "production_release_enabled": false,
+      "promotion_allowed": false
+    },
+    "mae": {
+      "v3": {
+        "total_points": 1.1385377968610235,
+        "minutes": 12.706252261776555
+      },
+      "v46_base": {
+        "total_points": 1.1604874815905744,
+        "minutes": 16.0960235640648
+      },
+      "v5": {
+        "total_points": 1.68720176730486,
+        "minutes": 28.212076583210603
+      },
+      "v5_recent_sensitivity": {
+        "total_points": 1.1106921944035346,
+        "minutes": 11.326951399116348
+      }
+    }
+  },
+  "folds": [
+    {
+      "gw": 1,
+      "sides": 20,
+      "prior_starters": 0,
+      "v46_goal_mae": 0.994,
+      "constant_goal_mae": 1.058,
+      "v46_cs_brier": 0.20066883017734174
+    },
+    {
+      "gw": 2,
+      "sides": 20,
+      "prior_starters": 220,
+      "v46_goal_mae": 1.0617744929225796,
+      "constant_goal_mae": 1.084,
+      "v46_cs_brier": 0.16116889191688208,
+      "v5_no_summary_minutes_mae": 15.977272727272727,
+      "v5_minutes_mae": 15.977272727272727,
+      "rolling_minutes_mae": 15.977272727272727,
+      "rolling_points_mae": 3.2181818181818183
+    },
+    {
+      "gw": 3,
+      "sides": 20,
+      "prior_starters": 257,
+      "v46_goal_mae": 0.7881540502023567,
+      "constant_goal_mae": 0.834,
+      "v46_cs_brier": 0.2014433573610772,
+      "v5_no_summary_minutes_mae": 19.723735408560312,
+      "v5_minutes_mae": 16.980544747081712,
+      "rolling_minutes_mae": 18.070038910505836,
+      "rolling_points_mae": 2.67704280155642
+    },
+    {
+      "gw": 4,
+      "sides": 20,
+      "prior_starters": 276,
+      "v46_goal_mae": 1.1328353511958484,
+      "constant_goal_mae": 1.15,
+      "v46_cs_brier": 0.234184784645429,
+      "v5_no_summary_minutes_mae": 24.394927536231883,
+      "v5_minutes_mae": 19.615942028985508,
+      "rolling_minutes_mae": 20.89794685990338,
+      "rolling_points_mae": 2.51268115942029
+    },
+    {
+      "gw": 5,
+      "sides": 20,
+      "prior_starters": 292,
+      "v46_goal_mae": 1.165340814531592,
+      "constant_goal_mae": 1.176,
+      "v46_cs_brier": 0.24482997873791776,
+      "v5_no_summary_minutes_mae": 26.91780821917808,
+      "v5_minutes_mae": 20.825342465753426,
+      "rolling_minutes_mae": 22.457477168949772,
+      "rolling_points_mae": 2.3515981735159817
+    },
+    {
+      "gw": 6,
+      "sides": 20,
+      "prior_starters": 310,
+      "v46_goal_mae": 0.9449993584508074,
+      "constant_goal_mae": 0.958,
+      "v46_cs_brier": 0.12306364938364037,
+      "v5_no_summary_minutes_mae": 30.287096774193547,
+      "v5_minutes_mae": 21.767741935483873,
+      "rolling_minutes_mae": 24.203817204301075,
+      "rolling_points_mae": 2.223763440860215
+    },
+    {
+      "gw": 7,
+      "sides": 20,
+      "prior_starters": 327,
+      "v46_goal_mae": 0.9505246458637768,
+      "constant_goal_mae": 1.026,
+      "v46_cs_brier": 0.21159482587530493,
+      "v5_no_summary_minutes_mae": 32.30275229357798,
+      "v5_minutes_mae": 20.629969418960243,
+      "rolling_minutes_mae": 22.737716615698268,
+      "rolling_points_mae": 2.267125382262997
+    },
+    {
+      "gw": 8,
+      "sides": 20,
+      "prior_starters": 343,
+      "v46_goal_mae": 0.911474933359128,
+      "constant_goal_mae": 0.9179999999999999,
+      "v46_cs_brier": 0.26739846344767104,
+      "v5_no_summary_minutes_mae": 34.005830903790084,
+      "v5_minutes_mae": 25.504373177842567,
+      "rolling_minutes_mae": 26.47759961127308,
+      "rolling_points_mae": 2.2525267249757044
+    },
+    {
+      "gw": 9,
+      "sides": 20,
+      "prior_starters": 353,
+      "v46_goal_mae": 0.7501298983659227,
+      "constant_goal_mae": 0.876,
+      "v46_cs_brier": 0.22316374151424268,
+      "v5_no_summary_minutes_mae": 35.172804532577906,
+      "v5_minutes_mae": 21.555240793201133,
+      "rolling_minutes_mae": 22.879886685552407,
+      "rolling_points_mae": 1.8735599622285175
+    },
+    {
+      "gw": 10,
+      "sides": 20,
+      "prior_starters": 362,
+      "v46_goal_mae": 0.9372824096654868,
+      "constant_goal_mae": 1.026,
+      "v46_cs_brier": 0.15590548717082914,
+      "v5_no_summary_minutes_mae": 36.15469613259668,
+      "v5_minutes_mae": 19.988950276243095,
+      "rolling_minutes_mae": 21.694290976058934,
+      "rolling_points_mae": 1.955340699815838
+    },
+    {
+      "gw": 11,
+      "sides": 20,
+      "prior_starters": 369,
+      "v46_goal_mae": 1.1577673629935932,
+      "constant_goal_mae": 1.2,
+      "v46_cs_brier": 0.22072662952743083,
+      "v5_no_summary_minutes_mae": 37.43360433604336,
+      "v5_minutes_mae": 22.62330623306233,
+      "rolling_minutes_mae": 23.63256549232159,
+      "rolling_points_mae": 2.0745257452574526
+    },
+    {
+      "gw": 12,
+      "sides": 20,
+      "prior_starters": 377,
+      "v46_goal_mae": 0.9449973698719086,
+      "constant_goal_mae": 0.966,
+      "v46_cs_brier": 0.16473777439239837,
+      "v5_no_summary_minutes_mae": 37.814323607427056,
+      "v5_minutes_mae": 21.09549071618037,
+      "rolling_minutes_mae": 22.380459770114943,
+      "rolling_points_mae": 1.9785145888594164
+    },
+    {
+      "gw": 13,
+      "sides": 20,
+      "prior_starters": 384,
+      "v46_goal_mae": 0.5061027885868902,
+      "constant_goal_mae": 0.6679999999999999,
+      "v46_cs_brier": 0.1685103519943603,
+      "v5_no_summary_minutes_mae": 37.90625,
+      "v5_minutes_mae": 23.0703125,
+      "rolling_minutes_mae": 24.21701388888889,
+      "rolling_points_mae": 1.9075520833333333
+    },
+    {
+      "gw": 14,
+      "sides": 20,
+      "prior_starters": 388,
+      "v46_goal_mae": 0.8845195669493167,
+      "constant_goal_mae": 0.9339999999999999,
+      "v46_cs_brier": 0.19735224298022352,
+      "v5_no_summary_minutes_mae": 38.77577319587629,
+      "v5_minutes_mae": 20.891752577319586,
+      "rolling_minutes_mae": 21.746993127147768,
+      "rolling_points_mae": 2.0
+    },
+    {
+      "gw": 15,
+      "sides": 20,
+      "prior_starters": 390,
+      "v46_goal_mae": 1.2307714202020104,
+      "constant_goal_mae": 1.258,
+      "v46_cs_brier": 0.21152598045678855,
+      "v5_no_summary_minutes_mae": 39.33846153846154,
+      "v5_minutes_mae": 21.666666666666668,
+      "rolling_minutes_mae": 23.004273504273506,
+      "rolling_points_mae": 2.049145299145299
+    }
+  ],
+  "weighted": {
+    "v46_goal_mae": 0.9573782975440811,
+    "constant_goal_mae": 1.0088,
+    "v46_cs_brier": 0.19908499930543583,
+    "v5_no_summary_minutes_mae": 32.98386402753873,
+    "v5_minutes_mae": 21.122418244406195,
+    "rolling_minutes_mae": 22.44003155479059,
+    "rolling_points_mae": 2.187557372346529
+  }
+}

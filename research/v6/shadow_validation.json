@@ -1,0 +1,25 @@
+{
+  "rollback_source_files": 414,
+  "revisions": {
+    "FPL-SHORTS-1": "4027ef61f94927ff6f708a3cecfb8fad165b5e6c",
+    "FPL-VORTEX-AGENT": "80e92e3e49ab8d459f25a61cf33e410a1e4745a9",
+    "FPL-VORTEX-YOUTUBE-POST": "68d18d79c680d8eda1bb9defc362b1dcc5a7d02b",
+    "MY-FPL-DATA": "1f1b4d1d93526e71b0f4cff01a5e242b2757afc5",
+    "Telegram-Bot": "5157af33b27217396be1a114c8ffa41321273c08",
+    "Vortex-Injury-Price-Discord": "65bc5eb2ee5a762aa2d9f0f7ffe88af7ee9ca5d3",
+    "Vortexnews-bot-Xpost": "f88be435359ce310988fd0bc607822cf7d509560",
+    "fpl-site": "13cfe4f67c452332f047719675a6edcae701b27f",
+    "site-app": "aff6d0d3f8188e66c8afc65cef900d87c1437d38"
+  },
+  "zero_minutes_gw16": 277,
+  "rows": {
+    "player_fixture": 15709,
+    "player_gameweek": 15709,
+    "player_horizon": 683,
+    "team_fixture": 230
+  },
+  "source_sha256": "986586e3bdc2e53d83fa9451ef5e78fac065ee816f487d48d5431bbb762d2ada",
+  "through_history": 15,
+  "edition_replay": "2026-12-18T15:53:00+00:00",
+  "tests_passed": 6
+}
