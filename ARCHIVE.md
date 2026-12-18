@@ -7,8 +7,8 @@ Preserved rollback baseline: [archive/pre-v6-20261218](https://github.com/mukund
 - Do not touch, edit, overwrite, rename, prune or delete immutable archived originals or their references.
 - Do not import, install, execute, select, use as a fallback, or source fresh predictions from archives in a normal workflow after migration. Never create new legacy runtime dependencies.
 - Only owner-authorized, isolated manual audits/reproduction may read or execute archived code; write derived results elsewhere, never modify originals.
-- Do not automatically roll production back to V1–V5. Fix and release the current canonical FPL Data engine with validated regressions.
+- Do not automatically roll production back to V1–V5. Fix and release the current canonical Vortex FPL Data engine with validated regressions.
 - Existing approved, not-yet-migrated production paths are not declared archived by this document. Preserve them until their verified individual cutover; then retire runtime dependencies without destroying archives.
 - The archive branch and V6 research branch were not modified by this policy.
 
-See [FPL Data policy](docs/FPL_DATA_POLICY.md) for release gates, authorized consumer access and diagnostic output requirements. This file does not change live workflows.
+See [Vortex FPL Data policy](docs/FPL_DATA_POLICY.md) for release gates, authorized consumer access and diagnostic output requirements. This file does not change live workflows.
