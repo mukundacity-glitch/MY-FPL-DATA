@@ -42,10 +42,23 @@ def finite(value, lo, hi):
 def equal(a, b):
     require(math.isclose(a, b, abs_tol=1e-7, rel_tol=1e-9), "Forecast totals disagree")
 
-def validate(directory, *, now=None, season=None, gameweek=None, deadline=None):
+def read_metrics(directory, *, now=None, season=None, gameweek=None, deadline=None):
+    """Read verified metric tables without requiring or exposing squad decisions."""
+    receipt, doc = _read_edition(directory, now=now, season=season, gameweek=gameweek, deadline=deadline)
+    return receipt, {key: doc[key] for key in ("metadata", "roster", "tables")}
+
+
+def _read_edition(directory, *, now, season, gameweek, deadline):
+    import gzip
     now = now or datetime.now(timezone.utc)
     root = Path(directory)
-    raw = (root / "current-predictions.json").read_bytes()
+    path = root / "current-predictions.json"
+    if path.exists():
+        raw = path.read_bytes()
+    else:
+        with gzip.open(path.with_suffix(".json.gz"), "rb") as stream:
+            raw = stream.read(256 * 1024 * 1024 + 1)
+            require(len(raw) <= 256 * 1024 * 1024, "Oversized metric edition")
     def reject(value):
         raise ValueError("Nonfinite JSON token: " + value)
     doc = json.loads(raw, parse_constant=reject)
@@ -102,11 +115,17 @@ def validate(directory, *, now=None, season=None, gameweek=None, deadline=None):
             finite(row["model_lambda_" + side], 0, 40)
         equal(math.fsum(finite(row[k], 0, 1) for k in
               ("home_win_probability", "draw_probability", "away_win_probability")), 1)
+    return receipt, doc
+
+
+def validate(directory, *, now=None, season=None, gameweek=None, deadline=None):
+    receipt, doc = _read_edition(directory, now=now, season=season, gameweek=gameweek, deadline=deadline)
+    start = receipt["start_gameweek"]
     wildcard = doc["decisions"]["generic_wildcard_draft"]
     weeks = list(range(start, min(start+10, 39)))
     require(wildcard["analysis_gameweeks"] == weeks, "Wrong Wildcard horizon")
     pending = any(r["coverage"] == "pending" and r["gameweek"] in weeks
-                  for r in ix["player_gameweek"].values())
+                  for r in doc["tables"]["player_gameweek"])
     if pending:
         require(wildcard["status"] == "blocked_pending_schedule",
                 "Wildcard must disclose pending schedule")

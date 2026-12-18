@@ -92,3 +92,39 @@ class ForecastEditionTests(unittest.TestCase):
         self.write()
         with self.assertRaisesRegex(ValueError, "totals disagree"):
             self.check()
+
+
+class PlanningInputsTests(unittest.TestCase):
+    def setUp(self):
+        from estimate_inputs import planning_inputs
+        self.case = ForecastEditionTests()
+        self.case.setUp()
+        self.addCleanup(self.case.doCleanups)
+        self.case.meta["official_source_sha256"] = {f"event/{i}/live/": "b"*64 for i in range(1, 38)}
+        self.case.doc.pop("decisions")
+        self.case.doc["tables"]["player_gameweek"][0]["expected_goals"] = .2
+        self.read = lambda: planning_inputs(self.case.root, "2026-27", 38, now=self.case.now)
+
+    def test_metrics_without_squads(self):
+        import gzip
+        self.case.write()
+        path = self.case.root / "current-predictions.json"
+        path.with_suffix(".json.gz").write_bytes(gzip.compress(path.read_bytes()))
+        path.unlink()
+        result = self.read()
+        self.assertEqual(result["players"][0]["xpts_per_minute"], 5/80)
+        self.assertNotIn("decisions", result)
+        with self.assertRaises(KeyError):
+            validate(self.case.root, now=self.case.now)
+
+    def test_target_leakage(self):
+        self.case.meta["official_source_sha256"]["event/38/live/"] = "a"*64
+        self.case.write()
+        with self.assertRaisesRegex(ValueError, "History"):
+            self.read()
+
+    def test_zero_minutes(self):
+        for key in ("player_gameweek", "player_fixture"):
+            self.case.doc["tables"][key][0]["expected_minutes"] = 0
+        self.case.write()
+        self.assertIsNone(self.read()["players"][0]["xpts_per_minute"])
