@@ -1,8 +1,8 @@
-# MY-FPL-DATA | FPL Vortex
+# Vortex FPL Data
 
-## One FPL Data — mandatory architecture and release status
+## Vortex FPL Data — mandatory architecture and release status
 
-FPL Data is the official name and intended sole mathematical source for every integrated consumer. The unified internal V6 engine is an isolated candidate, not yet a production release. [Single-source policy](docs/FPL_DATA_POLICY.md) · [Protected V1–V5 archive](ARCHIVE.md) · [Machine-readable engine policy](consumer/engine-policy.json). Existing approved workflows remain unchanged until their validated migration. After cutover, no legacy model, parallel forecast calculation or silent fallback is permitted. Continue independent validated work on failure and explicitly report affected values; correct mathematical defects centrally. This documentation does not activate V6 or change schedules/publishing.
+Vortex FPL Data is the independent Vortex product name and intended sole mathematical source for every integrated consumer. The unified internal V6 engine is an isolated candidate, not yet a production release. [Single-source policy](docs/FPL_DATA_POLICY.md) · [Protected V1–V5 archive](ARCHIVE.md) · [Machine-readable engine policy](consumer/engine-policy.json). Existing approved workflows remain unchanged until their validated migration. After cutover, no legacy model, parallel forecast calculation or silent fallback is permitted. Continue independent validated work on failure and explicitly report affected values; correct mathematical defects centrally. This documentation does not activate V6 or change schedules/publishing. Vortex FPL Data is not the official Fantasy Premier League service; the official FPL API is an external input source.
 
 ## Current mathematical data hub
 
