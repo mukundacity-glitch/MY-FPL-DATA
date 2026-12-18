@@ -1,5 +1,9 @@
 # MY-FPL-DATA | FPL Vortex
 
+## One FPL Data — mandatory architecture and release status
+
+FPL Data is the official name and intended sole mathematical source for every integrated consumer. The unified internal V6 engine is an isolated candidate, not yet a production release. [Single-source policy](docs/FPL_DATA_POLICY.md) · [Protected V1–V5 archive](ARCHIVE.md) · [Machine-readable engine policy](consumer/engine-policy.json). Existing approved workflows remain unchanged until their validated migration. After cutover, no legacy model, parallel forecast calculation or silent fallback is permitted. Continue independent validated work on failure and explicitly report affected values; correct mathematical defects centrally. This documentation does not activate V6 or change schedules/publishing.
+
 ## Current mathematical data hub
 
 One selected live engine. One verified forecast edition. All player and team predictions through GW38. The live engine regenerates every six hours and after relevant source changes. Use the [latest successful main forecast run](https://github.com/mukundacity-glitch/MY-FPL-DATA/actions/workflows/live-math-forecast.yml) and its `vortex-forecast-edition` artifact, or download it with:
