@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "scope": "reference_only_no_execution_or_promotion",
+  "baseline_commit": "872076ebeb136eb3f88f0026903d0ee0947a01d2",
+  "previous_archive": {
+    "path": "legacy_benchmarks/v1/archive_index.json",
+    "git_blob": "e5907a98718096bf0ca6eab05ed3b6302e46dba5",
+    "entries": 130,
+    "unique_blobs": 121
+  },
+  "models": [
+    {
+      "id": "VORTEX-V3-LIVE-ROLE-VERIFIED-DEFCON",
+      "status": "existing_live_draft",
+      "source": "fpl_vortex_core.master:PROFILE"
+    },
+    {
+      "id": "VORTEX calibrated xPts v5",
+      "status": "reference_excerpt_preserved_parity_pending",
+      "upstream_repository": "mukundacity-glitch/fpl-site",
+      "upstream_commit": "de3bb83eb2474cabe72ba56ac7510cb285323ca9",
+      "upstream_path": "FPL_VORTEX_9_1_0.py",
+      "upstream_git_blob": "54af1152c86e304f3614673708a54317c6a1c316",
+      "archive_path": "legacy_benchmarks/v2/website/portable_v5_player_math.py",
+      "archive_git_blob": "b7b1f2eb62a46018d6900cd7157759f0654bbdfa",
+      "extraction": "Exact function span from def _f through fixture_xpts (before price_pressure), plus unchanged import/model/FDR constants; no application, network, manager or publishing code.",
+      "older_reference": {
+        "commit": "b094b91744aa5523b67360997f53279760983fc5",
+        "path": "FPL_VORTEX_9_0_6.py",
+        "git_blob": "2c159e76449904bce1e53c70714e5cf77fff3c76"
+      },
+      "limitations": [
+        "Source label is not an empirical calibration result.",
+        "Original application supplies availability, team strengths, fixture context and official ep_next; adapter and same-input parity still required.",
+        "Do not treat its older V3 docstring as the master V3 identifier."
+      ]
+    },
+    {
+      "id": null,
+      "requested_version": "V4",
+      "status": "unresolved_no_authenticated_source_identity",
+      "limitations": [
+        "No matching v4 branch or commit-message result in audited repositories. Search is not exhaustive Git history evidence.",
+        "No substitute or reconstructed V4 is authorized."
+      ]
+    }
+  ],
+  "production_release_enabled": false
+}
