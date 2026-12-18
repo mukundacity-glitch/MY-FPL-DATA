@@ -1,6 +1,6 @@
 {
   "policy_schema": 1,
-  "canonical_name": "FPL Data",
+  "canonical_name": "Vortex FPL Data",
   "canonical_repository": "mukundacity-glitch/MY-FPL-DATA",
   "target_engine": {
     "package": "vortex_math",
