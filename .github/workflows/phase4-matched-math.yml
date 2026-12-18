@@ -1,0 +1,65 @@
+name: Phase 4 matched mathematics research
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'consumer/phase4_benchmark.py'
+      - 'consumer/phase4_paired_score.py'
+      - 'consumer/test_phase4_benchmark.py'
+      - '.github/workflows/phase4-matched-math.yml'
+      - 'docs/PHASE4_BENCHMARK.md'
+permissions:
+  contents: read
+jobs:
+  historical-replay:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/phase4-matched-math'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e './fpl_vortex_core[fdr,incumbent,parquet]'
+      - name: Recompute pinned archived player and team benchmarks
+        run: python consumer/phase4_benchmark.py --output "$RUNNER_TEMP/phase4-history.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase4-historical-replay
+          path: ${{ runner.temp }}/phase4-history.json
+          if-no-files-found: error
+          retention-days: 7
+  prospective-pair:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/phase4-matched-math'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e './fpl_vortex_core[fdr,incumbent,parquet]'
+      - uses: actions/checkout@v4
+        with:
+          repository: olbauday/FPL-Core-Insights
+          ref: main
+          path: original-core-data
+          persist-credentials: false
+      - name: Calculate both models from one current official capture
+        run: python consumer/phase4_benchmark.py --core-root original-core-data --output "$RUNNER_TEMP/phase4-paired.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase4-prospective-pair
+          path: ${{ runner.temp }}/phase4-paired.json
+          if-no-files-found: error
+          retention-days: 7
