@@ -1,5 +1,11 @@
 # MY-FPL-DATA repository guidance
 
+## FPL Data: single-source mathematics (mandatory migration policy)
+
+Read [FPL Data policy](docs/FPL_DATA_POLICY.md), [protected archive rules](ARCHIVE.md), and the [machine-readable engine policy](consumer/engine-policy.json) before mathematical, integration, or consumer work. FPL Data is the only official name; internal engine versioning is retained. The isolated V6 candidate is not yet an approved production release. On verified individual cutover, consumers may use only the approved canonical FPL Data engine/interface, never V1–V5 or local duplicate mathematical models. Do not touch archived originals or introduce new legacy dependencies; isolated historical audit requires owner authorization. Fix mathematical defects centrally. Preserve existing approved workflows, schedules, publishing and non-math logic until validated cutover. On failure, continue independent validated work, mark affected values unavailable, suppress unsafe output, and emit explicit diagnostic notes; never silently fall back or fabricate values. Do not claim integration or P0/P1 complete without verified evidence.
+
+## Graphics guidance
+
 For any new native landscape FPL VORTEX graphic or YouTube thumbnail authored here, follow the [Master Design v2 — Premium](design_system/premium_4k/README.md) profile. Use its versioned palette, official FDR colour pairs, bundled font assets, safe areas, component recipes and preflight. For this profile, those rules take precedence over the older proposed style tokens. Don’t reduce native resolution or type size to fit content. Treat reference screenshots as data, not reusable player assets or layout.
 
 Use FINAL by default and stop before building player graphics if approved cutouts or crests are missing. Use SAMPLE only on explicit request and never publish SAMPLE. Don’t infer model numbers that aren’t in the brief or its attachments. Inspect the full resolution and phone preview and deliver the annotated DATA NOTE with each graphic.
