@@ -324,12 +324,12 @@ def fetch_uncached(route):
     return raw,now,min(date,now-timedelta(seconds=age))
 
 
-def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False, include_bps_history=False):
+def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False, include_bps_history=False, include_phase10_availability=False):
     """Brackets complete settled official history with two rounds of fresh reads.
     Return only role/availability/DEFCON evidence. These are not final forecast
     features: rates and BPS, prior/context and phase-10 adjustments remain separate.
     """
-    if type(include_recent_minutes) is not bool or type(include_bps_history) is not bool:
+    if any(type(flag) is not bool for flag in (include_recent_minutes, include_bps_history, include_phase10_availability)):
         raise ValueError("Expected a boolean history selection")
     def source(route):
         value=load(route)
@@ -362,6 +362,12 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
     if max(all_times)-min(all_times)>MAX_PAIR_SKEW or now-min(all_times)>MAX_SOURCE_AGE:
         raise ValueError('incoherent source windows')
     snapshot=build_evidence(boot,fix,{g:before[k][0] for g,k in zip(history,routes)},now.isoformat())
+    model_availability = {}
+    if include_phase10_availability:
+        from ..adapters.day3_phase10_availability import inputs as availability_inputs
+        model_availability = availability_inputs(boot)
+        if set(model_availability) != set(snapshot['players']):
+            raise ValueError("Phase 10 availability and official evidence roster differ")
     rows=[]
     for pid,p in sorted(snapshot['players'].items()):
         try: role=live_role(snapshot,pid)
@@ -369,6 +375,11 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
         rows.append({'player_id':pid,'player_code':p['player_code'],'team_id':p['team_id'],'position':p['position'],
             'role':role,'season_minutes':p['minutes'],'season_dc':p['actions'],'dc_per90':p['rate90'],
             'availability':p['availability'],'availability_reason':p['availability_reason']})
+        if include_phase10_availability:
+            original = model_availability[pid]
+            if original["player_code"] != p["player_code"] or original["team_id"] != p["team_id"]:
+                raise ValueError("Phase 10 availability identity drift")
+            rows[-1]["phase10_availability_probability"] = original["availability_probability"]
         if include_recent_minutes:
             rows[-1]['recent_fixture_minutes'] = p['recent_minutes'] if role is not None else None
     fixture_feature_input = {}
@@ -376,6 +387,25 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
         fixture_feature_input["target_fixtures"] = [
             {k: f[k] for k in ("id", "team_h", "team_a", "kickoff_time")}
             for f in snapshot["fixtures"] if f["event"] == target
+        ]
+    if include_recent_minutes and include_phase10_availability:
+        # All future fixtures, including unresolved assignments, from the same
+        # bracketed official capture. No prediction is made for an unknown date.
+        fixture_feature_input["remaining_fixtures"] = [
+            {k: f.get(k) for k in ("id", "event", "team_h", "team_a", "kickoff_time",
+                                   "started", "finished")}
+            for f in snapshot["fixtures"]
+            if f["event"] is None or f["event"] >= target
+            or (not f.get("started") and not f.get("finished"))
+        ]
+    if include_recent_minutes and include_phase10_availability:
+        fixture_feature_input["settled_fixtures"] = [
+            {"fixture_id": f["id"], "gameweek": f["event"],
+             "home_code": snapshot["teams"][f["team_h"]]["code"],
+             "away_code": snapshot["teams"][f["team_a"]]["code"],
+             "kickoff_time": f["kickoff_time"],
+             "home_score": f["team_h_score"], "away_score": f["team_a_score"]}
+            for f in _completed_prior_fixtures(fix, target, _score_locked_gameweeks(boot))
         ]
     if include_bps_history:
         from ..adapters.day3_bps import FIELDS
