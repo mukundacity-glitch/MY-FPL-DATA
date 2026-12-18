@@ -1,0 +1,112 @@
+{
+  "policy_schema": 1,
+  "canonical_name": "FPL Data",
+  "canonical_repository": "mukundacity-glitch/MY-FPL-DATA",
+  "target_engine": {
+    "package": "vortex_math",
+    "initial_candidate_version": "6.0.0",
+    "candidate_ref": "research/unified-math-v6",
+    "release_status": "candidate_not_production",
+    "approved_production_ref": null,
+    "approved_production_engine_commit": null
+  },
+  "activation": {
+    "status": "pending_validated_cutover",
+    "production_release_enabled": false,
+    "consumer_migration_enabled": false,
+    "runtime_enforcement_installed": false,
+    "retain_existing_approved_workflows_until_verified": true,
+    "require_per_consumer_release_receipt": true
+  },
+  "archive": {
+    "versions": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5"
+    ],
+    "baseline_ref": "archive/pre-v6-20261218",
+    "baseline_commit": "1f1b4d1d93526e71b0f4cff01a5e242b2757afc5",
+    "immutable": true,
+    "permitted_use": "owner_authorized_isolated_historical_audit_only_after_cutover",
+    "production_use_after_cutover": false,
+    "automatic_fallback_allowed": false,
+    "automatic_rollback_to_legacy_allowed": false
+  },
+  "consumers_after_cutover": {
+    "interface_catalog": "consumer/consumer.json",
+    "source_authority": "approved_FPL_Data_release_only",
+    "edition_policy": "one_validated_immutable_edition_per_run",
+    "local_canonical_math_allowed": false,
+    "legacy_math_import_allowed": false,
+    "silent_fallback_allowed": false,
+    "read_only": true,
+    "checks": [
+      "season",
+      "gameweek",
+      "deadline",
+      "freshness",
+      "schema",
+      "engine_identity",
+      "approved_ref",
+      "source_hashes",
+      "provenance",
+      "required_metric_semantics",
+      "player_and_fixture_identity",
+      "blank_and_double_gameweek_coverage"
+    ]
+  },
+  "continuity": {
+    "partial": "continue_independent_validated_sections_mark_affected_unavailable",
+    "critical": "suppress_affected_output_continue_independent_safe_work_emit_operator_diagnostic",
+    "missing_numeric_value": null,
+    "public_unverified_predictions_allowed": false,
+    "public_diagnostic_post_authorized": false,
+    "transient_retry": "bounded_backoff_idempotent",
+    "repair_math": "central_FPL_Data_regression_tested_release",
+    "last_known_edition": "only_if_explicitly_approved_and_all_current_checks_pass",
+    "statuses": [
+      "ok",
+      "partial",
+      "unavailable"
+    ],
+    "diagnostic_codes": [
+      "SOURCE_UNAVAILABLE",
+      "STALE_EDITION",
+      "PROVENANCE_MISMATCH",
+      "SCHEMA_MISMATCH",
+      "INVALID_METRIC",
+      "MISSING_INPUT",
+      "COVERAGE_GAP",
+      "ENGINE_ERROR",
+      "DELIVERY_ERROR"
+    ],
+    "diagnostic_fields": [
+      "status",
+      "code",
+      "source",
+      "consumer",
+      "workflow",
+      "season",
+      "gameweek",
+      "detected_at",
+      "edition_id",
+      "engine_commit",
+      "source_ref",
+      "affected",
+      "reason",
+      "action",
+      "retryable",
+      "receipt",
+      "evidence"
+    ]
+  },
+  "docs": {
+    "policy": "docs/FPL_DATA_POLICY.md",
+    "archive": "ARCHIVE.md",
+    "agent_instructions": "AGENTS.md",
+    "consumer_guide": "consumer/README.md"
+  },
+  "note": "Documentation-only target contract. Runtime enforcement and migration are not yet implemented. Existing approved workflows remain unchanged before their validation gate."
+}
