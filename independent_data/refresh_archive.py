@@ -9,6 +9,7 @@ from refresh_data import refresh as official_refresh
 from player_data import FIELDS,sample_eo
 from vortex_forecast import fetch_model
 from archive_reader import review_period
+from edition_pair import provider_ref
 ROOT=Path(__file__).resolve().parent
 UPSTREAM='olbauday/FPL-Core-Insights'
 
@@ -27,7 +28,10 @@ def main(out=None):
     now=datetime.now(timezone.utc);future=[e for e in boot['events'] if datetime.fromisoformat(e['deadline_time'].replace('Z','+00:00'))>now];nxt=min(future,key=lambda e:e['deadline_time'])
     period=review_period(period,fixtures,nxt['id']-1,snapshot['retrieved_at'])
     current=period['gameweek'];teams={t['id']:t for t in boot['teams']};bycode={t['code']:t for t in boot['teams']}
-    commit=fetch(f'https://api.github.com/repos/{UPSTREAM}/commits/main').json()['sha'];base=f'https://raw.githubusercontent.com/{UPSTREAM}/{commit}/data/{period["season"].replace("–","-")}'
+    # Select the exact verified forecast before loading provider history. A moving
+    # upstream head can advance independently and must never be mixed into this edition.
+    model,model_receipt=fetch_model(nxt['id'],now,deadline=nxt['deadline_time'])
+    commit=provider_ref(model_receipt)
     # Repository uses YYYY-YYYY rather than the display-season YY suffix.
     year=core.season_start_year(boot);base=f'https://raw.githubusercontent.com/{UPSTREAM}/{commit}/data/{year}-{year+1}'
     def read(gw):
@@ -76,7 +80,6 @@ def main(out=None):
             if abs(float(original[p['id']].get(field,0))-float(p[field]))>.021:raise ValueError(f'Cumulative FPL mismatch {p["id"]} {field}')
     live={gw:json.loads((ROOT/f'cache/events/{year}_GW{gw}.json').read_text()) for gw in range(1,current+1)}
     eo=sample_eo(current)
-    model,model_receipt=fetch_model(nxt['id'],now,deadline=nxt['deadline_time'])
     expected_identity={p['id']:(p['code'],p['team']) for p in boot['elements']}
     model_identity={p['id']:(p['code'],p['teamId']) for p in model['snapshot']['players']}
     if model_identity!=expected_identity:raise ValueError('Canonical forecast roster differs from current official archive roster')
