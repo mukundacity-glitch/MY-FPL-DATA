@@ -16,6 +16,7 @@ on:
       - 'fpl_vortex_core/pyproject.toml'
       - 'consumer/verify_forecast.py'
       - 'consumer/current.py'
+      - 'consumer/stage_metrics.py'
       - 'independent_data/vortex_forecast.py'
       - 'consumer/metric_exports.py'
       - 'consumer/evaluate_forecasts.py'
@@ -56,8 +57,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/forecast-edition"
           python -m fpl_vortex_core.publishing.current_predictions --core-root original-core-data \
             --budget-tenths "$BUDGET_TENTHS" --wildcard-weeks 10 \
-            --output "$RUNNER_TEMP/forecast-edition/current-predictions.json"
-      - name: Identify and verify forecast edition
+            --save-context "$RUNNER_TEMP/context.json" --output "$RUNNER_TEMP/forecast-edition/current-predictions.json"
+      - name: Identify provisional metrics
         run: |
           python - <<'PY'
           import hashlib, json, os
@@ -93,6 +94,28 @@ jobs:
           print("Forecast table counts:",receipt["rows"])
           print("Forecast scope:",receipt["scope"])
           PY
+      - name: Check and stage independent planning inputs
+        run: python consumer/stage_metrics.py "$RUNNER_TEMP/forecast-edition" "$RUNNER_TEMP/metrics"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vortex-planning-inputs
+          path: ${{ runner.temp }}/metrics/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Resume legacy decisions from the same capture
+        env:
+          BUDGET_TENTHS: ${{ inputs.budget_tenths || 1049 }}
+        run: |
+          python -m fpl_vortex_core.publishing.current_predictions --core-root original-core-data             --budget-tenths "$BUDGET_TENTHS" --wildcard-weeks 10             --resume-context "$RUNNER_TEMP/context.json" --output "$RUNNER_TEMP/forecast-edition/current-predictions.json"
+          python - <<'PYCODE'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "forecast-edition"
+          path = root / "receipt.json"
+          receipt = json.loads(path.read_bytes())
+          receipt["forecast_sha256"] = hashlib.sha256((root / "current-predictions.json").read_bytes()).hexdigest()
+          path.write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
+          PYCODE
       - name: Validate complete forecast tables and generic decision coverage
         run: python consumer/verify_forecast.py "$RUNNER_TEMP/forecast-edition"
       - name: Export canonical metric views
@@ -156,5 +179,45 @@ jobs:
             git fetch origin main --depth=50
             git rebase origin/main
             sleep "$((attempt * 2))"
+          done
+          exit 1
+
+  publish-metrics:
+    needs: forecast
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: vortex-planning-inputs
+          path: exports/metrics_current
+      - name: Publish verified metrics even when squad generation fails
+        run: |
+          set -euo pipefail
+          python - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          from consumer.verify_forecast import read_metrics
+          root = Path("exports/metrics_current")
+          receipt, _ = read_metrics(root)
+          if receipt["engine_commit"] != os.environ["GITHUB_SHA"] or json.loads((root/"planning.json").read_bytes())["receipt"] != receipt:
+              raise ValueError("Edition identity mismatch")
+          PYCODE
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- exports/metrics_current/{planning.json,current-predictions.json.gz,receipt.json}
+          git diff --cached --quiet && exit 0
+          git commit -m 'Publish provisional FPL metrics [skip ci]'
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main --depth=50
+            git rebase origin/main
           done
           exit 1
