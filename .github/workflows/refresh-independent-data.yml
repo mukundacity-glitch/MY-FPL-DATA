@@ -50,9 +50,13 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh verified independent FPL archive [skip ci]'
             for attempt in 1 2 3; do
-              if git push origin HEAD:main; then exit 0; fi
+              # Rebase before validating so the archive and published forecast
+              # are from the same tree. A concurrent forecast push rejects our
+              # non-fast-forward; revalidate after every retry, never bypass.
               git fetch origin main --depth=50
               git rebase origin/main
+              python -m independent_data.edition_pair
+              if git push origin HEAD:main; then exit 0; fi
               sleep "$((attempt * 2))"
             done
             exit 1

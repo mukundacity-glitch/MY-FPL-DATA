@@ -1,0 +1,35 @@
+name: Vortex FPL Data edition consistency
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'independent_data/**.py'
+      - '.github/workflows/refresh-independent-data.yml'
+      - '.github/workflows/vortex-edition-consistency.yml'
+permissions:
+  contents: read
+jobs:
+  verify-pair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mukundacity-glitch/MY-FPL-DATA
+          ref: 1f1b4d1d93526e71b0f4cff01a5e242b2757afc5
+          path: verified-fixture
+          persist-credentials: false
+          sparse-checkout: |
+            independent_data/archive
+            exports/metrics_current
+      - run: pip install -r independent_data/requirements.txt
+      - name: Archive regression and actual immutable edition pair
+        env:
+          VORTEX_PAIR_FIXTURE: ${{ github.workspace }}/verified-fixture
+        run: python -m unittest discover -s independent_data -v
