@@ -1,6 +1,7 @@
 from copy import deepcopy
 from pathlib import Path
 import gzip
+from hashlib import sha256
 import json
 import unittest
 
@@ -8,13 +9,15 @@ from fpl_vortex_core.ingestion.gameweek_clock import classify
 from fpl_vortex_core.ingestion.official_team_feed import coherent_schedule
 from fpl_vortex_core.ingestion.point_in_time import instant
 
-PATH=Path(__file__).resolve().parents[2]/"independent_data/archive/latest.json.gz"
+PATH=Path(__file__).resolve().parents[2]/"fpl_vortex_core/tests/fixtures/independent_archive_4a18831.json.gz"
 STAMP=instant("2026-12-08T12:00:00Z")
 
 
 class GameweekClockTests(unittest.TestCase):
     def setUp(self):
-        self.archive=json.loads(gzip.decompress(PATH.read_bytes()))
+        raw=PATH.read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(), "4a18831a1d109ef92b549223c6ef0f06776fa1d0d45b56460041104096d4b707")
+        self.archive=json.loads(gzip.decompress(raw))
         self.fixtures=deepcopy(self.archive["fixtures"])
         self.rounds,self.target=coherent_schedule(self.archive["bootstrap"],self.fixtures,observed=STAMP)
 
