@@ -64,3 +64,19 @@ Each edition includes `metrics/` with xpts, xmins, xg, xa, xgi, starting_probabi
 ### One current forecast command
 
 With the read-only token in `FPL_DATA_READ_TOKEN`, run `python consumer/current.py --output ./current-fpl-data`. The reader selects the latest successful main forecast run, checks the official upcoming deadline, verifies the run receipt and all named metric hashes, and refuses stale, corrupted, mixed or unsafe artifacts. It never downloads an old mathematical branch as a fallback. Additional views expose DEFCON expected contributions/probability, availability, appearance and 60-minute probabilities, player clean-sheet probability, bonus points, overall ownership, captaincy by xPts, and under-10% overall ownership differentials ranked by xPts. Rankings use expected minutes and player ID as deterministic tie-breakers; blank or pending rows remain unranked. Horizon totals explicitly distinguish pending coverage and season-end truncation. EO is not overall ownership.
+
+### Provisional planning inputs
+
+Run `python consumer/estimate_inputs.py exports/topic3_current --season 2026-27 --gameweek 16`
+for the GW16 example while that edition is current. Supply the official next week and season
+at runtime. The reader enforces the existing 12-hour limit, deadline, receipt, table and
+fixture checks. Event source keys must cover weeks 1 through the preceding week.
+This checks declared provenance only. It cannot audit the model's training inputs.
+
+Player xpts and expected_minutes are separate. xpts_per_minute divides the two only
+when minutes are positive. Blank and pending rows keep coverage and null metrics.
+Fixture model_lambda_home/away give team goals, home_clean_sheet_probability and
+away_clean_sheet_probability use a 0–1 scale. Join by team and fixture IDs.
+Consumers own their forecasts, rankings and squads. The full edition validator
+still requires decisions. The legacy producer still generates them.
+No settled target outcomes or model comparison are required for this read.
