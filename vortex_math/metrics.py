@@ -27,8 +27,17 @@ def _rates(row):
                        xgi=row['expected_goals']+row['expected_assists'] if x is not None else None))
 
 
-def calculate(*, player, history, team_fixture, gameweek):
-    """One player-fixture. History is ordered by completed event, including DNP."""
+def _manual_minutes(value):
+    if value is None:
+        return None
+    if type(value) not in (int, float) or not isfinite(value) or not 0 <= value <= 90:
+        raise ValueError("Manual expected minutes must be finite and between 0 and 90 per fixture")
+    return int(round(value))
+
+
+def calculate(*, player, history, team_fixture, gameweek, minutes_override=None):
+    """One player-fixture. Explicit manual minutes are a labelled scenario, never the default forecast."""
+    minutes_override = _manual_minutes(minutes_override)
     if not history:
         raise ValueError('Missing history')
     weeks=[r['gameweek'] for r in history]
@@ -49,12 +58,15 @@ def calculate(*, player, history, team_fixture, gameweek):
     if chance is not None and not 0<=chance<=100:
         raise ValueError('Invalid chance')
     mins,confidence,_=_minutes(data,{'history':history})
+    if minutes_override is not None:
+        mins,confidence=minutes_override,"manual"
     fdr,cs=team_fixture['attack_fdr'],team_fixture['clean_sheet_probability']
     if not 1<=fdr<=5 or not 0<=cs<=1:
         raise ValueError('Invalid fixture context')
     row=_fixture(data,mins,team_fixture['home'],fdr,cs)
     return _rates(dict(row, player_id=player['id'],gameweek=gameweek,team_id=player['team'],
-                       fixture_id=team_fixture['fixture_id'],minutes_confidence=confidence))
+                       fixture_id=team_fixture['fixture_id'],minutes_confidence=confidence,
+                       **({"scenario":"manual_minutes","scenario_minutes_per_fixture":minutes_override} if minutes_override is not None else {})))
 
 
 def _read(path,digest,compressed):
@@ -133,26 +145,31 @@ class _Bank:
             raise KeyError((team_id,gameweek))
         return tuple(self._teams.get((team_id,gameweek),()))
 
-    def player(self,player_id,gameweek):
+    def player(self,player_id,gameweek,*,minutes_override=None):
+        minutes_override = _manual_minutes(minutes_override)
         p=self._players[player_id]
         team=p['team']
         games=self.team(team,gameweek)
         history=self._history.get(player_id,[])
         if (team,gameweek) in self._pending or (games and (not history or history[-1]['gameweek']!=self.metadata['gameweek']-1)):
             return _rates(dict(player_id=player_id,team_id=team,gameweek=gameweek,coverage='pending',
-                               xpts=None,xmins=None,expected_goals=None,expected_assists=None,fixtures=()))
-        rows=tuple(calculate(player=p,history=history,team_fixture=f,gameweek=gameweek) for f in games)
+                               xpts=None,xmins=None,expected_goals=None,expected_assists=None,fixtures=(),
+                               **({"scenario":"manual_minutes","scenario_minutes_per_fixture":minutes_override} if minutes_override is not None else {})))
+        rows=tuple(calculate(player=p,history=history,team_fixture=f,gameweek=gameweek,minutes_override=minutes_override) for f in games)
         return _rates(dict(player_id=player_id,team_id=team,gameweek=gameweek,fixtures=rows,
                            coverage='complete' if games else 'blank',
+                           **({"scenario":"manual_minutes","scenario_minutes_per_fixture":minutes_override} if minutes_override is not None else {}),
                            **{k:fsum(r[k] for r in rows) for k in ('xpts','xmins','expected_goals','expected_assists')}))
 
-    def horizon(self,player_id,weeks):
+    def horizon(self,player_id,weeks,*,minutes_override=None):
+        minutes_override = _manual_minutes(minutes_override)
         first=self.metadata['gameweek']
         if type(weeks)!=int or not 1<=weeks<=39-first:
             raise ValueError('Invalid horizon')
-        rows=[self.player(player_id,w) for w in range(first,first+weeks)]
+        rows=[self.player(player_id,w,minutes_override=minutes_override) for w in range(first,first+weeks)]
         pending=any(r['coverage']=='pending' for r in rows)
         return frozen(dict(weeks=weeks,coverage='pending' if pending else 'complete',
+                           **({"scenario":"manual_minutes","scenario_minutes_per_fixture":minutes_override} if minutes_override is not None else {}),
                            **{k:None if pending else fsum(r[k] for r in rows)
                               for k in ('xpts','xmins','expected_goals','expected_assists')}))
 
