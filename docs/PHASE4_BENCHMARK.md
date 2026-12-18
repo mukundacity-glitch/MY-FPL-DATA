@@ -11,7 +11,10 @@ Do not treat the old selected shadow profile or a central forecast edition as ma
   this is NOT a V3/V5 head-to-head or a portable V5 accuracy result.
 - OpenFootball 10-season team-only replay: recompute the original fixed chronological
   training/validation/holdout split. No season-rule or full FDR equivalence implied.
-- V4: not authenticated, unavailable; do not invent it or prevent unrelated research.
+- V4: a V4.6 notebook candidate was subsequently recovered from Drive; the
+  standalone original V4.1 source and matched accuracy evidence remain
+  unverified. See [V4 recovery audit](V4_RECOVERY_AUDIT.md). Do not promote it
+  or prevent unrelated research.
 
 ## Prospective pair
 

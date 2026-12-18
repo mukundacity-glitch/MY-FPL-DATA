@@ -11,7 +11,9 @@ consumer/current.py, any schedule, or another repository.
   Its pure site_fdr admission excerpt is independently pinned as
   2b3124e27654aeeee20408e037c23462513239ef, from original blob
   01c9d5b20132aac5afa2f5501438f03672e10b1b. No FDR generation or network code copied.
-- V4: unresolved; unavailable, no substitution.
+- V4: a V4.6 notebook candidate has been recovered from Drive; original V4.1
+  provenance and executable accuracy remain unverified. See
+  [V4 recovery audit](V4_RECOVERY_AUDIT.md). No substitution or promotion.
 
 V5 input JSON contains as_of, official_observed_at (timezone-aware ISO timestamps),
 bootstrap (complete official events/teams/elements), fixtures (complete official
