@@ -119,6 +119,8 @@ class _Bank:
                                      for w in ([f['event']] if f['event'] else range(start,39)))
         seen=set()
         for r in source['tables']['team_fixture']:
+            if r['gameweek']<start:
+                continue
             fid=r['fixture_id']
             f=fixtures[fid]
             if (fid in seen or f['finished'] or f['event']!=r['gameweek'] or
@@ -135,7 +137,7 @@ class _Bank:
             if p['id'] in self._players or p['team'] not in self._ids:
                 raise ValueError('Invalid player')
             self._players[p['id']]=p
-        for w in range(1,start):
+        for w in metadata['settled_history_gameweeks']:
             for p in archive['live'][str(w)]['elements']:
                 self._history[p['id']].append(observation(p,w))
         self.player_ids=tuple(sorted(self._players))
@@ -151,7 +153,8 @@ class _Bank:
         team=p['team']
         games=self.team(team,gameweek)
         history=self._history.get(player_id,[])
-        if (team,gameweek) in self._pending or (games and (not history or history[-1]['gameweek']!=self.metadata['gameweek']-1)):
+        if ((team,gameweek) in self._pending or
+                (games and (not history or history[-1]['gameweek']!=self.metadata['history_through_gameweek']))):
             return _rates(dict(player_id=player_id,team_id=team,gameweek=gameweek,coverage='pending',
                                xpts=None,xmins=None,expected_goals=None,expected_assists=None,fixtures=(),
                                **({"scenario":"manual_minutes","scenario_minutes_per_fixture":minutes_override} if minutes_override is not None else {})))
@@ -174,19 +177,60 @@ class _Bank:
                               for k in ('xpts','xmins','expected_goals','expected_assists')}))
 
 
-def open_bank(archive_path,team_path,*,archive_sha256,forecast_sha256,season,gameweek,now=None):
-    """Use trusted archive file hash and the team's decoded JSON receipt hash."""
-    archive=_read(archive_path,archive_sha256,True)
-    source=_read(team_path,forecast_sha256,False)
+def _open_bank(archive, source, *, forecast_sha256, season, gameweek, deadline, now, archive_sha256=None):
     m=source['metadata']
-    if (season!=m['season'] or season!='2026-27' or gameweek!=m['start_gameweek'] or
-        archive['through_gameweek']!=gameweek-1 or archive['next_gameweek']!=gameweek or
-        m['settled_history_gameweeks']!=list(range(1,gameweek)) or
-        set(archive['live'])!={str(w) for w in range(1,gameweek)}):
+    weeks=m['settled_history_gameweeks']
+    if (season!=m['season'] or not 1<=gameweek<=38 or
+        not weeks or weeks!=list(range(1,weeks[-1]+1)) or weeks[-1]>=gameweek or
+        archive['next_gameweek']!=m['start_gameweek'] or not {str(w) for w in weeks}<=set(archive['live'])):
         raise ValueError('Wrong cutoff or season')
+    cutoff=weeks[-1]
+    events={e['id']:e for e in archive['bootstrap']['events']}
+    if any(events[w].get('data_checked') is not True for w in weeks):
+        raise ValueError('Replay history is not score locked')
+    for f in archive['fixtures']:
+        if f['event'] in weeks and (
+                not (f['finished'] or f.get('started') and f.get('finished_provisional'))
+                or any(type(f[k]) is not int or f[k]<0 for k in ('team_h_score','team_a_score'))
+                or instant(f['kickoff_time'])>=instant(archive['source_snapshot_at'])):
+            raise ValueError('Unverified historical fixture')
     clock=now or datetime.now(UTC)
     for stamp in (m['calculated_at'],archive['source_snapshot_at']):
-        if not instant(stamp)<=clock<min(instant(stamp)+timedelta(hours=12),instant(m['target_deadline'])):
+        if not instant(stamp)<=clock<min(instant(stamp)+timedelta(hours=12),deadline):
             raise ValueError('Stale, future or closed edition')
     return _Bank(archive,source,dict(version=VERSION,season=season,gameweek=gameweek,
-        archive_sha256=archive_sha256,forecast_sha256=forecast_sha256,provisional=True))
+        archive_sha256=archive_sha256,forecast_sha256=forecast_sha256,provisional=True,
+        settled_history_gameweeks=tuple(weeks),history_through_gameweek=cutoff))
+
+
+def open_bank(archive_path,team_path,*,archive_sha256,forecast_sha256,season,gameweek,now=None):
+    """Replay the settled portion of a matching archive and forecast edition."""
+    archive=_read(archive_path,archive_sha256,True)
+    source=_read(team_path,forecast_sha256,False)
+    cutoff=archive['through_gameweek']
+    if source['metadata']['start_gameweek']!=gameweek or cutoff!=gameweek-1 or set(archive['live'])!={str(w) for w in range(1,cutoff+1)}:
+        raise ValueError('Wrong archive coverage')
+    return _open_bank(archive,source,forecast_sha256=forecast_sha256,season=season,
+                      gameweek=gameweek,deadline=instant(source['metadata']['target_deadline']),
+                      now=now,archive_sha256=archive_sha256)
+
+
+def open_planning_bank(path, *, forecast_sha256, season, gameweek, now=None):
+    """Replay official settled history captured alongside the next-week forecast."""
+    source=_read(path,forecast_sha256,False)
+    replay=source['planning_history']
+    meta=source['metadata']
+    weeks=meta['settled_history_gameweeks']
+    issued_for=meta['start_gameweek']
+    clock=now or datetime.now(UTC)
+    events={e['id']:e for e in replay['bootstrap']['events']}
+    start_deadline=instant(meta['target_deadline'])
+    deadline=instant(events[gameweek]['deadline_time'])
+    if (replay['schema_version']!=1 or replay['source_snapshot_at']!=meta['calculated_at']
+            or set(replay['live'])!={str(w) for w in weeks}
+            or instant(events[issued_for]['deadline_time'])!=start_deadline
+            or instant(meta['calculated_at'])>=start_deadline
+            or (gameweek!=issued_for and not (gameweek==issued_for+1 and start_deadline<=clock<deadline))):
+        raise ValueError('Planning history belongs to a different capture')
+    return _open_bank(replay,source,forecast_sha256=forecast_sha256,season=season,
+                      gameweek=gameweek,deadline=deadline,now=clock)
