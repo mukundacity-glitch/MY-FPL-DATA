@@ -274,6 +274,35 @@ def live_wildcard_plan(root, src, f, weekly, *, budget_tenths=1000, horizon=10):
                 verification_scope="fixed acquired squad, not global acquisition optimality")
 
 
+def planning_history(src):
+    """Export only the official evidence the shared replay engine consumes."""
+    boot = src["bootstrap"]
+    def select(row, keys):
+        return {key: row[key] for key in keys}
+
+    player_keys = ("id", "code", "team", "element_type", "status", "chance_of_playing_next_round")
+    fixture_keys = ("id", "event", "team_h", "team_a", "kickoff_time", "started",
+                    "finished", "finished_provisional", "team_h_score", "team_a_score")
+    stats_keys = ("starts", "minutes", "goals_scored", "assists", "expected_goals",
+                  "expected_assists", "bonus", "saves")
+    event_stats = {"minutes", "yellow_cards", "red_cards", "defensive_contribution"}
+    live = {
+        str(gw): {"elements": [
+            {"id": player["id"], "stats": select(player["stats"], stats_keys),
+             "explain": [{"stats": [select(stat, ("identifier", "value", "points"))
+                                    for stat in line["stats"] if stat["identifier"] in event_stats]}
+                         for line in player["explain"]]}
+            for player in event["elements"]
+        ]}
+        for gw, event in src["settled_events"].items()
+    }
+    return dict(schema_version=1, source_snapshot_at=src["cutoff"], next_gameweek=src["target_gw"],
+                bootstrap=dict(elements=[select(p, player_keys) for p in boot["elements"]],
+                               teams=[select(t, ("id", "code")) for t in boot["teams"]],
+                               events=[select(e, ("id", "deadline_time", "data_checked")) for e in boot["events"]]),
+                fixtures=[select(f, fixture_keys) for f in src["official_fixtures"]], live=live)
+
+
 def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wildcard_weeks=10, context_path=None):
     root,core_root=Path(root),Path(core_root)
     source_commit=subprocess.check_output(["git","-C",str(core_root),"rev-parse","HEAD"],text=True).strip()
@@ -354,7 +383,8 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
                      "Incomplete gameweeks are excluded from settled model training; live roster availability and prices remain current."]),
         tables=tables,pending_fixtures=forecasts["team_forecasts"]["pending_fixtures"],
         review_player_outcomes=review,roster=roster,teams=boot["teams"],
-        decisions=decisions,player_history=gws)
+        decisions=decisions,player_history=gws,
+        **({"planning_history": planning_history(src)} if context_path is not None else {}))
 
 
 def main():
@@ -371,6 +401,7 @@ def main():
     a=p.parse_args()
     if a.resume_context:
         doc=json.loads(a.output.read_bytes())
+        doc.pop("planning_history", None)
         src=json.loads(a.resume_context.read_bytes())
         m=doc["metadata"]
         if (src["cutoff"]!=m["calculated_at"] or src["target_gw"]!=m["start_gameweek"]

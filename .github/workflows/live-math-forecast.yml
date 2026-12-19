@@ -85,6 +85,7 @@ jobs:
           receipt = dict(schema_version=1, forecast_sha256=digest, engine_commit=os.environ["GITHUB_SHA"],
                          run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
                          provider_commit=core, season=m["season"], start_gameweek=m["start_gameweek"],
+                         planning_history="planning_history" in doc,
                          through_gameweek=38, calculated_at=m["calculated_at"], target_deadline=m["target_deadline"],
                          source_sha256=m["official_source_sha256"], selected_math=m["selected_math"],
                          rows={k:len(v) for k,v in t.items()},
@@ -114,6 +115,7 @@ jobs:
           path = root / "receipt.json"
           receipt = json.loads(path.read_bytes())
           receipt["forecast_sha256"] = hashlib.sha256((root / "current-predictions.json").read_bytes()).hexdigest()
+          receipt.pop("planning_history", None)
           path.write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
           PYCODE
       - name: Validate complete forecast tables and generic decision coverage
