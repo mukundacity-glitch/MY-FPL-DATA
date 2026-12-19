@@ -1,11 +1,11 @@
 {
-  "bundle_sha256": "3ac2ff9a583f593392f16061611723524983722ad9e200e2fa8e27e1592b52c3",
-  "csv_sha256": "5f70545ab95e516ebf82e57364599862516fa67d31a8a8da50e8a83c1d1368ce",
+  "bundle_sha256": "4de166dcfc450dad7a88e5d5f5455d7d0450d6e8687670bd640078fb48fb874f",
+  "csv_sha256": "28209aa3991f017dfe35f07b239b99fb999149b94c53f7bd33a039ff2518b2c2",
   "event_player_rows": 9950,
-  "generated_at": "2026-12-18T20:26:41.314360+00:00",
-  "gzip_sha256": "b3b70929d2ac2aff54c1a49854a2b9a399ffedae41faa9f146351d80a675c3bf",
+  "generated_at": "2026-12-19T04:47:52.214280+00:00",
+  "gzip_sha256": "9a03493d2fd897092dd122471931299553b22ce52496e128c2bf512fc32da3c3",
   "live_market_only": true,
-  "market_as_of": "2026-12-18T20:25:20.801683+00:00",
+  "market_as_of": "2026-12-19T04:45:17.190750+00:00",
   "next_deadline_utc": "2026-12-19T11:00:00+00:00",
   "next_gameweek": 16,
   "player_count": 683,
@@ -33,104 +33,104 @@
   ],
   "sources": {
     "bootstrap-static/": {
-      "effective_at": "2026-12-18T20:25:20.801683+00:00",
-      "observed_at": "2026-12-18T20:26:38.801683+00:00",
-      "sha256": "58c1bc802835a771a74af58f6e1dbcb355b3b41eeabae92cde984bcae0acfe9d",
+      "effective_at": "2026-12-19T04:45:17.190750+00:00",
+      "observed_at": "2026-12-19T04:47:50.190750+00:00",
+      "sha256": "629ba25eeb3c425723821ad37a76edf87965f5620ea6d84d221c558d13ffb1c7",
       "url": "https://fantasy.premierleague.com/api/bootstrap-static/"
     },
     "event/1/live/": {
-      "effective_at": "2026-12-18T19:13:08.587149+00:00",
-      "observed_at": "2026-12-18T20:26:39.587149+00:00",
+      "effective_at": "2026-12-18T19:13:08.959220+00:00",
+      "observed_at": "2026-12-19T04:47:50.959220+00:00",
       "sha256": "d261ad0ed92dd6a473b661b3861fde6d629d0ea1adc7026b035f285039acaecd",
       "url": "https://fantasy.premierleague.com/api/event/1/live/"
     },
     "event/10/live/": {
-      "effective_at": "2026-12-17T22:30:30.580899+00:00",
-      "observed_at": "2026-12-18T20:26:40.580899+00:00",
+      "effective_at": "2026-12-18T22:30:32.627659+00:00",
+      "observed_at": "2026-12-19T04:47:51.627659+00:00",
       "sha256": "339c7619297458851ed58549f889b19ae5bdc9c6d9d0e41b16131ee687a799d0",
       "url": "https://fantasy.premierleague.com/api/event/10/live/"
     },
     "event/11/live/": {
-      "effective_at": "2026-12-18T18:21:01.716250+00:00",
-      "observed_at": "2026-12-18T20:26:40.716250+00:00",
+      "effective_at": "2026-12-18T18:21:02.696586+00:00",
+      "observed_at": "2026-12-19T04:47:51.696586+00:00",
       "sha256": "4e334d7c8bc54ff345f6a294453c890d87d6315edcf191d341dcb4263369a207",
       "url": "https://fantasy.premierleague.com/api/event/11/live/"
     },
     "event/12/live/": {
-      "effective_at": "2026-12-17T23:35:06.815094+00:00",
-      "observed_at": "2026-12-18T20:26:40.815094+00:00",
+      "effective_at": "2026-12-18T23:35:07.764048+00:00",
+      "observed_at": "2026-12-19T04:47:51.764048+00:00",
       "sha256": "2f596b8cb3144873e5e94e30446b6458283251c6826183e37312b9dbf25d468f",
       "url": "https://fantasy.premierleague.com/api/event/12/live/"
     },
     "event/13/live/": {
-      "effective_at": "2026-12-18T04:00:38.927579+00:00",
-      "observed_at": "2026-12-18T20:26:40.927579+00:00",
+      "effective_at": "2026-12-19T04:00:41.836416+00:00",
+      "observed_at": "2026-12-19T04:47:51.836416+00:00",
       "sha256": "8603f7b14123f9260b73a916fac5968a4251ec1c9a6e31855b44360f4e45a5c3",
       "url": "https://fantasy.premierleague.com/api/event/13/live/"
     },
     "event/14/live/": {
-      "effective_at": "2026-12-18T11:53:16.027333+00:00",
-      "observed_at": "2026-12-18T20:26:41.027333+00:00",
+      "effective_at": "2026-12-18T11:53:14.913825+00:00",
+      "observed_at": "2026-12-19T04:47:51.913825+00:00",
       "sha256": "af96b0d941d9e98b023475d0ad09068497bfa8d69b554b0ec3a34d0fbac608a3",
       "url": "https://fantasy.premierleague.com/api/event/14/live/"
     },
     "event/15/live/": {
-      "effective_at": "2026-12-18T00:45:47.144089+00:00",
-      "observed_at": "2026-12-18T20:26:41.144089+00:00",
+      "effective_at": "2026-12-19T00:45:48.982795+00:00",
+      "observed_at": "2026-12-19T04:47:51.982795+00:00",
       "sha256": "00e7589fbbc6288a2c4de2e4e7a9b394bd14e64a1990bf143a39b23891e6c429",
       "url": "https://fantasy.premierleague.com/api/event/15/live/"
     },
     "event/2/live/": {
-      "effective_at": "2026-12-17T22:01:04.677218+00:00",
-      "observed_at": "2026-12-18T20:26:39.677218+00:00",
+      "effective_at": "2026-12-18T22:01:10.031797+00:00",
+      "observed_at": "2026-12-19T04:47:51.031797+00:00",
       "sha256": "a7850ee17641ddd2cc87b493000c182f99f620db11d694049b9f2d6fd059e7c1",
       "url": "https://fantasy.premierleague.com/api/event/2/live/"
     },
     "event/3/live/": {
-      "effective_at": "2026-12-17T23:08:02.780546+00:00",
-      "observed_at": "2026-12-18T20:26:39.780546+00:00",
+      "effective_at": "2026-12-18T23:08:04.102190+00:00",
+      "observed_at": "2026-12-19T04:47:51.102190+00:00",
       "sha256": "71695e689cb814c3c80c24b83adb0dcc1a92aae9f55b5c4bd5c712b5fdf90ab5",
       "url": "https://fantasy.premierleague.com/api/event/3/live/"
     },
     "event/4/live/": {
-      "effective_at": "2026-12-18T08:56:04.903808+00:00",
-      "observed_at": "2026-12-18T20:26:39.903808+00:00",
+      "effective_at": "2026-12-18T08:56:05.173157+00:00",
+      "observed_at": "2026-12-19T04:47:51.173157+00:00",
       "sha256": "1696dabf8386861da2b0a9d53e3536ce48d6b7e788008c007288faf476aef7a3",
       "url": "https://fantasy.premierleague.com/api/event/4/live/"
     },
     "event/5/live/": {
-      "effective_at": "2026-12-18T03:31:48.012520+00:00",
-      "observed_at": "2026-12-18T20:26:40.012520+00:00",
+      "effective_at": "2026-12-19T03:31:50.246894+00:00",
+      "observed_at": "2026-12-19T04:47:51.246894+00:00",
       "sha256": "afa11b34fa6f69b830820224af0c8d2e6541612be15e66c81f02a85de761826f",
       "url": "https://fantasy.premierleague.com/api/event/5/live/"
     },
     "event/6/live/": {
-      "effective_at": "2026-12-17T20:42:07.103099+00:00",
-      "observed_at": "2026-12-18T20:26:40.103099+00:00",
+      "effective_at": "2026-12-18T20:42:08.327264+00:00",
+      "observed_at": "2026-12-19T04:47:51.327264+00:00",
       "sha256": "1f0ef39d2407d056cc827cccd21f73b86dfc535f5fa683a11c051e9fcc951218",
       "url": "https://fantasy.premierleague.com/api/event/6/live/"
     },
     "event/7/live/": {
-      "effective_at": "2026-12-18T03:00:55.217592+00:00",
-      "observed_at": "2026-12-18T20:26:40.217592+00:00",
+      "effective_at": "2026-12-19T03:01:04.401296+00:00",
+      "observed_at": "2026-12-19T04:47:51.401296+00:00",
       "sha256": "12a434cab5aa83deb8642562e54ddd1b1573dab5f238f7adf9b6644f47888c1b",
       "url": "https://fantasy.premierleague.com/api/event/7/live/"
     },
     "event/8/live/": {
-      "effective_at": "2026-12-18T18:36:11.326477+00:00",
-      "observed_at": "2026-12-18T20:26:40.326477+00:00",
+      "effective_at": "2026-12-18T18:36:12.471313+00:00",
+      "observed_at": "2026-12-19T04:47:51.471313+00:00",
       "sha256": "a92196bf9e6dc6b3005c00f622bcc02ea1754a9055f13f56afdd213a8ecb4d01",
       "url": "https://fantasy.premierleague.com/api/event/8/live/"
     },
     "event/9/live/": {
-      "effective_at": "2026-12-18T05:05:49.452124+00:00",
-      "observed_at": "2026-12-18T20:26:40.452124+00:00",
+      "effective_at": "2026-12-18T05:05:49.541953+00:00",
+      "observed_at": "2026-12-19T04:47:51.541953+00:00",
       "sha256": "7ca83bd3d917fb507ab78bffe502db17679455bd31be58b95d62586cc3f694b3",
       "url": "https://fantasy.premierleague.com/api/event/9/live/"
     },
     "fixtures/": {
-      "effective_at": "2026-12-18T20:25:06.928514+00:00",
-      "observed_at": "2026-12-18T20:26:38.928514+00:00",
+      "effective_at": "2026-12-19T04:47:05.258288+00:00",
+      "observed_at": "2026-12-19T04:47:50.258288+00:00",
       "sha256": "77098d09cc2884d3f81ad8bd6c1ae0af8624f92206bb2426ddbefd8856a9128d",
       "url": "https://fantasy.premierleague.com/api/fixtures/"
     }
