@@ -1,5 +1,7 @@
 # VORTEX mathematics 6.0.0 • isolated candidate
 
+Follow the [active V6 checklist](ACTIVE_CHECKLIST.md) for current evidence, remaining verification and release gates.
+
 The wheel contains only `vortex_math` and its private math modules. The public entry point is `from vortex_math import metrics`. There is one player formula, no model selector and no runtime dependency on notebooks, consumer code or old packages. The GW16 sample is provisional. No production workflow has switched to this branch.
 
 ## Inventory and conflicts
