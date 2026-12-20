@@ -15,6 +15,7 @@ from ._core.fpl_scoring import FixtureEvents, score_fixture, score_manager_picks
 from ._core.point_in_time import instant
 from ._core.player import xmins_estimate as _minutes, fixture_projection as _fixture
 from ._core.haul_tail import candidate_haul15  # experimental; not wired into bank outputs
+from ._core.haul_ladder import candidate_haul_probabilities  # experimental; opt-in only
 from ._core.start_probability import candidate_start_probability as _candidate_start
 
 VERSION = '6.0.0'

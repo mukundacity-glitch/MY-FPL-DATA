@@ -1,0 +1,703 @@
+{
+  "scope": "retrospective_research_only",
+  "archive_sha256": "f9965f05c7b9b335c89a074b0a3f46efeb3c9d878d981ce09afe89932c2b40c7",
+  "selection_gameweeks": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "review_gameweeks": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "selection_rule": "improve 10+ Brier and log loss, preserve 15+ Brier and log loss, minimize joint log loss",
+  "selected": "opportunity_share_0.75",
+  "selection": {
+    "previous_capped_15": {
+      "10": {
+        "rows": 2550,
+        "observed_rate": 0.02862745098039216,
+        "forecast_mean": 0.034596230805419854,
+        "brier": 0.027874195787230452,
+        "log_loss": 0.12764466942797334,
+        "events": 73
+      },
+      "15": {
+        "rows": 2550,
+        "observed_rate": 0.004313725490196078,
+        "forecast_mean": 0.0047776122183342115,
+        "brier": 0.004284859882452434,
+        "log_loss": 0.026627862166956277,
+        "events": 11
+      },
+      "joint_log_loss": 0.1413657196520087,
+      "zero_probability_actual_class": 0
+    },
+    "opportunity_share_0.25": {
+      "10": {
+        "rows": 2550,
+        "observed_rate": 0.02862745098039216,
+        "forecast_mean": 0.03472626944645348,
+        "brier": 0.02758861353698366,
+        "log_loss": 0.125325113358897,
+        "events": 73
+      },
+      "15": {
+        "rows": 2550,
+        "observed_rate": 0.004313725490196078,
+        "forecast_mean": 0.0047776122183342115,
+        "brier": 0.004284859882452434,
+        "log_loss": 0.026627862166956277,
+        "events": 11
+      },
+      "joint_log_loss": 0.13829600223070834,
+      "zero_probability_actual_class": 0
+    },
+    "opportunity_share_0.5": {
+      "10": {
+        "rows": 2550,
+        "observed_rate": 0.02862745098039216,
+        "forecast_mean": 0.0348563080874871,
+        "brier": 0.027419160920663665,
+        "log_loss": 0.12407274536356083,
+        "events": 73
+      },
+      "15": {
+        "rows": 2550,
+        "observed_rate": 0.004313725490196078,
+        "forecast_mean": 0.0047776122183342115,
+        "brier": 0.004284859882452434,
+        "log_loss": 0.026627862166956277,
+        "events": 11
+      },
+      "joint_log_loss": 0.13672255710989745,
+      "zero_probability_actual_class": 0
+    },
+    "opportunity_share_0.75": {
+      "10": {
+        "rows": 2550,
+        "observed_rate": 0.02862745098039216,
+        "forecast_mean": 0.03498634672852073,
+        "brier": 0.027365837938270476,
+        "log_loss": 0.1237272803709313,
+        "events": 73
+      },
+      "15": {
+        "rows": 2550,
+        "observed_rate": 0.004313725490196078,
+        "forecast_mean": 0.0047776122183342115,
+        "brier": 0.004284859882452434,
+        "log_loss": 0.026627862166956277,
+        "events": 11
+      },
+      "joint_log_loss": 0.13618369881458997,
+      "zero_probability_actual_class": 0
+    },
+    "opportunity_share_1.0": {
+      "10": {
+        "rows": 2550,
+        "observed_rate": 0.02862745098039216,
+        "forecast_mean": 0.03511638536955435,
+        "brier": 0.027428644589804086,
+        "log_loss": 0.1244048402910619,
+        "events": 73
+      },
+      "15": {
+        "rows": 2550,
+        "observed_rate": 0.004313725490196078,
+        "forecast_mean": 0.0047776122183342115,
+        "brier": 0.004284859882452434,
+        "log_loss": 0.026627862166956277,
+        "events": 11
+      },
+      "joint_log_loss": 0.13674649306508055,
+      "zero_probability_actual_class": 0
+    },
+    "shrunk_recent": {
+      "10": {
+        "rows": 2550,
+        "observed_rate": 0.02862745098039216,
+        "forecast_mean": 0.034596230805419854,
+        "brier": 0.027874195787230452,
+        "log_loss": 0.12764466942797334,
+        "events": 73
+      },
+      "15": {
+        "rows": 2550,
+        "observed_rate": 0.004313725490196078,
+        "forecast_mean": 0.004733828104175385,
+        "brier": 0.004407362106775407,
+        "log_loss": 0.02864637535219056,
+        "events": 11
+      },
+      "joint_log_loss": 0.14133532223949685,
+      "zero_probability_actual_class": 0
+    }
+  },
+  "review": {
+    "shrunk_recent": {
+      "10": {
+        "rows": 2766,
+        "observed_rate": 0.03289949385394071,
+        "forecast_mean": 0.029502341906534394,
+        "brier": 0.03159573560668164,
+        "log_loss": 0.14139988476769808,
+        "events": 91
+      },
+      "15": {
+        "rows": 2766,
+        "observed_rate": 0.0039768618944323935,
+        "forecast_mean": 0.0038219789552178885,
+        "brier": 0.00405653807810215,
+        "log_loss": 0.027693775691407952,
+        "events": 11
+      },
+      "joint_log_loss": 0.15527692911310925,
+      "zero_probability_actual_class": 0
+    },
+    "previous_capped_15": {
+      "10": {
+        "rows": 2766,
+        "observed_rate": 0.03289949385394071,
+        "forecast_mean": 0.029502341906534394,
+        "brier": 0.03159573560668164,
+        "log_loss": 0.14139988476769808,
+        "events": 91
+      },
+      "15": {
+        "rows": 2766,
+        "observed_rate": 0.0039768618944323935,
+        "forecast_mean": 0.003955085759508701,
+        "brier": 0.003946240102793159,
+        "log_loss": 0.024538479487952562,
+        "events": 11
+      },
+      "joint_log_loss": 0.15463255521810013,
+      "zero_probability_actual_class": 0
+    },
+    "opportunity_share_0.75": {
+      "10": {
+        "rows": 2766,
+        "observed_rate": 0.03289949385394071,
+        "forecast_mean": 0.029862868180699262,
+        "brier": 0.031227764625412633,
+        "log_loss": 0.13601200533186703,
+        "events": 91
+      },
+      "15": {
+        "rows": 2766,
+        "observed_rate": 0.0039768618944323935,
+        "forecast_mean": 0.003955085759508701,
+        "brier": 0.003946240102793159,
+        "log_loss": 0.024538479487952562,
+        "events": 11
+      },
+      "joint_log_loss": 0.147907709966811,
+      "zero_probability_actual_class": 0
+    }
+  },
+  "review_folds": [
+    {
+      "gameweek": 10,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "eligible": 454,
+      "matched": 454,
+      "official_rows": 672,
+      "max_change_to_previous_p15": 0.0,
+      "scores": {
+        "shrunk_recent": {
+          "10": {
+            "rows": 454,
+            "observed_rate": 0.03303964757709251,
+            "forecast_mean": 0.028501831787815173,
+            "brier": 0.031240861366062928,
+            "log_loss": 0.13772181587005583,
+            "events": 15
+          },
+          "15": {
+            "rows": 454,
+            "observed_rate": 0.004405286343612335,
+            "forecast_mean": 0.0037761273509854,
+            "brier": 0.004487447156268398,
+            "log_loss": 0.030817479234763304,
+            "events": 2
+          },
+          "joint_log_loss": 0.15206502392733928,
+          "zero_probability_actual_class": 0
+        },
+        "previous_capped_15": {
+          "10": {
+            "rows": 454,
+            "observed_rate": 0.03303964757709251,
+            "forecast_mean": 0.028501831787815173,
+            "brier": 0.031240861366062928,
+            "log_loss": 0.13772181587005583,
+            "events": 15
+          },
+          "15": {
+            "rows": 454,
+            "observed_rate": 0.004405286343612335,
+            "forecast_mean": 0.003983071944236993,
+            "brier": 0.004359376719383136,
+            "log_loss": 0.026740145059860578,
+            "events": 2
+          },
+          "joint_log_loss": 0.15012811466057432,
+          "zero_probability_actual_class": 0
+        },
+        "opportunity_share_0.75": {
+          "10": {
+            "rows": 454,
+            "observed_rate": 0.03303964757709251,
+            "forecast_mean": 0.02934353113590077,
+            "brier": 0.030840910540650815,
+            "log_loss": 0.1303023012355792,
+            "events": 15
+          },
+          "15": {
+            "rows": 454,
+            "observed_rate": 0.004405286343612335,
+            "forecast_mean": 0.003983071944236993,
+            "brier": 0.004359376719383136,
+            "log_loss": 0.026740145059860578,
+            "events": 2
+          },
+          "joint_log_loss": 0.14260141339908095,
+          "zero_probability_actual_class": 0
+        }
+      }
+    },
+    {
+      "gameweek": 11,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "eligible": 459,
+      "matched": 459,
+      "official_rows": 674,
+      "max_change_to_previous_p15": 0.0,
+      "scores": {
+        "shrunk_recent": {
+          "10": {
+            "rows": 459,
+            "observed_rate": 0.037037037037037035,
+            "forecast_mean": 0.028884598471715258,
+            "brier": 0.03610129428156174,
+            "log_loss": 0.1610883226921883,
+            "events": 17
+          },
+          "15": {
+            "rows": 459,
+            "observed_rate": 0.004357298474945534,
+            "forecast_mean": 0.003832618301644438,
+            "brier": 0.004445739480222507,
+            "log_loss": 0.03066393114717841,
+            "events": 2
+          },
+          "joint_log_loss": 0.17480336964410823,
+          "zero_probability_actual_class": 0
+        },
+        "previous_capped_15": {
+          "10": {
+            "rows": 459,
+            "observed_rate": 0.037037037037037035,
+            "forecast_mean": 0.028884598471715258,
+            "brier": 0.03610129428156174,
+            "log_loss": 0.1610883226921883,
+            "events": 17
+          },
+          "15": {
+            "rows": 459,
+            "observed_rate": 0.004357298474945534,
+            "forecast_mean": 0.003984945760460483,
+            "brier": 0.004334137670342243,
+            "log_loss": 0.02721029119613442,
+            "events": 2
+          },
+          "joint_log_loss": 0.17585077572044244,
+          "zero_probability_actual_class": 0
+        },
+        "opportunity_share_0.75": {
+          "10": {
+            "rows": 459,
+            "observed_rate": 0.037037037037037035,
+            "forecast_mean": 0.029470430113833174,
+            "brier": 0.03546810712335706,
+            "log_loss": 0.15411906485423285,
+            "events": 17
+          },
+          "15": {
+            "rows": 459,
+            "observed_rate": 0.004357298474945534,
+            "forecast_mean": 0.003984945760460483,
+            "brier": 0.004334137670342243,
+            "log_loss": 0.02721029119613442,
+            "events": 2
+          },
+          "joint_log_loss": 0.16730859749520546,
+          "zero_probability_actual_class": 0
+        }
+      }
+    },
+    {
+      "gameweek": 12,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "eligible": 461,
+      "matched": 461,
+      "official_rows": 675,
+      "max_change_to_previous_p15": 0.0,
+      "scores": {
+        "shrunk_recent": {
+          "10": {
+            "rows": 461,
+            "observed_rate": 0.0368763557483731,
+            "forecast_mean": 0.029896186162820554,
+            "brier": 0.035798114866519404,
+            "log_loss": 0.164077506735882,
+            "events": 17
+          },
+          "15": {
+            "rows": 461,
+            "observed_rate": 0.004338394793926247,
+            "forecast_mean": 0.0038925615529772314,
+            "brier": 0.004430703798213688,
+            "log_loss": 0.030659686972407414,
+            "events": 2
+          },
+          "joint_log_loss": 0.17626491881447387,
+          "zero_probability_actual_class": 0
+        },
+        "previous_capped_15": {
+          "10": {
+            "rows": 461,
+            "observed_rate": 0.0368763557483731,
+            "forecast_mean": 0.029896186162820554,
+            "brier": 0.035798114866519404,
+            "log_loss": 0.164077506735882,
+            "events": 17
+          },
+          "15": {
+            "rows": 461,
+            "observed_rate": 0.004338394793926247,
+            "forecast_mean": 0.004001600640256103,
+            "brier": 0.004324862869466354,
+            "log_loss": 0.02820180444080186,
+            "events": 2
+          },
+          "joint_log_loss": 0.1784786597345509,
+          "zero_probability_actual_class": 0
+        },
+        "opportunity_share_0.75": {
+          "10": {
+            "rows": 461,
+            "observed_rate": 0.0368763557483731,
+            "forecast_mean": 0.03013311016615532,
+            "brier": 0.03513895605143318,
+            "log_loss": 0.15296159826436398,
+            "events": 17
+          },
+          "15": {
+            "rows": 461,
+            "observed_rate": 0.004338394793926247,
+            "forecast_mean": 0.004001600640256103,
+            "brier": 0.004324862869466354,
+            "log_loss": 0.02820180444080186,
+            "events": 2
+          },
+          "joint_log_loss": 0.16609025159472088,
+          "zero_probability_actual_class": 0
+        }
+      }
+    },
+    {
+      "gameweek": 13,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "eligible": 462,
+      "matched": 462,
+      "official_rows": 677,
+      "max_change_to_previous_p15": 0.0,
+      "scores": {
+        "shrunk_recent": {
+          "10": {
+            "rows": 462,
+            "observed_rate": 0.021645021645021644,
+            "forecast_mean": 0.030762497966476825,
+            "brier": 0.021113481418198472,
+            "log_loss": 0.10184897991302418,
+            "events": 10
+          },
+          "15": {
+            "rows": 462,
+            "observed_rate": 0.0021645021645021645,
+            "forecast_mean": 0.003947410848260478,
+            "brier": 0.0022681474726811506,
+            "log_loss": 0.017348882327411,
+            "events": 1
+          },
+          "joint_log_loss": 0.10959693600903316,
+          "zero_probability_actual_class": 0
+        },
+        "previous_capped_15": {
+          "10": {
+            "rows": 462,
+            "observed_rate": 0.021645021645021644,
+            "forecast_mean": 0.030762497966476825,
+            "brier": 0.021113481418198472,
+            "log_loss": 0.10184897991302418,
+            "events": 10
+          },
+          "15": {
+            "rows": 462,
+            "observed_rate": 0.0021645021645021645,
+            "forecast_mean": 0.004022673249222893,
+            "brier": 0.0021458192067594635,
+            "log_loss": 0.014261130190992777,
+            "events": 1
+          },
+          "joint_log_loss": 0.10865122099745088,
+          "zero_probability_actual_class": 0
+        },
+        "opportunity_share_0.75": {
+          "10": {
+            "rows": 462,
+            "observed_rate": 0.021645021645021644,
+            "forecast_mean": 0.03072957128262304,
+            "brier": 0.020824289136956557,
+            "log_loss": 0.09956828862894318,
+            "events": 10
+          },
+          "15": {
+            "rows": 462,
+            "observed_rate": 0.0021645021645021645,
+            "forecast_mean": 0.004022673249222893,
+            "brier": 0.0021458192067594635,
+            "log_loss": 0.014261130190992777,
+            "events": 1
+          },
+          "joint_log_loss": 0.10632625116233792,
+          "zero_probability_actual_class": 0
+        }
+      }
+    },
+    {
+      "gameweek": 14,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "eligible": 464,
+      "matched": 464,
+      "official_rows": 679,
+      "max_change_to_previous_p15": 0.0,
+      "scores": {
+        "shrunk_recent": {
+          "10": {
+            "rows": 464,
+            "observed_rate": 0.03017241379310345,
+            "forecast_mean": 0.029485780564282495,
+            "brier": 0.029528977088490158,
+            "log_loss": 0.13411390875120371,
+            "events": 14
+          },
+          "15": {
+            "rows": 464,
+            "observed_rate": 0.004310344827586207,
+            "forecast_mean": 0.0037098642094743417,
+            "brier": 0.004334096251944032,
+            "log_loss": 0.026206800569578505,
+            "events": 2
+          },
+          "joint_log_loss": 0.14722269795098608,
+          "zero_probability_actual_class": 0
+        },
+        "previous_capped_15": {
+          "10": {
+            "rows": 464,
+            "observed_rate": 0.03017241379310345,
+            "forecast_mean": 0.029485780564282495,
+            "brier": 0.029528977088490158,
+            "log_loss": 0.13411390875120371,
+            "events": 14
+          },
+          "15": {
+            "rows": 464,
+            "observed_rate": 0.004310344827586207,
+            "forecast_mean": 0.0038623005877413946,
+            "brier": 0.004273116019015605,
+            "log_loss": 0.025938696226185852,
+            "events": 2
+          },
+          "joint_log_loss": 0.14768727036377954,
+          "zero_probability_actual_class": 0
+        },
+        "opportunity_share_0.75": {
+          "10": {
+            "rows": 464,
+            "observed_rate": 0.03017241379310345,
+            "forecast_mean": 0.02978958116122176,
+            "brier": 0.028811446260826382,
+            "log_loss": 0.1274400391921019,
+            "events": 14
+          },
+          "15": {
+            "rows": 464,
+            "observed_rate": 0.004310344827586207,
+            "forecast_mean": 0.0038623005877413946,
+            "brier": 0.004273116019015605,
+            "log_loss": 0.025938696226185852,
+            "events": 2
+          },
+          "joint_log_loss": 0.13974595108840776,
+          "zero_probability_actual_class": 0
+        }
+      }
+    },
+    {
+      "gameweek": 15,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "eligible": 466,
+      "matched": 466,
+      "official_rows": 683,
+      "max_change_to_previous_p15": 0.0,
+      "scores": {
+        "shrunk_recent": {
+          "10": {
+            "rows": 466,
+            "observed_rate": 0.03862660944206009,
+            "forecast_mean": 0.029463084377444406,
+            "brier": 0.035796469559913,
+            "log_loss": 0.14962236858608535,
+            "events": 18
+          },
+          "15": {
+            "rows": 466,
+            "observed_rate": 0.004291845493562232,
+            "forecast_mean": 0.003773623371921827,
+            "brier": 0.004379891951513581,
+            "log_loss": 0.030527572531049013,
+            "events": 2
+          },
+          "joint_log_loss": 0.17171775651995533,
+          "zero_probability_actual_class": 0
+        },
+        "previous_capped_15": {
+          "10": {
+            "rows": 466,
+            "observed_rate": 0.03862660944206009,
+            "forecast_mean": 0.029463084377444406,
+            "brier": 0.035796469559913,
+            "log_loss": 0.14962236858608535,
+            "events": 18
+          },
+          "15": {
+            "rows": 466,
+            "observed_rate": 0.004291845493562232,
+            "forecast_mean": 0.003877772607414302,
+            "brier": 0.00424660475079129,
+            "log_loss": 0.024932737560248566,
+            "events": 2
+          },
+          "joint_log_loss": 0.1670333861254017,
+          "zero_probability_actual_class": 0
+        },
+        "opportunity_share_0.75": {
+          "10": {
+            "rows": 466,
+            "observed_rate": 0.03862660944206009,
+            "forecast_mean": 0.02970174131306748,
+            "brier": 0.03627890775280455,
+            "log_loss": 0.15163795469381858,
+            "events": 18
+          },
+          "15": {
+            "rows": 466,
+            "observed_rate": 0.004291845493562232,
+            "forecast_mean": 0.003877772607414302,
+            "brier": 0.00424660475079129,
+            "log_loss": 0.024932737560248566,
+            "events": 2
+          },
+          "joint_log_loss": 0.16533172211916206,
+          "zero_probability_actual_class": 0
+        }
+      }
+    }
+  ]
+}

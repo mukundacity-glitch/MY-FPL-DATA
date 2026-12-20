@@ -20,11 +20,20 @@ def xgi(s):
 def opportunity_components(history, prior, gw):
     if not history or not prior or any(w >= gw for w,_ in history + prior):
         raise ValueError("Missing or future observation")
+    return _player_opportunity(history, _pool_opportunity(prior), gw)
+
+
+def _pool_opportunity(prior):
     p60_pool = fsum(s["minutes"] >= 60 for _,s in prior)/len(prior)
     pool_minutes = fsum(s["minutes"] for _,s in prior)
     if pool_minutes <= 0:
         raise ValueError("No prior exposure")
     pool_xgi90 = 90*fsum(xgi(s) for _,s in prior)/pool_minutes
+    return p60_pool, pool_xgi90
+
+
+def _player_opportunity(history, pool, gw):
+    p60_pool, pool_xgi90 = pool
     # An exposure prior prevents one appearance from making an extreme prediction.
     weights = [2 ** (-(gw-1-w)/HALF_LIFE) for w,_ in history]
     p60 = (EXPOSURE_PRIOR*p60_pool+fsum(w*(s["minutes"]>=60) for w,(_,s) in zip(weights,history)))/(EXPOSURE_PRIOR+fsum(weights))
@@ -58,12 +67,21 @@ def candidate_haul15(history_by_player, haul10_by_player, target_gameweek, *, si
     Input cohort must contain only players with prior appearances; no target
     outcomes are admitted. This is an experimental, not approved release API.
     """
+    if set(history_by_player) != set(haul10_by_player):
+        raise ValueError("Candidate and P10 player cohorts differ")
+    ids, prior = _validated_cohort(history_by_player, target_gameweek, single_fixture_round)
+    base = fsum(s["total_points"] >= 15 for _,s in prior)/len(prior)
+    risks = _linear_risks(history_by_player, ids, prior, target_gameweek)
+    return capped_normalize(risks, haul10_by_player, base)
+
+
+def _validated_cohort(history_by_player, target_gameweek, single_fixture_round):
     if single_fixture_round is not True:
         raise ValueError("Verified single-fixture round required")
     if type(target_gameweek) is not int or not 2<=target_gameweek<=38:
         raise ValueError("Invalid target gameweek")
-    if not history_by_player or set(history_by_player)!=set(haul10_by_player):
-        raise ValueError("Candidate and P10 player cohorts differ")
+    if not history_by_player or any(type(pid) is not int or pid <= 0 for pid in history_by_player):
+        raise ValueError("Missing or invalid player cohort")
     ids=sorted(history_by_player)
     prior=[]
     for pid in ids:
@@ -76,9 +94,13 @@ def candidate_haul15(history_by_player, haul10_by_player, target_gameweek, *, si
                 or not any(s["minutes"]>0 for _,s in history)):
             raise ValueError("Invalid player history or prior appearance")
         prior.extend(history)
-    base=fsum(s["total_points"]>=15 for _,s in prior)/len(prior)
-    risks={}
+    return ids, prior
+
+
+def _linear_risks(history_by_player, ids, prior, target_gameweek):
+    pool = _pool_opportunity(prior)
+    risks = {}
     for pid in ids:
-        exposure,rate,pool_rate=opportunity_components(history_by_player[pid],prior,target_gameweek)
-        risks[pid]=exposure*(.25+.75*rate/max(pool_rate,EPS))
-    return capped_normalize(risks,haul10_by_player,base)
+        exposure, rate, pool_rate = _player_opportunity(history_by_player[pid], pool, target_gameweek)
+        risks[pid] = exposure * (.25 + .75 * rate / max(pool_rate, EPS))
+    return risks
