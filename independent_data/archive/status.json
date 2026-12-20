@@ -1,24 +1,20 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T12:28:45.893350+00:00",
+  "generated_at": "2026-12-20T18:50:09.037588+00:00",
   "through_gameweek": 16,
   "next_gameweek": 17,
-  "verified_fixtures": 155,
-  "expected_fixtures": 155,
+  "verified_fixtures": 159,
+  "expected_fixtures": 159,
   "source_commit": "bf1824cd5dd9288680436a8c0e3b287e64a64ef5",
-  "sha256": "c28ac6ac776ad482449a2fc1ecc8a66361ddb456455e106f521dd63a22d4bf94",
+  "sha256": "60bb384f1cd8463a8d1e90a06e63828c53d8c22ab71c4f070bacd72d91c3e2dc",
   "provider_counts": {
     "FPL-Core-Insights": 154,
-    "ESPN": 1
+    "ESPN": 5
   },
   "model_computed_at": "2026-12-20T12:26:36.798027+00:00",
   "complete": true,
   "review_complete": false,
   "pending_fixture_ids": [
-    151,
-    154,
-    155,
-    159,
-    160
+    155
   ]
 }
