@@ -70,6 +70,22 @@ def calculate(*, player, history, team_fixture, gameweek, minutes_override=None)
                        **({"scenario":"manual_minutes","scenario_minutes_per_fixture":minutes_override} if minutes_override is not None else {})))
 
 
+def fdr_fixture(home_projected_goals, away_projected_goals):
+    """Canonical model-only FDR for a matched fixture's positive goal rates.
+
+    Continuous 1–5 ratings (lower is easier), not standalone legacy
+    integer threshold bands. No market blending or availability adjustment.
+    Consumers own input freshness, fixture identity and scenario selection.
+    """
+    result = odds(home_projected_goals, away_projected_goals)
+    for side, rate in (("home", home_projected_goals), ("away", away_projected_goals)):
+        result["model_lambda_" + side] = rate
+        result["overall_fdr_" + side] = (
+            result["attack_fdr_" + side] + result["defence_fdr_" + side]
+        ) / 2
+    return frozen(result)
+
+
 def _read(path,digest,compressed):
     raw=Path(path).read_bytes()
     if not compressed:
