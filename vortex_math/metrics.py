@@ -14,6 +14,7 @@ from ._core.day3_team_odds import project as odds
 from ._core.fpl_scoring import FixtureEvents, score_fixture, score_manager_picks, transfer_hit_points
 from ._core.point_in_time import instant
 from ._core.player import xmins_estimate as _minutes, fixture_projection as _fixture
+from ._core.haul_tail import candidate_haul15  # experimental; not wired into bank outputs
 
 VERSION = '6.0.0'
 _FIELDS = ('starts minutes goals_scored assists expected_goals expected_assists '
