@@ -1,0 +1,3455 @@
+{
+  "schema": 1,
+  "recorded_date": "2026-12-20",
+  "baseline": "research/v6/shadow_validation.json",
+  "scope": "Nine checkouts, source tree changes relative to pinned baseline; only changed Python files AST parsed. Includes candidate/draft refs, not a production runtime certificate.",
+  "source_extensions": [
+    "py",
+    "ipynb",
+    "js",
+    "ts",
+    "tsx",
+    "jsx",
+    "mjs",
+    "cjs",
+    "r",
+    "R"
+  ],
+  "comparisons": [
+    {
+      "name": "FPL-SHORTS-1",
+      "repo": "FPL-SHORTS-1",
+      "old": "4027ef61f94927ff6f708a3cecfb8fad165b5e6c",
+      "head": "4027ef61f94927ff6f708a3cecfb8fad165b5e6c",
+      "changed": [],
+      "removed": []
+    },
+    {
+      "name": "FPL-VORTEX-AGENT",
+      "repo": "FPL-VORTEX-AGENT",
+      "old": "80e92e3e49ab8d459f25a61cf33e410a1e4745a9",
+      "head": "80e92e3e49ab8d459f25a61cf33e410a1e4745a9",
+      "changed": [],
+      "removed": []
+    },
+    {
+      "name": "FPL-VORTEX-YOUTUBE-POST",
+      "repo": "FPL-VORTEX-YOUTUBE-POST",
+      "old": "68d18d79c680d8eda1bb9defc362b1dcc5a7d02b",
+      "head": "821ea2fdbaa8d26c3bab2027ba536223c68566e0",
+      "changed": [
+        {
+          "path": "video_studio/canonical_bindings.py",
+          "sha": "20e207150c6329a140b4b76cdb6dfb24f3092f4c",
+          "size": 10249
+        },
+        {
+          "path": "video_studio/episode_boards.py",
+          "sha": "eace4c8613100ab72738a716632493fb8a1702ce",
+          "size": 21891
+        },
+        {
+          "path": "video_studio/episode_inputs.py",
+          "sha": "2c4ec2f9533fcc68a98a95091186934cfc8c3334",
+          "size": 9566
+        },
+        {
+          "path": "video_studio/master_script.py",
+          "sha": "f62d12e312af7f06a7a33df5f3db0117e8464b7c",
+          "size": 15338
+        },
+        {
+          "path": "video_studio/scene_routing.py",
+          "sha": "aec174dd5b09197bf6d89279a847d2cb04238383",
+          "size": 6714
+        },
+        {
+          "path": "video_studio/test_hero_cues.py",
+          "sha": "7f9cad6f2c932b680f407c5c4d649964f44194c7",
+          "size": 1531
+        },
+        {
+          "path": "video_studio/test_master_script.py",
+          "sha": "b4241de3e64a7c75eba28f0867f064809dec2625",
+          "size": 8096
+        }
+      ],
+      "removed": []
+    },
+    {
+      "name": "MY-FPL-DATA",
+      "repo": "MY-FPL-DATA",
+      "old": "1f1b4d1d93526e71b0f4cff01a5e242b2757afc5",
+      "head": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "changed": [
+        {
+          "path": "research/v6/parity.py",
+          "sha": "faf0522b5f64b0cce2264e92ae0a7c2fcd22731d",
+          "size": 4178
+        },
+        {
+          "path": "research/v6/replay.py",
+          "sha": "5ee9a60020a85ed1b0f6d8b83bd53ad77c9d2a82",
+          "size": 7319
+        },
+        {
+          "path": "research/v6/rollback.py",
+          "sha": "77af1c623fc0f936a3283fd7bf8ba699fbe7eae4",
+          "size": 1580
+        },
+        {
+          "path": "research/v6/rolling.py",
+          "sha": "25e59a697dcb83dbdd52aeda23965c59b70d886b",
+          "size": 5953
+        },
+        {
+          "path": "research/v6/shadow/__init__.py",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "research/v6/shadow/_core/__init__.py",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "research/v6/shadow/_core/day3_analytic_replay.py",
+          "sha": "e48f788a8cc8305774efb2211ddc120243fe8cb5",
+          "size": 6770
+        },
+        {
+          "path": "research/v6/shadow/_core/day3_bps.py",
+          "sha": "b20276db2f4b6bbb1d4a8691c4691c9b82d08b4d",
+          "size": 4275
+        },
+        {
+          "path": "research/v6/shadow/_core/day3_player_forecast.py",
+          "sha": "22fbca391ad7e22eadd0a9ba83692f3ae302fab8",
+          "size": 9718
+        },
+        {
+          "path": "research/v6/shadow/_core/model.py",
+          "sha": "849a15b248caf783bbcb2b696b86ad767f398a32",
+          "size": 1866
+        },
+        {
+          "path": "research/v6/shadow/_core/original_shared_return_replay.py",
+          "sha": "14869ea7fe1ba60f54655935dc8bbfe9931d6e1d",
+          "size": 7156
+        },
+        {
+          "path": "research/v6/shadow/_core/source.py",
+          "sha": "4af569c4370043983cd3576b031f589429815200",
+          "size": 353
+        },
+        {
+          "path": "research/v6/shadow/metrics.py",
+          "sha": "3c4b14b476ddbea27b588328fb55942ede18de07",
+          "size": 8292
+        },
+        {
+          "path": "research/v6/test_manual_scenario.py",
+          "sha": "217fcd447db77bfc65a32c05b9153af0004d503d",
+          "size": 3317
+        },
+        {
+          "path": "research/v6/validate.py",
+          "sha": "f6db530b008f1c0733bf7dd17a7e95d8bba39cf5",
+          "size": 5767
+        },
+        {
+          "path": "research/v6/validate_shadow.py",
+          "sha": "cc768dc2bdda7382087e104a6545f2f28fba6078",
+          "size": 4529
+        },
+        {
+          "path": "vortex_math/__init__.py",
+          "sha": "8cb6840c721d83eb53503d2a7ff4a9e1aa3af711",
+          "size": 108
+        },
+        {
+          "path": "vortex_math/_core/__init__.py",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "size": 0
+        },
+        {
+          "path": "vortex_math/_core/day3_news_context.py",
+          "sha": "3588b885ba83a817fdb28bd6617dc9b4e9f89a78",
+          "size": 1424
+        },
+        {
+          "path": "vortex_math/_core/day3_team_forecast.py",
+          "sha": "0910064e4df3c1271ae75a1d19fc953dd8db46e8",
+          "size": 5803
+        },
+        {
+          "path": "vortex_math/_core/day3_team_goal_components.py",
+          "sha": "118870af2452cb3b4a83d4eb7b7c64426e37b411",
+          "size": 2331
+        },
+        {
+          "path": "vortex_math/_core/day3_team_odds.py",
+          "sha": "3efea6c3dcc3aa86419922690dc866b189060b60",
+          "size": 1856
+        },
+        {
+          "path": "vortex_math/_core/day3_team_prior.py",
+          "sha": "01adc51861eeaf5fa036cc372f4062d3d6e0d417",
+          "size": 27023
+        },
+        {
+          "path": "vortex_math/_core/fpl_scoring.py",
+          "sha": "03adb3af7d3bfc61b6649ca40f7803ba7123a750",
+          "size": 6679
+        },
+        {
+          "path": "vortex_math/_core/player.py",
+          "sha": "138223bd87c7810d6e4754d43dd5ca970c8b57a5",
+          "size": 6154
+        },
+        {
+          "path": "vortex_math/_core/point_in_time.py",
+          "sha": "f92de979fe16f057bc7f9229a0e8d36ffe4207df",
+          "size": 358
+        },
+        {
+          "path": "vortex_math/metrics.py",
+          "sha": "6cbabfd43077321eabb4fb0dce14748dcaa200f2",
+          "size": 13309
+        }
+      ],
+      "removed": []
+    },
+    {
+      "name": "Telegram-Bot",
+      "repo": "Telegram-Bot",
+      "old": "5157af33b27217396be1a114c8ffa41321273c08",
+      "head": "94e412bc40f15fc26671009e2aec18563773c936",
+      "changed": [],
+      "removed": []
+    },
+    {
+      "name": "Vortex-Injury-Price-Discord",
+      "repo": "Vortex-Injury-Price-Discord",
+      "old": "65bc5eb2ee5a762aa2d9f0f7ffe88af7ee9ca5d3",
+      "head": "65bc5eb2ee5a762aa2d9f0f7ffe88af7ee9ca5d3",
+      "changed": [],
+      "removed": []
+    },
+    {
+      "name": "Vortexnews-bot-Xpost",
+      "repo": "Vortexnews-bot-Xpost",
+      "old": "f88be435359ce310988fd0bc607822cf7d509560",
+      "head": "8544e35e1c171b15e74cf83001aa7f603dd6c070",
+      "changed": [],
+      "removed": []
+    },
+    {
+      "name": "fpl-site",
+      "repo": "fpl-site",
+      "old": "13cfe4f67c452332f047719675a6edcae701b27f",
+      "head": "c4c64a2eb403b7aaa2a06080750b3f3075e4bd09",
+      "changed": [],
+      "removed": [
+        {
+          "path": "FPL_VORTEX_9_1_0.py",
+          "sha": "f05ba2786b05c47084299b9c6bf3ea117fd50a9e"
+        }
+      ]
+    },
+    {
+      "name": "site-app",
+      "repo": "fpl-site",
+      "old": "aff6d0d3f8188e66c8afc65cef900d87c1437d38",
+      "head": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "changed": [
+        {
+          "path": "FPL_VORTEX_9_1_0.py",
+          "sha": "be78283a6b0eb43e2585496ecde7bd7ce9a7675a",
+          "size": 956582
+        },
+        {
+          "path": "fpl_fdr/render.py",
+          "sha": "1924375083eccf0f2f03cbdfa629dce780510acf",
+          "size": 37163
+        },
+        {
+          "path": "home_premium.py",
+          "sha": "fa91a896db4a26e414ff910c98d6dab23a7fd00c",
+          "size": 106899
+        },
+        {
+          "path": "site_competitions.py",
+          "sha": "2a7b93e277a47c9d63951d534fd0188e2633874d",
+          "size": 8943
+        },
+        {
+          "path": "site_market.py",
+          "sha": "a4590273a1ae2d6f7202ee8a6edbc66168cb1c1c",
+          "size": 5399
+        },
+        {
+          "path": "tests/rival_browser.cjs",
+          "sha": "1fdf4f662136485db163c39f595988ec701ed298",
+          "size": 113138
+        },
+        {
+          "path": "tests/test_active_vortex_math.py",
+          "sha": "07350f31ec0641a955cbd9922a89b74216468483",
+          "size": 13238
+        },
+        {
+          "path": "tests/test_forecast_gameweek.py",
+          "sha": "a00d90fc59d6d7d86217ccbce20851b2a9e77019",
+          "size": 2054
+        },
+        {
+          "path": "tests/test_shared_math.py",
+          "sha": "c1fd6d1e6287676810ed913dd56f025e3827fd78",
+          "size": 1429
+        },
+        {
+          "path": "tests/test_site_fdr.py",
+          "sha": "76c50fdca32ce3470100547437f725de7efa51e3",
+          "size": 4212
+        },
+        {
+          "path": "tests/test_site_market.py",
+          "sha": "2ac51b838b0f5fbeabfaba70fe31f8fd77b6ec11",
+          "size": 3510
+        },
+        {
+          "path": "tests/test_vortex_math_candidate.py",
+          "sha": "8f173502e5459cc0f2de456313bf8d96e41eb22f",
+          "size": 13449
+        },
+        {
+          "path": "tests/test_vortex_math_candidate_endpoint.py",
+          "sha": "6b01576464a1bf26d4a7528c457c9c800d3e4953",
+          "size": 3826
+        },
+        {
+          "path": "tests/test_vortex_web.py",
+          "sha": "b3ea730ab759de2ff0e9c351af8d2a8b94ef0900",
+          "size": 35093
+        },
+        {
+          "path": "vortex_math_bridge.py",
+          "sha": "dc1dcd88fc27d3536cd8380ffad36c1c54911111",
+          "size": 23246
+        },
+        {
+          "path": "vortex_math_site.py",
+          "sha": "b8d71513262efb8e8de4a7ef5732048c8c239511",
+          "size": 6817
+        },
+        {
+          "path": "vortex_web.py",
+          "sha": "c871c26b1165f22417691fca286c912fb20dc989",
+          "size": 62135
+        }
+      ],
+      "removed": []
+    }
+  ],
+  "files": [
+    {
+      "repo": "FPL-VORTEX-YOUTUBE-POST",
+      "name": "FPL-VORTEX-YOUTUBE-POST",
+      "ref": "821ea2fdbaa8d26c3bab2027ba536223c68566e0",
+      "path": "video_studio/canonical_bindings.py",
+      "size": 10249,
+      "sha": "20e207150c6329a140b4b76cdb6dfb24f3092f4c",
+      "resultSha": "20e207150c6329a140b4b76cdb6dfb24f3092f4c",
+      "verified": true,
+      "functions": [
+        {
+          "name": "bind_model",
+          "line": 17,
+          "ast_sha256": "dea595017bf0fdc7134169e221841ff37baac298a244d58da701c42bfb293836"
+        },
+        {
+          "name": "report_asset_ids",
+          "line": 58,
+          "ast_sha256": "b27028baa39dbbdd94fdbb0ab0cdc9b1a644723f6289faa5fd1f7bba962743c2"
+        },
+        {
+          "name": "coverage_issues",
+          "line": 79,
+          "ast_sha256": "18e360085e3907545ffc7fe8a3cc50b8845cf308bb152c12bedafd204dfa86d1"
+        },
+        {
+          "name": "main",
+          "line": 96,
+          "ast_sha256": "6681e65db011490c76cb4b2001e93f92425be72d387dfdfced3e060ebd8119b5"
+        }
+      ]
+    },
+    {
+      "repo": "FPL-VORTEX-YOUTUBE-POST",
+      "name": "FPL-VORTEX-YOUTUBE-POST",
+      "ref": "821ea2fdbaa8d26c3bab2027ba536223c68566e0",
+      "path": "video_studio/episode_boards.py",
+      "size": 21891,
+      "sha": "eace4c8613100ab72738a716632493fb8a1702ce",
+      "resultSha": "eace4c8613100ab72738a716632493fb8a1702ce",
+      "verified": true,
+      "functions": [
+        {
+          "name": "ranked_rows",
+          "line": 31,
+          "ast_sha256": "4896a1d45b1242b4b1552f68645af5a16392f082319e0c7b826f846900fca5cb"
+        },
+        {
+          "name": "row_slot",
+          "line": 35,
+          "ast_sha256": "fd78efeedc331a99a766593f90ef13097623f9656fafc6f635b41fb0c39cade7"
+        },
+        {
+          "name": "scene_panels",
+          "line": 40,
+          "ast_sha256": "9e33b7ef5a7fa512839da44969991571c4de1007f230bb6c5b16ca9e5ba671c8"
+        },
+        {
+          "name": "__init__",
+          "line": 73,
+          "ast_sha256": "b906ae5abece847ae052be79598b5bffa7563483dff059f4db4bf9a1334023fd"
+        },
+        {
+          "name": "asset_image",
+          "line": 89,
+          "ast_sha256": "decb37c94cb608610b72dae7a3eb4c227f0051239d84b2abe708ed7a968b697a"
+        },
+        {
+          "name": "render",
+          "line": 95,
+          "ast_sha256": "0d92d44f8bc57803f5027bdb8a8b96558a47400dba464a470b6e01d5dbceb07a"
+        },
+        {
+          "name": "text",
+          "line": 118,
+          "ast_sha256": "73f0a01dbb3cf7419c5f083681f79bbd1c07d13ebcc95deb308a53d96eac650c"
+        },
+        {
+          "name": "rect",
+          "line": 125,
+          "ast_sha256": "0cd9a01d10c9128c97e1db065144ef0deb94b4dc5b7ebe448b2d5d864ab80b2e"
+        },
+        {
+          "name": "line",
+          "line": 127,
+          "ast_sha256": "c99e8fe070e88be23f867ef8623b8a15e3df8e71b697349468ca6547bd38f3d1"
+        },
+        {
+          "name": "image_asset",
+          "line": 129,
+          "ast_sha256": "26b11fb407abf142dd12a19c768ece0810294117bf4e2689eda6f76c69395e9b"
+        },
+        {
+          "name": "row_identity",
+          "line": 132,
+          "ast_sha256": "d3b0683fd8bb7c71f1d133d1fb44ef90b774613cacf440622057d9c84f57f4dc"
+        },
+        {
+          "name": "pitch_board",
+          "line": 141,
+          "ast_sha256": "4972ee95fe5eb3d6d4fe3c9ba3da3eeb243cd42cbf384088db470733ed4917e2"
+        },
+        {
+          "name": "player",
+          "line": 156,
+          "ast_sha256": "438c1659436a054738ad4135c1116d509e54c22aae74f5409ed827c9a151ae8b"
+        }
+      ]
+    },
+    {
+      "repo": "FPL-VORTEX-YOUTUBE-POST",
+      "name": "FPL-VORTEX-YOUTUBE-POST",
+      "ref": "821ea2fdbaa8d26c3bab2027ba536223c68566e0",
+      "path": "video_studio/episode_inputs.py",
+      "size": 9566,
+      "sha": "2c4ec2f9533fcc68a98a95091186934cfc8c3334",
+      "resultSha": "2c4ec2f9533fcc68a98a95091186934cfc8c3334",
+      "verified": true,
+      "functions": [
+        {
+          "name": "manager_secret",
+          "line": 25,
+          "ast_sha256": "08e32fffafe60be67570e38ef5aaafb72fc6d688945e8aa198eda6e9d0296ab9"
+        },
+        {
+          "name": "configured_manager_id",
+          "line": 32,
+          "ast_sha256": "f920d03ee28ae32a8ad87d1dcf60f600d88642b4129defbfe35710c1c77924bd"
+        },
+        {
+          "name": "script_text",
+          "line": 37,
+          "ast_sha256": "df21aea574f958eece26bf583213e23ea31917786667e8ca9ab97078faf62d9e"
+        },
+        {
+          "name": "fetch",
+          "line": 50,
+          "ast_sha256": "345b41cf91cf73a8e45525d3815236ea8c9abe5e12305f1281c6c01cc124c21d"
+        },
+        {
+          "name": "integer",
+          "line": 60,
+          "ast_sha256": "87bc3b4309803c4722b5aee50c8619f75eacfc1a374baf403380aac780d87614"
+        },
+        {
+          "name": "build_episode",
+          "line": 68,
+          "ast_sha256": "d9ac85d81f1bca8919d9d7706d88a86a8f1b5d42359fe7a4125e792af69f1391"
+        },
+        {
+          "name": "main",
+          "line": 146,
+          "ast_sha256": "5cb91ad330684cb428b6e229667fd6b9ae9a7a92191f28122f1ddb7a9f1c1058"
+        },
+        {
+          "name": "deadline",
+          "line": 98,
+          "ast_sha256": "32a49fc8de079d553803fdd7b65cb629bbcca6ac28526e1599ad2af10999d284"
+        }
+      ]
+    },
+    {
+      "repo": "FPL-VORTEX-YOUTUBE-POST",
+      "name": "FPL-VORTEX-YOUTUBE-POST",
+      "ref": "821ea2fdbaa8d26c3bab2027ba536223c68566e0",
+      "path": "video_studio/master_script.py",
+      "size": 15338,
+      "sha": "f62d12e312af7f06a7a33df5f3db0117e8464b7c",
+      "resultSha": "f62d12e312af7f06a7a33df5f3db0117e8464b7c",
+      "verified": true,
+      "functions": [
+        {
+          "name": "strip_inline_cues",
+          "line": 80,
+          "ast_sha256": "2c316f5d243efb1bfe72a5828dfa7cbcaa262bd46d10f495520a459368368407"
+        },
+        {
+          "name": "direction_line",
+          "line": 98,
+          "ast_sha256": "0044746bc9aa98824aa3a8e886247c43023ba6f0d9805d8b4fa7b875e9a4aa42"
+        },
+        {
+          "name": "unquote",
+          "line": 118,
+          "ast_sha256": "6b9d64f51663aae78a76d134782ee6c829edf26c22aaecdcde0e2b9fbd33b89e"
+        },
+        {
+          "name": "spoken_plain",
+          "line": 125,
+          "ast_sha256": "1d657630f722627f31b72c24e573fd6b513037bcfec43a9d9ab8104b72e50463"
+        },
+        {
+          "name": "label_line",
+          "line": 139,
+          "ast_sha256": "1dfd71958807244547aae6a31b4247f566bc138c1d11309a6c4005250481a858"
+        },
+        {
+          "name": "production_heading",
+          "line": 154,
+          "ast_sha256": "36bd4688a0bcb8925dc0776990bfcca5b8da0bc24ec0d4040d99121a4ba558ce"
+        },
+        {
+          "name": "normalize",
+          "line": 168,
+          "ast_sha256": "5aca2b520d3ef7e42471e2013526cc8c570dcc817b7ffcaeaf6aeaa39550c1e6"
+        },
+        {
+          "name": "heading",
+          "line": 176,
+          "ast_sha256": "81652e9e2c65c721a3a1b94e566177467efd9637bcf256f4ea25eb9adedfc62d"
+        },
+        {
+          "name": "logical_lines",
+          "line": 192,
+          "ast_sha256": "5b26fbe2c48351d4d49f8d61e221982fff147a5858cc8bed36727c680cc18e0c"
+        },
+        {
+          "name": "parse_master_script",
+          "line": 205,
+          "ast_sha256": "77c20ea4ee483d93f9133aad5b9da9f2ab16908f3cc92dae92a2fea69396425a"
+        },
+        {
+          "name": "require_locked_sections",
+          "line": 293,
+          "ast_sha256": "3df4b0746cab002953e3bdd82e776125167a642e884f05c9b928b2543c1d542c"
+        },
+        {
+          "name": "main",
+          "line": 300,
+          "ast_sha256": "a768257802714b501879ff7e87b3086e0e98d0ac00f6cf0d117de4dae060c027"
+        },
+        {
+          "name": "remove_time",
+          "line": 181,
+          "ast_sha256": "7521db811859147a9cc9dc0fd33bfedfbbafdbc0131d4ef3c31070e4253296a1"
+        }
+      ]
+    },
+    {
+      "repo": "FPL-VORTEX-YOUTUBE-POST",
+      "name": "FPL-VORTEX-YOUTUBE-POST",
+      "ref": "821ea2fdbaa8d26c3bab2027ba536223c68566e0",
+      "path": "video_studio/scene_routing.py",
+      "size": 6714,
+      "sha": "aec174dd5b09197bf6d89279a847d2cb04238383",
+      "resultSha": "aec174dd5b09197bf6d89279a847d2cb04238383",
+      "verified": true,
+      "functions": [
+        {
+          "name": "resolve_players",
+          "line": 18,
+          "ast_sha256": "319dae35b561b5add6f22b2f10b7bbba4aad767a9e61212ae2d9cbc9917c945b"
+        },
+        {
+          "name": "cue_players",
+          "line": 60,
+          "ast_sha256": "7d5385e2acb69a1d669bfe399edb7ff94736cb1753c5e241ea8cd41ed824d922"
+        },
+        {
+          "name": "resolve_scene",
+          "line": 76,
+          "ast_sha256": "04493851f16f2831e6b39cee532e7b56557bdefa2f1a925da9f6913121b596ef"
+        },
+        {
+          "name": "route_episode",
+          "line": 111,
+          "ast_sha256": "8e4bfefc91918e3303ac4320d8ee53bd495e9fc23067259fae4e652fc0b43ea7"
+        }
+      ]
+    },
+    {
+      "repo": "FPL-VORTEX-YOUTUBE-POST",
+      "name": "FPL-VORTEX-YOUTUBE-POST",
+      "ref": "821ea2fdbaa8d26c3bab2027ba536223c68566e0",
+      "path": "video_studio/test_hero_cues.py",
+      "size": 1531,
+      "sha": "7f9cad6f2c932b680f407c5c4d649964f44194c7",
+      "resultSha": "7f9cad6f2c932b680f407c5c4d649964f44194c7",
+      "verified": true,
+      "functions": [
+        {
+          "name": "route",
+          "line": 7,
+          "ast_sha256": "870ad0855ab86000603a11d8fac5959f2e09746f4cf69239d62f44c0d0e7d5d1"
+        },
+        {
+          "name": "test_intro_animation_adds_hero",
+          "line": 9,
+          "ast_sha256": "6314868f6286d75f6ed3798c4df482daf085fc7ae76fe2815edba0d1008dfa6f"
+        },
+        {
+          "name": "test_intro_keeps_narration_and_dedupes",
+          "line": 12,
+          "ast_sha256": "39dd255ac94aace5fb805402838c533165fcfb1976b81a0f3bd25e0ea9554f0f"
+        },
+        {
+          "name": "test_chapter_cue_only_when_hero_card_asked",
+          "line": 15,
+          "ast_sha256": "2b640bfaa4a3aef5905c959aa5d33e2817c3d44e99a1c4356c3d6a930f4b30b2"
+        },
+        {
+          "name": "test_ambiguous_skipped",
+          "line": 18,
+          "ast_sha256": "f2f133abd229f2594d70c1d9c34eb84272a0e43087f419148566d74e6f9ce331"
+        },
+        {
+          "name": "test_no_cues_unchanged",
+          "line": 21,
+          "ast_sha256": "4b83060964a939eb5695f0ad063941d7eca732697bbfdddaae19436b39661a96"
+        }
+      ]
+    },
+    {
+      "repo": "FPL-VORTEX-YOUTUBE-POST",
+      "name": "FPL-VORTEX-YOUTUBE-POST",
+      "ref": "821ea2fdbaa8d26c3bab2027ba536223c68566e0",
+      "path": "video_studio/test_master_script.py",
+      "size": 8096,
+      "sha": "b4241de3e64a7c75eba28f0867f064809dec2625",
+      "resultSha": "b4241de3e64a7c75eba28f0867f064809dec2625",
+      "verified": true,
+      "functions": [
+        {
+          "name": "test_all_twelve_headings",
+          "line": 7,
+          "ast_sha256": "fdc4a4ad64ce0fa6f07ffb1257edafe3ff98cd344f4214832b855930b5d667d0"
+        },
+        {
+          "name": "test_narration_and_directions_are_separate",
+          "line": 12,
+          "ast_sha256": "bda1bcfce83fb0fd6d8e80c45625ad226c471d33bc66540400fa5a4d23230b2f"
+        },
+        {
+          "name": "test_plain_and_bracket_headings",
+          "line": 23,
+          "ast_sha256": "34375081110d0fdd3bcc4de31b1858d97aa92b546a4d187f4fb1df23a31f4faf"
+        },
+        {
+          "name": "test_empty_and_invalid_fail",
+          "line": 27,
+          "ast_sha256": "5105d150e444f48c4a6b93f8cf489a6fb4af4e21da4c4f20f06fa14159f60e3b"
+        },
+        {
+          "name": "test_blank_unused_headings_are_ignored",
+          "line": 32,
+          "ast_sha256": "7cfdaab3fcbcfa3bb03bd8a0721f4a2e608876e4c9e8db2e146236671a973af4"
+        },
+        {
+          "name": "test_large_section",
+          "line": 35,
+          "ast_sha256": "9bcec79d364b49c497a249eb8b4c8be9a160c99bd6abc5f76f0f2dde370ef753"
+        },
+        {
+          "name": "test_flattened_paste",
+          "line": 39,
+          "ast_sha256": "0bc1d05e2e6998c76f318c1329867d6556f012557e9054b0d99116330d147673"
+        },
+        {
+          "name": "test_timed_markdown_and_aliases",
+          "line": 48,
+          "ast_sha256": "fc34efb01d5797e9c826524117ee381e1def85d6b86d87a12acffe971924423d"
+        },
+        {
+          "name": "test_plain_narration_and_repeat_sections",
+          "line": 55,
+          "ast_sha256": "f4813ff013dcc828c143a37cc793b89c2cf10bcdbf8b4efc7ff500d2816e6e8a"
+        },
+        {
+          "name": "test_unknown_bracket_cue_not_spoken",
+          "line": 59,
+          "ast_sha256": "c43a88aa4d85f5d33357a9238fff7caf9666d47a6449adef55ca845d94099fb4"
+        },
+        {
+          "name": "test_markdown_standalone_labels_and_production_cues",
+          "line": 64,
+          "ast_sha256": "534363d178cbcb2d97e4f92c926c00c8f6e60cec923e967a85de8863fc9490f3"
+        },
+        {
+          "name": "test_all_locked_sections_required_before_workflow",
+          "line": 83,
+          "ast_sha256": "6de1163822dfb94ab1977dd0b7524ead76e270e91460365fe6ce8ef1b3968886"
+        },
+        {
+          "name": "test_preamble_and_qualified_narration_never_spoken",
+          "line": 91,
+          "ast_sha256": "64cf65ed08dbbf2798a96469ed4e32df2bd4f30bca0414c200edf085da2ae0c6"
+        },
+        {
+          "name": "test_inline_cues_are_never_spoken",
+          "line": 110,
+          "ast_sha256": "877d6bf2114a5e2a6c4a1caf2fcff8a69c30d2c6c7a1cedd73d5abcbe217d92a"
+        },
+        {
+          "name": "test_labelled_script_block_strips_inline_cues",
+          "line": 117,
+          "ast_sha256": "8e88936d62c483d11ebf1aa48e5a678f61c2f97a074ae4895bcd5c2f551a3679"
+        },
+        {
+          "name": "speak",
+          "line": 125,
+          "ast_sha256": "45463945f428383e93647a71f69b37c9e52147c23788b18963f51a28a684defd"
+        },
+        {
+          "name": "test_unlabeled_cues_and_timestamps_are_not_spoken",
+          "line": 128,
+          "ast_sha256": "7313cab6d4d18d10eb3df9f7db45d5e16dfc6949a5671cf9b4bcd7c5eac2af3c"
+        },
+        {
+          "name": "test_speaker_labels_and_quotes",
+          "line": 132,
+          "ast_sha256": "72154233ae1d9069c1a6e291dd5049f17e0177e27a59de383171404888c1a5fa"
+        },
+        {
+          "name": "test_one_line_animation_label_does_not_swallow_speech",
+          "line": 136,
+          "ast_sha256": "ab9fb001d0740aa63df471a51d3f15d505bc32edeaf82b5c44685c75487fb3ce"
+        },
+        {
+          "name": "test_real_sentences_starting_with_cue_words_are_kept",
+          "line": 139,
+          "ast_sha256": "61c6e080945863cb334a6b08ab5c9c3f47bddcd5d64216d7c732d3974f951060"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/parity.py",
+      "size": 4178,
+      "sha": "faf0522b5f64b0cce2264e92ae0a7c2fcd22731d",
+      "resultSha": "faf0522b5f64b0cce2264e92ae0a7c2fcd22731d",
+      "verified": true,
+      "functions": [
+        {
+          "name": "read",
+          "line": 12,
+          "ast_sha256": "9c3837ef05a3961f6a2ccc561348d6acf97e1ca57e6149ccbf4c85161dd7a959"
+        },
+        {
+          "name": "replay",
+          "line": 15,
+          "ast_sha256": "95c8d31f11e7f44b499e6dbb79a81acefebc47d14e6c5331514ba4fe45d5cc2b"
+        },
+        {
+          "name": "status",
+          "line": 43,
+          "ast_sha256": "78d0a0179eefbee3864f161956b1a4b4d0db3c8002d4c90e7015460bba0119ba"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/replay.py",
+      "size": 7319,
+      "sha": "5ee9a60020a85ed1b0f6d8b83bd53ad77c9d2a82",
+      "resultSha": "5ee9a60020a85ed1b0f6d8b83bd53ad77c9d2a82",
+      "verified": true,
+      "functions": [
+        {
+          "name": "get",
+          "line": 17,
+          "ast_sha256": "2deec09fc3834241b151597f06fb7a6fc182dda9fe966cdcc33ba764aefbca0f"
+        },
+        {
+          "name": "recover",
+          "line": 20,
+          "ast_sha256": "a9afe8a32f278973acbf49422a293263880c7ffdec69d3c4e6f196a908db8257"
+        },
+        {
+          "name": "index",
+          "line": 40,
+          "ast_sha256": "489ae87e3625942d83601826fa65df7b4800aa0b8ab643a13ab2e563d4e6139e"
+        },
+        {
+          "name": "run",
+          "line": 43,
+          "ast_sha256": "7f6f9fdf1ddc3aa76f80ab4a669640e32751e7b819fcea5f09701266838710da"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/rollback.py",
+      "size": 1580,
+      "sha": "77af1c623fc0f936a3283fd7bf8ba699fbe7eae4",
+      "resultSha": "77af1c623fc0f936a3283fd7bf8ba699fbe7eae4",
+      "verified": true,
+      "functions": [
+        {
+          "name": "git",
+          "line": 8,
+          "ast_sha256": "b34b41244971e8c31eab6bbf597fe84eb09ede9fa94da42721cab599f2d44e7b"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/rolling.py",
+      "size": 5953,
+      "sha": "25e59a697dcb83dbdd52aeda23965c59b70d886b",
+      "resultSha": "25e59a697dcb83dbdd52aeda23965c59b70d886b",
+      "verified": true,
+      "functions": [
+        {
+          "name": "fold",
+          "line": 11,
+          "ast_sha256": "f97aead35b74dcbe5bdc9944ebd8b3331b6fa99eb70d44d34c2ef94280085747"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/shadow/__init__.py",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "resultSha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "verified": true,
+      "functions": []
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/shadow/_core/__init__.py",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "resultSha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "verified": true,
+      "functions": []
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/shadow/_core/day3_analytic_replay.py",
+      "size": 6770,
+      "sha": "e48f788a8cc8305774efb2211ddc120243fe8cb5",
+      "resultSha": "e48f788a8cc8305774efb2211ddc120243fe8cb5",
+      "verified": true,
+      "functions": [
+        {
+          "name": "_dc",
+          "line": 21,
+          "ast_sha256": "c868bacc55fa5dfb66193f9133a984398469e7fd724479f8d7d906556114860a"
+        },
+        {
+          "name": "_sources",
+          "line": 37,
+          "ast_sha256": "8f55f1096175d7e04a96fadfd5b6116dee5b86fc54196540e1d4a3428dd4ed61"
+        },
+        {
+          "name": "calculate_fixture_points",
+          "line": 55,
+          "ast_sha256": "072f3452f77c18accfff63848e3265822a64fd2e918ce5f5d3c7da29b14c13a3"
+        },
+        {
+          "name": "calculate_forecast",
+          "line": 114,
+          "ast_sha256": "b9356dd0ee2c846178d561adfc59b8b629e9dc65a7e2fc363b9fb8a376d124be"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/shadow/_core/day3_bps.py",
+      "size": 4275,
+      "sha": "b20276db2f4b6bbb1d4a8691c4691c9b82d08b4d",
+      "resultSha": "b20276db2f4b6bbb1d4a8691c4691c9b82d08b4d",
+      "verified": true,
+      "functions": [
+        {
+          "name": "observed_proxy",
+          "line": 25,
+          "ast_sha256": "86e46b4d27d8e306f782ef429b9fc2121778b91d4a6c2d824e6169294eb7813d"
+        },
+        {
+          "name": "profiles",
+          "line": 41,
+          "ast_sha256": "70fc586e2bd2f2a85aa8f121923ed63c5871713e3f959666c19a870d3fcea784"
+        },
+        {
+          "name": "rate",
+          "line": 70,
+          "ast_sha256": "1f2cd430f6d8c7a93bffc87d7318ceca70e006956ffd53252d47a07a34412bd8"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/shadow/_core/day3_player_forecast.py",
+      "size": 9718,
+      "sha": "22fbca391ad7e22eadd0a9ba83692f3ae302fab8",
+      "resultSha": "22fbca391ad7e22eadd0a9ba83692f3ae302fab8",
+      "verified": true,
+      "functions": [
+        {
+          "name": "build_features",
+          "line": 17,
+          "ast_sha256": "cb3b4569f0d08b9eee546922a55f315f04fa6e5d6eb1311413c87986199e2acf"
+        },
+        {
+          "name": "forecast_from_history",
+          "line": 126,
+          "ast_sha256": "052eb2465137b2be45d173be77290e91b6779818b7ec38c670b7bdc0b0e6dad5"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/shadow/_core/model.py",
+      "size": 1866,
+      "sha": "849a15b248caf783bbcb2b696b86ad767f398a32",
+      "resultSha": "849a15b248caf783bbcb2b696b86ad767f398a32",
+      "verified": true,
+      "functions": [
+        {
+          "name": "calculate_predictions",
+          "line": 1,
+          "ast_sha256": "da4133c87cda834b9ddd39a67849dd773db747dc9663be3f413bbae74f94460a"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/shadow/_core/original_shared_return_replay.py",
+      "size": 7156,
+      "sha": "14869ea7fe1ba60f54655935dc8bbfe9931d6e1d",
+      "resultSha": "14869ea7fe1ba60f54655935dc8bbfe9931d6e1d",
+      "verified": true,
+      "functions": [
+        {
+          "name": "_kernel",
+          "line": 26,
+          "ast_sha256": "fffb11de64dc24d3ef3ec593053712a75b4c442dc8b23e8b5ff24c746f1561a7"
+        },
+        {
+          "name": "support_independent",
+          "line": 47,
+          "ast_sha256": "55a71657891f3c4d8f5de7ca40bca5792d046ee10ffc5f75d6345186a00c8d27"
+        },
+        {
+          "name": "calculate_returns",
+          "line": 55,
+          "ast_sha256": "5e611eb35d0d193c34aebe3745d79451461be15078c584bfc6ff1817dc2605ca"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/shadow/_core/source.py",
+      "size": 353,
+      "sha": "4af569c4370043983cd3576b031f589429815200",
+      "resultSha": "4af569c4370043983cd3576b031f589429815200",
+      "verified": true,
+      "functions": [
+        {
+          "name": "source_text",
+          "line": 4,
+          "ast_sha256": "b4281538174e50b53082a6c57c8635b850dd66afa8d5f710634805661bbe8f49"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/shadow/metrics.py",
+      "size": 8292,
+      "sha": "3c4b14b476ddbea27b588328fb55942ede18de07",
+      "resultSha": "3c4b14b476ddbea27b588328fb55942ede18de07",
+      "verified": true,
+      "functions": [
+        {
+          "name": "calculate",
+          "line": 29,
+          "ast_sha256": "67317a32e3ab4d766222fcfdbdc9f908df43f22a1f6ac83ef126193f108641e2"
+        },
+        {
+          "name": "_check",
+          "line": 37,
+          "ast_sha256": "27b60a2a0492e97b599edef80d7ac6973ca30f8b4b785638fc9d99e7e9a7999c"
+        },
+        {
+          "name": "_freeze",
+          "line": 46,
+          "ast_sha256": "eb194787c663bc21f31b49ee31142eef66b495561ec553f818dfcf64117ead73"
+        },
+        {
+          "name": "open_bank",
+          "line": 149,
+          "ast_sha256": "e546d144929a38184243d8869c6fe44e09fd2ef9abe825a9ad8389795f5a9a67"
+        },
+        {
+          "name": "__init__",
+          "line": 56,
+          "ast_sha256": "cb588ea5bc089c527c7e7761a9b94f12f3840cbc1f192532694dd65d8a5511a7"
+        },
+        {
+          "name": "player",
+          "line": 137,
+          "ast_sha256": "e14cdf2ac78ecaf37832b5e3bdab1abf80d47465597b17043b42b9aa653310c7"
+        },
+        {
+          "name": "team",
+          "line": 140,
+          "ast_sha256": "ac4f508c1d9037865147e094a3e8316624dd414a2dab6c888062254491dbd018"
+        },
+        {
+          "name": "horizon",
+          "line": 145,
+          "ast_sha256": "33e281a83cd6e4b429185964aff3ac5421b518312d9a4a47f40b5d0ad3fad7aa"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/test_manual_scenario.py",
+      "size": 3317,
+      "sha": "217fcd447db77bfc65a32c05b9153af0004d503d",
+      "resultSha": "217fcd447db77bfc65a32c05b9153af0004d503d",
+      "verified": true,
+      "functions": [
+        {
+          "name": "setUpClass",
+          "line": 25,
+          "ast_sha256": "e8dbf2c680494809c0b5abbb4177c4dc7b7bdd5c438c396d07f32055f14d5d77"
+        },
+        {
+          "name": "test_default_unchanged_and_explicit_zero",
+          "line": 28,
+          "ast_sha256": "8277175e3de3a44c5afef8e1a2b5cb2e87ad1c79855ac6a66a2b41438728b785"
+        },
+        {
+          "name": "test_manual_reuses_exact_canonical_fixture_math",
+          "line": 38,
+          "ast_sha256": "303ab8bdc52b14a793c1af249c9a0b3c54373b76970f788fe5c1de303d40684e"
+        },
+        {
+          "name": "test_invalid_manual_input_is_not_silently_clamped",
+          "line": 47,
+          "ast_sha256": "dd3b99c73c6aac86696e0b0f48418934d59e9c430db748dfb4f7ce06e16d3c9e"
+        },
+        {
+          "name": "test_blank_double_and_pending",
+          "line": 52,
+          "ast_sha256": "c3f3b42f93dd6f04669b08f987e93bc82b20530ac8066d28d524faab1d80f092"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/validate.py",
+      "size": 5767,
+      "sha": "f6db530b008f1c0733bf7dd17a7e95d8bba39cf5",
+      "resultSha": "f6db530b008f1c0733bf7dd17a7e95d8bba39cf5",
+      "verified": true,
+      "functions": [
+        {
+          "name": "plain",
+          "line": 18,
+          "ast_sha256": "0db5cd55cb46b2940611c429184f19003e63438d2233d96011eead1ece41e915"
+        },
+        {
+          "name": "setUpClass",
+          "line": 23,
+          "ast_sha256": "c2f38a431694469e4854582ee76aa6c9b86d3cecbdd0a62b40a6cac636d9afde"
+        },
+        {
+          "name": "test_edition",
+          "line": 26,
+          "ast_sha256": "ffd0fa657fe94676d52112efac543a82c492ecd7530f38545877e3b10d507e78"
+        },
+        {
+          "name": "test_bad_history",
+          "line": 33,
+          "ast_sha256": "181a1c9d62c5bdc862b9dac472b4cdf4fed4fc83b1c58e5bcf861467f678a5f7"
+        },
+        {
+          "name": "test_unavailable",
+          "line": 40,
+          "ast_sha256": "2afed6d4fb8249552680ccd4c2ea6737c27cb29b6ceff58fcaeeb819d4c23765"
+        },
+        {
+          "name": "test_blank_double_pending",
+          "line": 51,
+          "ast_sha256": "c732a0694794c7f48a7d4b42a9b91a8cbc2a28999f474d850928d2827f1f7f2d"
+        },
+        {
+          "name": "test_full_edition",
+          "line": 68,
+          "ast_sha256": "e3b2a07456fa2949ba7e943b0a4be8a8e7d91d2be985e5557a42687e5c0d0970"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "research/v6/validate_shadow.py",
+      "size": 4529,
+      "sha": "cc768dc2bdda7382087e104a6545f2f28fba6078",
+      "resultSha": "cc768dc2bdda7382087e104a6545f2f28fba6078",
+      "verified": true,
+      "functions": [
+        {
+          "name": "read",
+          "line": 15,
+          "ast_sha256": "482c0a24d80248fbe56854013839f18cf0c1b8eb4dc7aff35c7e2707a43c42cf"
+        },
+        {
+          "name": "setUpClass",
+          "line": 22,
+          "ast_sha256": "b1cec62b2acae8a00ddcd30d6a58ae00365913400d2c3f3589ee72515267618a"
+        },
+        {
+          "name": "test_archive",
+          "line": 25,
+          "ast_sha256": "c1612087419f04c36ce241275e78f5196dede7f16f03dfc5f99003e413318912"
+        },
+        {
+          "name": "test_isolation",
+          "line": 38,
+          "ast_sha256": "5c5a5d94d40afc39a43734865316c71bf21624592ba59e13e3400e9972eeb27c"
+        },
+        {
+          "name": "test_invalid_edition",
+          "line": 42,
+          "ast_sha256": "530eddee7583437c883976451cb3be11c99753401fd32301efe70c32313f13da"
+        },
+        {
+          "name": "test_semantics",
+          "line": 48,
+          "ast_sha256": "20a99855314edd6ab4092a3c1a2e8af8dec0968195f10ffe0bb20d5af2a76564"
+        },
+        {
+          "name": "test_rows",
+          "line": 66,
+          "ast_sha256": "1154fd295351a435e563e3e7fdf3a93c93b95e85e6c65b8dcfee4668f5b0b54f"
+        },
+        {
+          "name": "test_rules",
+          "line": 88,
+          "ast_sha256": "ac323f607fe24db9ef760e0a5b95a8d104d0a6ea780221f354558381757f0d64"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "vortex_math/__init__.py",
+      "size": 108,
+      "sha": "8cb6840c721d83eb53503d2a7ff4a9e1aa3af711",
+      "resultSha": "8cb6840c721d83eb53503d2a7ff4a9e1aa3af711",
+      "verified": true,
+      "functions": []
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "vortex_math/_core/__init__.py",
+      "size": 0,
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "resultSha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "verified": true,
+      "functions": []
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "vortex_math/_core/day3_news_context.py",
+      "size": 1424,
+      "sha": "3588b885ba83a817fdb28bd6617dc9b4e9f89a78",
+      "resultSha": "3588b885ba83a817fdb28bd6617dc9b4e9f89a78",
+      "verified": true,
+      "functions": [
+        {
+          "name": "effect",
+          "line": 9,
+          "ast_sha256": "c8b55626fcba6faba4d225212c9ceb88ef3cf95949ba0f042df9d7ddcf4d8623"
+        },
+        {
+          "name": "project",
+          "line": 22,
+          "ast_sha256": "30c71c8c1278fa7a43aea301a3652c762a066f85e698b4cfa6ac66ca708cf588"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "vortex_math/_core/day3_team_forecast.py",
+      "size": 5803,
+      "sha": "0910064e4df3c1271ae75a1d19fc953dd8db46e8",
+      "resultSha": "0910064e4df3c1271ae75a1d19fc953dd8db46e8",
+      "verified": true,
+      "functions": [
+        {
+          "name": "calculate_team_forecasts",
+          "line": 11,
+          "ast_sha256": "2413e7e6ab259bee074ba06049fd5e53dd44669c7e19b70fcedcc7930b9a89c0"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "vortex_math/_core/day3_team_goal_components.py",
+      "size": 2331,
+      "sha": "118870af2452cb3b4a83d4eb7b7c64426e37b411",
+      "resultSha": "118870af2452cb3b4a83d4eb7b7c64426e37b411",
+      "verified": true,
+      "functions": [
+        {
+          "name": "number",
+          "line": 10,
+          "ast_sha256": "f40fea1059360be931d2fb98d08149a81141d60ee432bf48b37d2dd8dbbaf7fa"
+        },
+        {
+          "name": "team_uncertainty",
+          "line": 16,
+          "ast_sha256": "b097a8f9858a6f727a21ec27a97b12d03afd167db6991d37a40d30f9fa28cd65"
+        },
+        {
+          "name": "project",
+          "line": 30,
+          "ast_sha256": "3007183dff491e8b146d5e16d98c93d7c58e5a669af35aa9f44cc1dd6a21ef3e"
+        },
+        {
+          "name": "x",
+          "line": 34,
+          "ast_sha256": "76e5bda33f5a124a7f657eb06dae5d00ed6f61ea58322859986ca998919f984f"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "vortex_math/_core/day3_team_odds.py",
+      "size": 1856,
+      "sha": "3efea6c3dcc3aa86419922690dc866b189060b60",
+      "resultSha": "3efea6c3dcc3aa86419922690dc866b189060b60",
+      "verified": true,
+      "functions": [
+        {
+          "name": "_marginal",
+          "line": 8,
+          "ast_sha256": "e8a56ec6fe1b0db32f43ed71732ec232de3735aba1bee6acf7e06e8a32b32054"
+        },
+        {
+          "name": "project",
+          "line": 19,
+          "ast_sha256": "5eec000258f6e745ad847061c0eab30b9362d65da8830d08f93b57eb3be06de9"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "vortex_math/_core/day3_team_prior.py",
+      "size": 27023,
+      "sha": "01adc51861eeaf5fa036cc372f4062d3d6e0d417",
+      "resultSha": "01adc51861eeaf5fa036cc372f4062d3d6e0d417",
+      "verified": true,
+      "functions": [
+        {
+          "name": "_vx_norm_team_name",
+          "line": 10,
+          "ast_sha256": "cf35ba7f05a6f3865030546d245df27b0bdb31c94e42b5ea146569154757e32c"
+        },
+        {
+          "name": "roster_context",
+          "line": 32,
+          "ast_sha256": "4e511228356a59fec471905e04a71ee28b27f3d114468ce83350f2cadc264372"
+        },
+        {
+          "name": "_vx_red_context_weight",
+          "line": 63,
+          "ast_sha256": "652969279efa4c7986d8154e71ecccfbd961cd511f66a9fb0c9d8a9d14d0c23e"
+        },
+        {
+          "name": "_vx_time_decay_weight",
+          "line": 70,
+          "ast_sha256": "515d1cc846a0a8a3b6e3b9cd1256b8580006213fab3c2b0fe80f52199cffb802"
+        },
+        {
+          "name": "_vx_weighted_mean",
+          "line": 85,
+          "ast_sha256": "aefe659c0eb2a048d5fdc3c0fd948ebdba57002a20de3cea886fcadcf415d6fe"
+        },
+        {
+          "name": "_vx_shrink",
+          "line": 93,
+          "ast_sha256": "6439d290c55620451676fb7c50dbe9da61c415d76a2f7f09ce476f18cf568b29"
+        },
+        {
+          "name": "_vx_bool",
+          "line": 99,
+          "ast_sha256": "2cc05550284766abf1467e6fcd64e890824cd8e363dc5b089dcbb42b94325985"
+        },
+        {
+          "name": "_vx_safe_ratio",
+          "line": 111,
+          "ast_sha256": "a92b81020c0f47c96305a29a7275ffa53b18b331225a41d4ba06b72fcaffd185"
+        },
+        {
+          "name": "compute",
+          "line": 114,
+          "ast_sha256": "65b601f305f5577392723813f5aaa31446c33ce47243896e1d89d1c435df510b"
+        },
+        {
+          "name": "_vx_build_prior",
+          "line": 168,
+          "ast_sha256": "9e056558f66687545892ba95aaad1350741dd066729470f68a2b5583ba1ab48c"
+        },
+        {
+          "name": "_vx_build_current_signals",
+          "line": 330,
+          "ast_sha256": "9e68aa7d760cf969198b7673540c18982ec2c609ac92b6f883a842890e33e43b"
+        },
+        {
+          "name": "_league_mean",
+          "line": 382,
+          "ast_sha256": "2dbb80d68d4ddb89e821353a7be25fcf7cdb5e3055725ece61edb9bb89135edd"
+        },
+        {
+          "name": "_row_adjusted",
+          "line": 397,
+          "ast_sha256": "6d45d5964477ca4522b5c2bafd4ab1d5fae0b23ec365041de160bcdb0e78fd33"
+        },
+        {
+          "name": "_signal_subset",
+          "line": 417,
+          "ast_sha256": "83137e72783584aa7c9932e95dbbc91935290761241469c88a50875f30119377"
+        },
+        {
+          "name": "_recenter",
+          "line": 236,
+          "ast_sha256": "9f669f6687ea3eb6276a47fdd1b0ae5b02e1446d0f901e94be796a38848acb26"
+        },
+        {
+          "name": "_geom",
+          "line": 450,
+          "ast_sha256": "ecc8bffc5ef6fdfdac028e23abf4f620fd4a7e9a6230900a048035de89f9e093"
+        },
+        {
+          "name": "_venue_signal",
+          "line": 486,
+          "ast_sha256": "bfed9cf2f764fa29ca6666e0d2c42324683fe3a98fc0278711fa1dac7961a358"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "vortex_math/_core/fpl_scoring.py",
+      "size": 6679,
+      "sha": "03adb3af7d3bfc61b6649ca40f7803ba7123a750",
+      "resultSha": "03adb3af7d3bfc61b6649ca40f7803ba7123a750",
+      "verified": true,
+      "functions": [
+        {
+          "name": "score_fixture",
+          "line": 42,
+          "ast_sha256": "1be6cda0765d8189061d17b4b1c73d590d8488a92f3ac577500ded755ebff160"
+        },
+        {
+          "name": "transfer_hit_points",
+          "line": 81,
+          "ast_sha256": "d4fd4c09760d845b479d4946e2ad66dd3205a974f2d340daa3b4921a108db95e"
+        },
+        {
+          "name": "_validate_chip",
+          "line": 94,
+          "ast_sha256": "d41df709c7cf8ce5871cc2f236ef8c4d07e1dd1ca58d104eec002584af675dee"
+        },
+        {
+          "name": "score_manager_picks",
+          "line": 101,
+          "ast_sha256": "af1be7e9dfe4e4b61f60937dccd14b7a9ec76dc751cfdb521ed53d5e580a340a"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "vortex_math/_core/player.py",
+      "size": 6154,
+      "sha": "138223bd87c7810d6e4754d43dd5ca970c8b57a5",
+      "resultSha": "138223bd87c7810d6e4754d43dd5ca970c8b57a5",
+      "verified": true,
+      "functions": [
+        {
+          "name": "_f",
+          "line": 5,
+          "ast_sha256": "064e98f28d31755fe94a36e1e8f06096121c1821cc3c32ca0361260a47b58350"
+        },
+        {
+          "name": "xmins_estimate",
+          "line": 12,
+          "ast_sha256": "e69e97e157aedaffe3b61169f1bd384f99dbf3a0cddd7383c35b807ab3595401"
+        },
+        {
+          "name": "_clamp",
+          "line": 39,
+          "ast_sha256": "251a1fd9472afcf79d4fb544aa370f2d55ba18ee542fc17cea440148f20a1e40"
+        },
+        {
+          "name": "_rate90",
+          "line": 43,
+          "ast_sha256": "f23f09b152e2f5c81b1b083b9ce74596ce7c2d8ac544f914c50704dc0e74107e"
+        },
+        {
+          "name": "_appearance_components",
+          "line": 64,
+          "ast_sha256": "8f0493e2157c32190743f95912df874e46ac18518035a8965b8bc3c3bd6de80c"
+        },
+        {
+          "name": "fixture_projection",
+          "line": 76,
+          "ast_sha256": "758e25bab94c7089be0e49c1c80d1c25013e529691e601d856d5bf74e1f69d52"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "vortex_math/_core/point_in_time.py",
+      "size": 358,
+      "sha": "f92de979fe16f057bc7f9229a0e8d36ffe4207df",
+      "resultSha": "f92de979fe16f057bc7f9229a0e8d36ffe4207df",
+      "verified": true,
+      "functions": [
+        {
+          "name": "instant",
+          "line": 7,
+          "ast_sha256": "5011bfcc49443b278de13c1adb91343664371fa6033b895df4e6a5fdabb44e8c"
+        }
+      ]
+    },
+    {
+      "repo": "MY-FPL-DATA",
+      "name": "MY-FPL-DATA",
+      "ref": "623968b414d8d4fb55b7642b74cefe283cecee3a",
+      "path": "vortex_math/metrics.py",
+      "size": 13309,
+      "sha": "6cbabfd43077321eabb4fb0dce14748dcaa200f2",
+      "resultSha": "6cbabfd43077321eabb4fb0dce14748dcaa200f2",
+      "verified": true,
+      "functions": [
+        {
+          "name": "_rates",
+          "line": 23,
+          "ast_sha256": "422cdd033a0eac0663d7fa2eb93d5dfd31e1b7229bcfd1c88c087a5a8915bd0f"
+        },
+        {
+          "name": "_manual_minutes",
+          "line": 30,
+          "ast_sha256": "81f66e9252b0122b59e570fc52683613f1d3e2d5d33f501b56173dc839bc1082"
+        },
+        {
+          "name": "calculate",
+          "line": 38,
+          "ast_sha256": "1c5cac00b249684a7a8142543c35885d0b5e11d6be01febf87c9607b2cf52bf8"
+        },
+        {
+          "name": "_read",
+          "line": 72,
+          "ast_sha256": "e5addc43c9d123a75162160fe72580e1f064bcf3a9e373720d36d12fc746fc36"
+        },
+        {
+          "name": "_team",
+          "line": 81,
+          "ast_sha256": "ff20f6b8bc6d3e892269c3532f7cee9e43be002228e46c7ab7d5192186bd0560"
+        },
+        {
+          "name": "observation",
+          "line": 97,
+          "ast_sha256": "2b993131762fdc50de4bc491d37e6f0b2f96c731e5a24d7c40640ea7f96b51f9"
+        },
+        {
+          "name": "_open_bank",
+          "line": 180,
+          "ast_sha256": "d2a2cfa6ca71f394b0e17ae62cd5c2141a30ada3e30d89943275251b15911c47"
+        },
+        {
+          "name": "open_bank",
+          "line": 206,
+          "ast_sha256": "b62ac595855e65ea0a7a53f9ff38d9e2768603490fe7d9db5b804341016bdc47"
+        },
+        {
+          "name": "open_planning_bank",
+          "line": 218,
+          "ast_sha256": "50706b712d7dc2287d4ec640f64b18810ecc8add1cb5c2f7c3dfacfdad399581"
+        },
+        {
+          "name": "__init__",
+          "line": 107,
+          "ast_sha256": "1467c95c5750a983a42b4ae2d6222e97c3b2fb07f8a6cadbf1cdb4b53bc54c83"
+        },
+        {
+          "name": "team",
+          "line": 145,
+          "ast_sha256": "778c0734bd6eb0a00b76d322a4a00692c8133c4a2acd80991074c0a7f89d1244"
+        },
+        {
+          "name": "player",
+          "line": 150,
+          "ast_sha256": "b5d4f0fc1ce065d26b2ea0ed5781dfbd099e12d7354dc4425183ca5afeff8c93"
+        },
+        {
+          "name": "horizon",
+          "line": 167,
+          "ast_sha256": "65664b64be499b00c9bf12bb1c6f8888ce6112101c904f5ff4f96b5ed54a65ac"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "FPL_VORTEX_9_1_0.py",
+      "size": 956582,
+      "sha": "be78283a6b0eb43e2585496ecde7bd7ce9a7675a",
+      "resultSha": "be78283a6b0eb43e2585496ecde7bd7ce9a7675a",
+      "verified": true,
+      "functions": [
+        {
+          "name": "_disk_cache_path",
+          "line": 84,
+          "ast_sha256": "4e4d383e1725d297a4b9857ad0b29aaf7f3dcab2c8c163a0d90aa084bc1b8122"
+        },
+        {
+          "name": "_disk_cache_load",
+          "line": 88,
+          "ast_sha256": "1cf0bd90d05b986d48e72162f2ddf8ff9eaf2e2ba4ac71b44e93de834766f289"
+        },
+        {
+          "name": "_disk_cache_save",
+          "line": 95,
+          "ast_sha256": "e1e83319a414167895bc17e2761c40297255aca4faba741c421aa4e5f61ba405"
+        },
+        {
+          "name": "_sync_fetch_json",
+          "line": 121,
+          "ast_sha256": "2979300dd2f06569e902b8382a90437f1f7994794c6f3999c98c2439e3545eff"
+        },
+        {
+          "name": "_cached_fpl_fetch",
+          "line": 131,
+          "ast_sha256": "b5402bd4a8428bd0788dd1893110d3a1add44e7e50e02e647bf71cde752f1927"
+        },
+        {
+          "name": "fpl_get",
+          "line": 158,
+          "ast_sha256": "537bff04f3797fddb23db163e314dbed5306ac1d3fb31f498ca99f4cc05faee2"
+        },
+        {
+          "name": "bootstrap",
+          "line": 169,
+          "ast_sha256": "a8255ee16c5b6ab935d943b23c0aa48800a72308940c835ab72bdb39e3c6c3d2"
+        },
+        {
+          "name": "fixtures",
+          "line": 172,
+          "ast_sha256": "a07d270b63926ae5b6a6adf76d87ea2b8d529f995f7eddc566b87ecf6903af31"
+        },
+        {
+          "name": "element_summary",
+          "line": 175,
+          "ast_sha256": "3ad995d5f7ec278c486ef804cea35ac8ad79c76f0b61c42db0733541c71b2e72"
+        },
+        {
+          "name": "manager_entry",
+          "line": 178,
+          "ast_sha256": "727c88c35a48bf6ee83f0eb5abfff863580b774e70c32d5f7505fe8dde434084"
+        },
+        {
+          "name": "manager_picks",
+          "line": 181,
+          "ast_sha256": "aa94237b855aa48ca6ea59171d095e36048c2a2328b65607f3c18e9d109b16b4"
+        },
+        {
+          "name": "manager_history",
+          "line": 184,
+          "ast_sha256": "9ae581459b0132629a6837e93c7a30f08395e8e78364a2bc71c5beca130222e7"
+        },
+        {
+          "name": "manager_transfers",
+          "line": 187,
+          "ast_sha256": "e52908c4b7391fb29b69607586319ffb42be8082c94adf46cf90ac70deb90cfc"
+        },
+        {
+          "name": "live_event",
+          "line": 190,
+          "ast_sha256": "13e0cd7641946b80237b4ddd879db1f176faef8a5a7674b3db6b642172d13fb0"
+        },
+        {
+          "name": "set_piece_notes",
+          "line": 193,
+          "ast_sha256": "7c6ca949a3af4502eeb0b65459c4b66df51d94e838d8ecc5728f4ae5893e17a6"
+        },
+        {
+          "name": "maps",
+          "line": 197,
+          "ast_sha256": "b1783c1f5f80ca90c8fb93e16f7b92f1540bf3be13ac4d8e501b05f04bac0955"
+        },
+        {
+          "name": "current_or_next_gw",
+          "line": 203,
+          "ast_sha256": "dcdad037154bb3fb060ac3fa0a330b008f94a09602255327c2af4d4c981b0501"
+        },
+        {
+          "name": "next_planning_gw",
+          "line": 213,
+          "ast_sha256": "ed20519a8834f6a8c9aabde5e583ef33c9a616b97b72f9487d0feb163296d743"
+        },
+        {
+          "name": "current_deadline",
+          "line": 237,
+          "ast_sha256": "d8b7e408be3c7fd1486ab9d26ec5b7bfca843d3bb596c1e02fa6024a4da9961d"
+        },
+        {
+          "name": "price_pressure",
+          "line": 245,
+          "ast_sha256": "3bdfdb53430161d3de613e711d21de33b5f9bb097d6c4575fdffa55b08753036"
+        },
+        {
+          "name": "player_verdict",
+          "line": 266,
+          "ast_sha256": "11bd3b63f02ffe88627068161b9660827d1093fd068ffd5e01b72766f0b97564"
+        },
+        {
+          "name": "fixture_index",
+          "line": 283,
+          "ast_sha256": "47436c6a017896fa8b514a34bf3086e8ef74c8a8c01e664c89cce4983be62f42"
+        },
+        {
+          "name": "player_asset_candidates",
+          "line": 287,
+          "ast_sha256": "2209011abaae7e35c6be058a022b0a53a5302b31d45283bc8bbf98c42ed8179b"
+        },
+        {
+          "name": "badge_candidates",
+          "line": 307,
+          "ast_sha256": "4da0f54289aa0c0fc0b254f2344f8560efdf3f88bf70e4a333f14bb6da46e896"
+        },
+        {
+          "name": "summaries",
+          "line": 320,
+          "ast_sha256": "37cb555bdc3e176e649adbbd9763ceb2e445c99116b8d9dc092369b2793150f7"
+        },
+        {
+          "name": "build_pool",
+          "line": 331,
+          "ast_sha256": "9e2f259acb1c4aa7ca28fab5bb85f09370bab280dfdd2981f06e3d2c18fe42cd"
+        },
+        {
+          "name": "valid_squad",
+          "line": 389,
+          "ast_sha256": "1ca9a862c77f9a95b5651cad2617a7db33ba14b00ccd76cf61d0f5a768ccfa37"
+        },
+        {
+          "name": "lineup_for_week",
+          "line": 397,
+          "ast_sha256": "18a3888f11d62aae879a2a62d27860989686e3db281d4b86e42e5b237bcd6f15"
+        },
+        {
+          "name": "shortlist",
+          "line": 435,
+          "ast_sha256": "67236f8b3445ca7041dae5816f451553f1832546aeed4271d57e17054d5c31b9"
+        },
+        {
+          "name": "_portable_week_score",
+          "line": 452,
+          "ast_sha256": "f0f86a096022d30964efd6f93948e1838f020244240ad0aa02964ec4250b8584"
+        },
+        {
+          "name": "_portable_objective",
+          "line": 480,
+          "ast_sha256": "609755321375c6d0d673a0cccb13365bdf31337d88939928e866343b913d13dd"
+        },
+        {
+          "name": "_team_limit_ok",
+          "line": 492,
+          "ast_sha256": "68a592a4902be84a5a1de8e8a171698bb08ee4d4223b6ee69c35dd15b96faa72"
+        },
+        {
+          "name": "solve_multigw",
+          "line": 496,
+          "ast_sha256": "00aa4786ac2870b8aa8f892894cc8ed57fa17cf66274488025a172a6427ca2c0"
+        },
+        {
+          "name": "robustness",
+          "line": 630,
+          "ast_sha256": "24851869dfa46d2d9f88c7f1b69f32ec6da2e79d6bb1c7623f2d947730a824c0"
+        },
+        {
+          "name": "transfer_plan",
+          "line": 640,
+          "ast_sha256": "d8a90c4af74de1577d351b08f15604daf5fa5f2a6e4c436942fe5a3b6721c08b"
+        },
+        {
+          "name": "_planner_player_view",
+          "line": 746,
+          "ast_sha256": "2393cda621d0f87f29288bc9e083352959157f7a33da8369c34cdbec8e035594"
+        },
+        {
+          "name": "_planner_valid_xi",
+          "line": 755,
+          "ast_sha256": "e5cd1ac21336f4305d78b4c5948602e5f295453b6419594f470f841292c98db5"
+        },
+        {
+          "name": "_planner_path",
+          "line": 760,
+          "ast_sha256": "f1f5746070011c5ac46784633726b543be0b53716f7638ffc35e78f711f06e6c"
+        },
+        {
+          "name": "apply_recent_minutes",
+          "line": 797,
+          "ast_sha256": "f098cf02a6c84f0fc6d81d36ed01ce8424ad040a899813111c490ead0030118f"
+        },
+        {
+          "name": "planner_source_pool",
+          "line": 808,
+          "ast_sha256": "7ede18502737a9e44cb282c4e7a2cd4a9f17cfb5ea7e4062175d03e411863319"
+        },
+        {
+          "name": "planner_paths",
+          "line": 827,
+          "ast_sha256": "926d26dffe1dafa3c6af6115899dcf8f95256bcd441fa93ba6fcfc78eaf78c6e"
+        },
+        {
+          "name": "_chip_half",
+          "line": 885,
+          "ast_sha256": "e4677d80a7c4b819356a14865dd67f5dd85249e0f747d73840cd5ecc596cd197"
+        },
+        {
+          "name": "chip_roadmap",
+          "line": 889,
+          "ast_sha256": "e94b9b552475e26687171b29bc60b62c2afe647a07fbb6b2005b8d4c06dec49c"
+        },
+        {
+          "name": "chip_lab",
+          "line": 925,
+          "ast_sha256": "35d284cf78fdb18a6ad9c419bd74c56a2cc6d46f379a4306722c4fd5bedda1d0"
+        },
+        {
+          "name": "_strategy_start_prob",
+          "line": 967,
+          "ast_sha256": "81b98c89803f34c792998a97bbf53103e21bf923e55131d0bbe1ed4f631d2602"
+        },
+        {
+          "name": "_strategy_week_metrics",
+          "line": 973,
+          "ast_sha256": "126b5201eb31accc33779cc76d3a5b2303495b6546b97d84abf2fb934d471bc8"
+        },
+        {
+          "name": "_strategy_value",
+          "line": 986,
+          "ast_sha256": "33bfaa27330b541ae9e065e50774b204d080c675b466a0705f4630cc3089e8c0"
+        },
+        {
+          "name": "_strategy_lineup",
+          "line": 990,
+          "ast_sha256": "335c4842037570e721c6cb82c5442938a83751af78638ca54e99de68bf68c817"
+        },
+        {
+          "name": "_strategy_correlation",
+          "line": 1043,
+          "ast_sha256": "276f79b4d79386515a231de5418bd27309d8db831e8ac4a2d17255c1e93d8004"
+        },
+        {
+          "name": "_strategy_objective",
+          "line": 1050,
+          "ast_sha256": "2d6fdfd54bda58c7376129857963a97a612cbdb289df756ed3c9300f7dc50604"
+        },
+        {
+          "name": "_strategy_fixture5",
+          "line": 1076,
+          "ast_sha256": "9c0daca1e39df4547874493eff2a9dadbd98a72be19544b44aeac303bb010076"
+        },
+        {
+          "name": "_strategy_enrich",
+          "line": 1091,
+          "ast_sha256": "32f057be85c3a8678759b44a1cfe60a8079f66f1785e6e7d7778e9c9933a4ff5"
+        },
+        {
+          "name": "_strategy_validate",
+          "line": 1118,
+          "ast_sha256": "17dea9aba9318de5a25814edc91f46df25a4466ba951c03cd9aae72efa6816fe"
+        },
+        {
+          "name": "_strategy_improve",
+          "line": 1130,
+          "ast_sha256": "81fa6cc1092ef0c55e0f9aef752648bbb04bb8f3741079ad3f0b92140a8ebc52"
+        },
+        {
+          "name": "_strategy_simulate",
+          "line": 1162,
+          "ast_sha256": "52130ee4f65d5fb3c287a412b2e2bc85f2f8d9325bac6e709b42cef805290420"
+        },
+        {
+          "name": "_strategy_analyse",
+          "line": 1167,
+          "ast_sha256": "b5f36676808b29e37776901ff742bb6d545d108280457eab7decd793f13364f1"
+        },
+        {
+          "name": "chip_strategy",
+          "line": 1207,
+          "ast_sha256": "00a24e55cf03ad604f87eef96c835215ad025e071a7e833bd88e624781fa064d"
+        },
+        {
+          "name": "chip_strategy_recalc",
+          "line": 1223,
+          "ast_sha256": "1b29a09337dd562caffbfd4600d3bb26adbb6c0dd9fa362fe18e63b259538278"
+        },
+        {
+          "name": "chip_candidates",
+          "line": 1232,
+          "ast_sha256": "581bd8c948d08d4716ec23a5bea9f9b46c81ad0f7a0d4845caa80378db297f98"
+        },
+        {
+          "name": "_req",
+          "line": 1249,
+          "ast_sha256": "8ae6cfb2ea525a9cdf873b260c7141671840d3e0df3609a6b8ea16791c71af67"
+        },
+        {
+          "name": "root",
+          "line": 1253,
+          "ast_sha256": "46e45283225aa6430485f7f9cc2cf0ff07aba8d2de65a8d9c408240b44aa3343"
+        },
+        {
+          "name": "health",
+          "line": 1256,
+          "ast_sha256": "8f8f46c265fc8be2285e5d021884f9668066fa7702afb901a9ce6e48b4b3321d"
+        },
+        {
+          "name": "catalog",
+          "line": 1259,
+          "ast_sha256": "ef0ff0d1a8bdcf7f8f34f84de0a22a9b57d65a5b32647e91faf8f32d3f0db626"
+        },
+        {
+          "name": "player_database",
+          "line": 1292,
+          "ast_sha256": "de04db872066a92b8c67dffb847bc7f019c203960ee2e96ff8b1bde3256e644e"
+        },
+        {
+          "name": "stat_number",
+          "line": 1300,
+          "ast_sha256": "5be6bc9641c1443eb17c732a801d14f6395ccac9380d4016be496cab33852d29"
+        },
+        {
+          "name": "dc_actions",
+          "line": 1308,
+          "ast_sha256": "84336e5323b21b91adc4cec9fbc58081e3e6024fb9673a95f778194f80d10a7c"
+        },
+        {
+          "name": "event_actuals",
+          "line": 1317,
+          "ast_sha256": "81874665717891d612cd22dc6c45241f64195d143b5b01c517fb14434cdd5752"
+        },
+        {
+          "name": "season_player_actuals",
+          "line": 1359,
+          "ast_sha256": "885d371dac2cf2ed8038859ab0b53549b8fed67580a3fce3cdae7603996dc984"
+        },
+        {
+          "name": "enrich_actuals",
+          "line": 1392,
+          "ast_sha256": "af4108865119014fe1930b190cf33f628dcef641c8c7aa091ee02c7a86a60c83"
+        },
+        {
+          "name": "player_insights",
+          "line": 1433,
+          "ast_sha256": "d8a279b071217a52342b8a01c02ca030f51a05a822d0c1f5455626ab36c24754"
+        },
+        {
+          "name": "player_stats_database",
+          "line": 1485,
+          "ast_sha256": "2d20399e712138e04113cd4debb0a6c2a42aba67d4c60835c9eb4e338557b0f7"
+        },
+        {
+          "name": "manual_plan_profile",
+          "line": 1571,
+          "ast_sha256": "6608599bb0a499b4560a8057f8453bbdfa68fbfb6c8e03e9756b514a42456248"
+        },
+        {
+          "name": "player_detail",
+          "line": 1613,
+          "ast_sha256": "09fb78613b25c73dd1d54f94104feb099c856a6214699358d8a931232fc37883"
+        },
+        {
+          "name": "squad",
+          "line": 1620,
+          "ast_sha256": "dbd7277d18f91ed6b5db7ec7580805093debc360fcf98da338325324f75cde1a"
+        },
+        {
+          "name": "_latest_public_picks",
+          "line": 1639,
+          "ast_sha256": "9ed095ec6e503e57cbf1492df4038a3cab09e0f9b16b32c504b3c957a08a0acb"
+        },
+        {
+          "name": "_players_from_picks",
+          "line": 1649,
+          "ast_sha256": "c0e5005d7809b1cc19da7881ed365cb5604f1b01ac1412a09521b5a416b6ae06"
+        },
+        {
+          "name": "manager_sync",
+          "line": 1665,
+          "ast_sha256": "37d26bae8498e5c453c0a178bc315a8f44a1ccc833b520734db9b5f435da085f"
+        },
+        {
+          "name": "manager_planner",
+          "line": 1676,
+          "ast_sha256": "792c41d16bf91f475fc95a513106a141734effc1c61f3437ef3075018c279174"
+        },
+        {
+          "name": "entry_overview",
+          "line": 1699,
+          "ast_sha256": "8e86f82b55cdf532e34b00eaeb16c1b59fc0ee64c420af7a3c4120900d988592"
+        },
+        {
+          "name": "live",
+          "line": 1702,
+          "ast_sha256": "543cd728b729cb8a347efae79ab0e5920ce4026a4a6ebabbd826428f185c86cc"
+        },
+        {
+          "name": "raw",
+          "line": 1705,
+          "ast_sha256": "d6293be39bf94d00c0681e8540c7aa533efdc9f1b8a9d345324262ebb1259c63"
+        },
+        {
+          "name": "press",
+          "line": 1711,
+          "ast_sha256": "495fe421ff5c00b52f97804e40f39aa81a5e5e5b53741fad1b7b3277f6468615"
+        },
+        {
+          "name": "jersey",
+          "line": 1728,
+          "ast_sha256": "7441e1dcea30910883f5c1e37f1a0842eb37882d30e94129391a5a31b940ed3e"
+        },
+        {
+          "name": "optimize",
+          "line": 1733,
+          "ast_sha256": "7d483bec51382851e0ce1a96deb5db7ec9229e01b324130151628f97952d66d5"
+        },
+        {
+          "name": "transfers",
+          "line": 1743,
+          "ast_sha256": "caf9168236a07e824be6419919c81c1fdb282f93ff3be5d4e975a2c1fa745842"
+        },
+        {
+          "name": "chips",
+          "line": 1750,
+          "ast_sha256": "c9273ccd25a1ab8198d178b975fe0f43a7a0311d0475fcad6bc85702996c8ea4"
+        },
+        {
+          "name": "team_matrix",
+          "line": 1761,
+          "ast_sha256": "18288c463e9cab2a297c6085b1d030677ce8b2dad1f8a015a46842197a52bf56"
+        },
+        {
+          "name": "model_feed_status",
+          "line": 1810,
+          "ast_sha256": "1d2e58ed8ff727c9a31fdf05cbf244183f26a663df5cdd9127b5494990042070"
+        },
+        {
+          "name": "status",
+          "line": 1839,
+          "ast_sha256": "6a4fc65bbd383ce34f46a471f7430c862ee7a2abb2b784cb0b1efc93c10fe8b4"
+        },
+        {
+          "name": "bonus_from_bps",
+          "line": 1860,
+          "ast_sha256": "85a36a8bb63be32ac81a5874862a838ce5453c3e875318efe8ddb9a471b9b60c"
+        },
+        {
+          "name": "fixture_state",
+          "line": 1874,
+          "ast_sha256": "5831d939c026e22044ff48371cedf388ff44dd8d6fb0b542c05aca0976d4bead"
+        },
+        {
+          "name": "live_fixture_table",
+          "line": 1883,
+          "ast_sha256": "09c75914c1a22de83e14d5f5464aecb3e0795e799420565c05da1cb9dd4c8623"
+        },
+        {
+          "name": "team_fixture_status",
+          "line": 1907,
+          "ast_sha256": "6fd85d8640cfe5e7ad7d4569d10b60decabd8a0ed9acdd00028557a28638eaa9"
+        },
+        {
+          "name": "_event_tokens",
+          "line": 1925,
+          "ast_sha256": "3a179da0dcc26368321360467d18390d2aaf4eec659d8f61c825508cee301b9e"
+        },
+        {
+          "name": "live_player_scores",
+          "line": 1939,
+          "ast_sha256": "edaf5f81fdd32fff244f5a0f11ce118e33ec5bac4337c5632a198b65cf957dcd"
+        },
+        {
+          "name": "score_team",
+          "line": 1985,
+          "ast_sha256": "0db0841c5c130201c26cbf0277f6cf2b207d29638a476c18ab8340b28df47c87"
+        },
+        {
+          "name": "live_target_gw",
+          "line": 2058,
+          "ast_sha256": "5fae722266a6d41e6900c121fca88d4d2d302c6770304cbb435f22647677c27a"
+        },
+        {
+          "name": "_live_inputs",
+          "line": 2067,
+          "ast_sha256": "a79228fc8e6fb2325c0da772c0864861cfaf1320bf218777cb984c294f1f2514"
+        },
+        {
+          "name": "_pinfo",
+          "line": 2075,
+          "ast_sha256": "91063e67ec5c45665f8e0865d09aaa5fcea702bb3169a03c959bf3930527a865"
+        },
+        {
+          "name": "_team_fixture_labels",
+          "line": 2079,
+          "ast_sha256": "d143b881c9e03175980e76888ba196dbf79909abab88c69bee5e2a7654d3e99f"
+        },
+        {
+          "name": "_data_age",
+          "line": 2093,
+          "ast_sha256": "3613e7fb222ee34ec02b206af6d3367ed2950a86ed55122b38f69120d55ded63"
+        },
+        {
+          "name": "live_fixtures_board",
+          "line": 2098,
+          "ast_sha256": "ec9e224a982df8b5a96f514cf281dbf89bb48c9c01ac4e4d036e99ec8941891f"
+        },
+        {
+          "name": "sample_ownership",
+          "line": 2127,
+          "ast_sha256": "389bd5f2dd1577d06bd919f96843f88aed20cfccac48806558b3d326397012fb"
+        },
+        {
+          "name": "live_manager",
+          "line": 2147,
+          "ast_sha256": "28fbf35268ca715ccedc238b8b247895f4081c1faa530d9eccf5480e26f5f03c"
+        },
+        {
+          "name": "live_fixtures",
+          "line": 2226,
+          "ast_sha256": "2f3084e836d6fbc0ba63d2d3de448c581121fa54aa3867ec56875580c1a5ca95"
+        },
+        {
+          "name": "live_top",
+          "line": 2237,
+          "ast_sha256": "f96ac6bd34ea2feb2265f4aab70f792c98e955390d82bf6eed987cf1863a26ef"
+        },
+        {
+          "name": "gw_stats",
+          "line": 2263,
+          "ast_sha256": "1b873d9ee4c2e6b0302684d4422522c2de908162fa95501815ec34c911850438"
+        },
+        {
+          "name": "_sync_get_retry",
+          "line": 2280,
+          "ast_sha256": "3c44393492763672c7428353dfded3acf442f0a002794541e4c8002b38383a2d"
+        },
+        {
+          "name": "_rank_sample_worker",
+          "line": 2296,
+          "ast_sha256": "cb66125d1f19e5c8d939fb89c6fda3e16cd6bae812908db9fed180bbbcef1e98"
+        },
+        {
+          "name": "start_rank_sample",
+          "line": 2339,
+          "ast_sha256": "b553dfb52d42e84001b356d9bacea7ed50e06ab8a13185779dbcad5349a097a4"
+        },
+        {
+          "name": "estimate_rank",
+          "line": 2359,
+          "ast_sha256": "cc39c0157680cfc85b3e640a79c6c0b648ae375a6520697ce585e88fb80f737d"
+        },
+        {
+          "name": "live_rank",
+          "line": 2381,
+          "ast_sha256": "fc1e3f069eb1e2835e332c704614fa79952084cbb455fe1db24cef7bd9d9a665"
+        },
+        {
+          "name": "_yt_text",
+          "line": 3773,
+          "ast_sha256": "aa259c8b652867f15c581151874bff75b34e3c78da4398227b4b41fccec7e39d"
+        },
+        {
+          "name": "_yt_channel_id",
+          "line": 3778,
+          "ast_sha256": "94b279197792beba311c3615c2cde70d01e68f910a7d5e43a0106f83aac426db"
+        },
+        {
+          "name": "_yt_feed_latest",
+          "line": 3797,
+          "ast_sha256": "c105044ff7e4f34a7e831bf6d6be197e226176ef8b28d8eaf91f77015fa23cba"
+        },
+        {
+          "name": "youtube_latest",
+          "line": 3808,
+          "ast_sha256": "035432e3f135eb46a1e2922e3cd3dbbc1a4ebd4ff8abdd91670f37d45f2f51c7"
+        },
+        {
+          "name": "_run",
+          "line": 3829,
+          "ast_sha256": "988ba1361cc293088d72fca7092005453f316c79a1357dbeef04ab45d2dd9586"
+        },
+        {
+          "name": "player_stats_job",
+          "line": 3836,
+          "ast_sha256": "8d8c258523c7caf24d43cd6df50b6806ed1723c7f91fec7db468fb1153b15cd1"
+        },
+        {
+          "name": "_start_planner_job",
+          "line": 3862,
+          "ast_sha256": "8c11d97dae0afe9680d6f98ca3f7f4834793e2da1ab263689ee0ca72a4dbcedd"
+        },
+        {
+          "name": "launch",
+          "line": 4037,
+          "ast_sha256": "760f6c7a60c4fe2ff0bb5c2f335079e22324231a8d1d1ea35b1556759d22a465"
+        },
+        {
+          "name": "one",
+          "line": 323,
+          "ast_sha256": "b19e3138563df0ab44d2f6913c502643959deb736053a0b92cc4fbf13ff10dba"
+        },
+        {
+          "name": "pts",
+          "line": 402,
+          "ast_sha256": "9c846a5605724f4fcf991842b40aefe204cf6348baaae1d86c22c6a3309a41b3"
+        },
+        {
+          "name": "value",
+          "line": 438,
+          "ast_sha256": "be7cb3c24871e3d73a00c2b60e1aae9437e694c85c5aeca9adc876e0ddd0871c"
+        },
+        {
+          "name": "pts",
+          "line": 455,
+          "ast_sha256": "4466ec02ae530774c696c29f2952d4aba829d450cfea1063fa24fad4ada3f955"
+        },
+        {
+          "name": "repair_budget",
+          "line": 530,
+          "ast_sha256": "291e12540893be686cdb4b16b92ce44d54710f1d5aa2044f1cec07b39e1a6502"
+        },
+        {
+          "name": "improve",
+          "line": 551,
+          "ast_sha256": "b16695e6a0345b56f12ff6f8ae297ced257e5b9e1daa240b632837114cead9c4"
+        },
+        {
+          "name": "squad_ok",
+          "line": 661,
+          "ast_sha256": "09ccf2fb693e29350aee8c52860657e2d0d7f4cb166d2f3beefa36488c149e1d"
+        },
+        {
+          "name": "remaining_value",
+          "line": 669,
+          "ast_sha256": "18cc8d3cef80e40185f587c6b7180466bbf222d3d478b11cf4392ce92f1ec5db"
+        },
+        {
+          "name": "util",
+          "line": 992,
+          "ast_sha256": "d12192a700e3b5e44fd08c40a51f3a1e2a33047d45c69ad384803526e9003953"
+        },
+        {
+          "name": "raw",
+          "line": 993,
+          "ast_sha256": "96ed62664824096427cb9872c26842ee0607045c9755156a0b0ef66bd9fd98c2"
+        },
+        {
+          "name": "one",
+          "line": 1366,
+          "ast_sha256": "dc4b4f7fa9164e40ec2e7bbed070b00cfb4b3271411bfbd23952a26e1f3877cd"
+        },
+        {
+          "name": "aggregate",
+          "line": 1397,
+          "ast_sha256": "227e4983fad5f8088eca2c8c6a7877af5e511322400969707fed227b40a53f0c"
+        },
+        {
+          "name": "n",
+          "line": 1435,
+          "ast_sha256": "31797746b571ffd202d438fe5a39e6259906849cb18cdaac5daeb1d95601526e"
+        },
+        {
+          "name": "add",
+          "line": 1442,
+          "ast_sha256": "8d8a4f309bea81e59e01fd5295a2f445a0ea95612eba016350913fb359f27bfa"
+        },
+        {
+          "name": "numeric",
+          "line": 1505,
+          "ast_sha256": "ed33d9002ba25f6add0c78068071ced8d5c3b41a31b4f670a0119c733a62614b"
+        },
+        {
+          "name": "detail_actual",
+          "line": 1521,
+          "ast_sha256": "494fd3a8f1048ccb74db33f1a4fe47677dd3ba1377220c467b220387cee64b01"
+        },
+        {
+          "name": "bounded_detail",
+          "line": 1535,
+          "ast_sha256": "1c700ced5c1db97b822e29ea6c45de41c9b0986037c6105c3b7c96bf13624b74"
+        },
+        {
+          "name": "signed_number",
+          "line": 1582,
+          "ast_sha256": "b347473eaa0ff8d59a49b7b010de004c6151bc8932d8fbd5cb380eed84a43f56"
+        },
+        {
+          "name": "valid",
+          "line": 2011,
+          "ast_sha256": "e9ae7ef4f1abcc66ebeedf5256d4f00c3a3b2452648995c70837bfc7ca11c7ae"
+        },
+        {
+          "name": "task",
+          "line": 2301,
+          "ast_sha256": "ed10b34449b535300750953bc99b0cd1879d5cd2be924437e7832a8851e2bf2f"
+        },
+        {
+          "name": "report",
+          "line": 3877,
+          "ast_sha256": "db2e2cb41f5ed6be96d90ee2c60f1e88696815fe3ab5cde098eb2c51c8f984a2"
+        },
+        {
+          "name": "worker",
+          "line": 3881,
+          "ast_sha256": "1e1a6936fc0a9490c69759f276bf5dba773dbd5682ebb2b91f78bb799b274fa4"
+        },
+        {
+          "name": "log_message",
+          "line": 3902,
+          "ast_sha256": "cd81602b9d6105697e512e38dfe89b9b2d7a23be7803d5dcbf1e894a7c483041"
+        },
+        {
+          "name": "_headers",
+          "line": 3906,
+          "ast_sha256": "571390e77f790c5dbaca346dea526ce7d7d7db3b341251c0861511c1cb692b78"
+        },
+        {
+          "name": "_send_json",
+          "line": 3915,
+          "ast_sha256": "08aa1524bb283c0d258277c1fef5cc8dd715d38734afdfb8edfcf8d8693a7bb1"
+        },
+        {
+          "name": "_send_text",
+          "line": 3921,
+          "ast_sha256": "0de953c39c6f0859bed5db5be687267d933610484347a20147d9c81ab5379300"
+        },
+        {
+          "name": "_send_bytes",
+          "line": 3927,
+          "ast_sha256": "ae3246fe787ee48eb30bb97f947e72025fa8f67cceac5246d74900d220e97411"
+        },
+        {
+          "name": "_body_json",
+          "line": 3932,
+          "ast_sha256": "6628354e7abe906195b7bf418c7922ddf0399ec28285bdb5fd3a97ea26d241a6"
+        },
+        {
+          "name": "do_OPTIONS",
+          "line": 3936,
+          "ast_sha256": "75b5897d3d7425432d5ce4495e8d7c9a095a7c8f06ac543be2e998be8d247dae"
+        },
+        {
+          "name": "do_GET",
+          "line": 3938,
+          "ast_sha256": "cccb161ec77ded7d2635dc18cfa9cb68240cdf23eda6bdbd7ccf31bc084b58d2"
+        },
+        {
+          "name": "do_POST",
+          "line": 4004,
+          "ast_sha256": "3e2e854574018d811b4274554999cb7f508b05849d8f263841011359ddfa5d8a"
+        },
+        {
+          "name": "report_week",
+          "line": 859,
+          "ast_sha256": "f7fa965e660059b99ee4527d2bed6a4383b6119eca97fd82f89bb11b5432fb6e"
+        },
+        {
+          "name": "walk",
+          "line": 907,
+          "ast_sha256": "5051c5de3e5983d9d5d02325314f04029f732c32cf49704a69fbb469efd4646d"
+        },
+        {
+          "name": "_rss",
+          "line": 1716,
+          "ast_sha256": "56c639dbd60f412ee95a31212e998317ba9f9f9f60763d7feeb93f971f3f5a68"
+        },
+        {
+          "name": "nm",
+          "line": 2104,
+          "ast_sha256": "0944725203537cdfa09873b1349deb8f18d49d25b107a2ae8d9e23e15e5a0d85"
+        },
+        {
+          "name": "__init__",
+          "line": 3782,
+          "ast_sha256": "8bbfd505b31ee37625292fa0017df1961e0d07b81ba06ff18688c26b89787211"
+        },
+        {
+          "name": "handle_starttag",
+          "line": 3784,
+          "ast_sha256": "beb2caa23eda606d8d5f2d53b4646c168bf6f89269042706d2b490b0c6af555b"
+        },
+        {
+          "name": "work",
+          "line": 3844,
+          "ast_sha256": "bdc8458cf05e5ca1bb29c919d36772d4af4a53fee10228ed6db7f656b55fa62d"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "fpl_fdr/render.py",
+      "size": 37163,
+      "sha": "1924375083eccf0f2f03cbdfa629dce780510acf",
+      "resultSha": "1924375083eccf0f2f03cbdfa629dce780510acf",
+      "verified": true,
+      "functions": [
+        {
+          "name": "aggregate",
+          "line": 23,
+          "ast_sha256": "edcb02343e91dd208594891327a544e0d49ddd9bdd2ba37d75e5042738eaef47"
+        },
+        {
+          "name": "rating",
+          "line": 30,
+          "ast_sha256": "addba442226d10c24a47a6ab3b556a7ca1439628542bd73a7d15cff31ce941bd"
+        },
+        {
+          "name": "ordered_teams",
+          "line": 35,
+          "ast_sha256": "da525d16f115a221beef72a90916f6764e9c5b17b11be71d22e71be92c649479"
+        },
+        {
+          "name": "rounded_metric",
+          "line": 48,
+          "ast_sha256": "b8c3f8d5ff71a187791908d5ab4314170753d9cb147f365304d1bbe2e2532184"
+        },
+        {
+          "name": "metric_band",
+          "line": 58,
+          "ast_sha256": "4e73ed26ae629f35759637ab82924290f435a3b40ea185e0e11df7d9209f3e87"
+        },
+        {
+          "name": "metric_text",
+          "line": 72,
+          "ast_sha256": "53decf5f246b5fa2840ae011bb4b24db05bf12a318ce9aee59e758f6ce50b33b"
+        },
+        {
+          "name": "fixture_cell",
+          "line": 77,
+          "ast_sha256": "0a0c2d7eaf0097c67f85e4b780e3cead632d0fc8f42bc1d81b8383521ae09a10"
+        },
+        {
+          "name": "rolling_table",
+          "line": 109,
+          "ast_sha256": "ba8449e375eed256352413b55caf5840b8d0ad08fbeb929d764a0b5b2e6df32f"
+        },
+        {
+          "name": "insights_table",
+          "line": 175,
+          "ast_sha256": "1a3e954cc51e77f298ede492fea3f83e1a2054e51beb6b973d62d7753e272005"
+        },
+        {
+          "name": "table",
+          "line": 224,
+          "ast_sha256": "beaba33837656cd632430366495a9384d9cbbe72830c13749038e94dd0e281db"
+        },
+        {
+          "name": "competition_label",
+          "line": 267,
+          "ast_sha256": "5dd7c0b412a354db9d4e42c84bb7bf4971b0edf7f1cb329a911c21071c689202"
+        },
+        {
+          "name": "calendar_table",
+          "line": 280,
+          "ast_sha256": "0a6cd82e0d82e2a153cd9319faf3e9e44fb4cd91e76cf7c8df465c06ff727698"
+        },
+        {
+          "name": "page",
+          "line": 374,
+          "ast_sha256": "fef12378e4a4f5eec424f8658dc709832f8c0cc7719c4849619cf0ce934d8691"
+        },
+        {
+          "name": "caption",
+          "line": 418,
+          "ast_sha256": "9fec8e81a05b5b92b6a55a6be3a403cf75573aadc03a3d2c632aa63800181328"
+        },
+        {
+          "name": "export",
+          "line": 426,
+          "ast_sha256": "562279d8967b64703e1b4a34854a676d957418dd7a5941e11f689771c8a10d3a"
+        },
+        {
+          "name": "key",
+          "line": 38,
+          "ast_sha256": "e362a718a963c772434c9d1e9def0188c44b6a9f60aa09c10324518c1adb15f0"
+        },
+        {
+          "name": "metrics",
+          "line": 180,
+          "ast_sha256": "02ffa0e2fff7d8ea4db5313f94a4b1bccbfd3e817bfa2c8e0a139cab1976d031"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "home_premium.py",
+      "size": 106899,
+      "sha": "fa91a896db4a26e414ff910c98d6dab23a7fd00c",
+      "resultSha": "fa91a896db4a26e414ff910c98d6dab23a7fd00c",
+      "verified": true,
+      "functions": [
+        {
+          "name": "home_chip_images",
+          "line": 10,
+          "ast_sha256": "9c280241b6b5d1f93f4b0fe7778fd759a63555007e8d8f991bdd52dda2ce5b1a"
+        },
+        {
+          "name": "_patch",
+          "line": 1106,
+          "ast_sha256": "0b4d91bd49615ffbb7df596f2056b85c4f3b1c3092e3bbaa43abf0a06f5fd446"
+        },
+        {
+          "name": "apply",
+          "line": 1118,
+          "ast_sha256": "bc483af7a969ea6737b49ec8424ab0b75a0081012eaf8c929949dd22fb042bda"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "site_competitions.py",
+      "size": 8943,
+      "sha": "2a7b93e277a47c9d63951d534fd0188e2633874d",
+      "resultSha": "2a7b93e277a47c9d63951d534fd0188e2633874d",
+      "verified": true,
+      "functions": [
+        {
+          "name": "render_window",
+          "line": 15,
+          "ast_sha256": "915e3a7a5d4685fe4cd7862955e0e6a6815764429fc303a3498407ada080af0a"
+        },
+        {
+          "name": "home_calendar",
+          "line": 62,
+          "ast_sha256": "b4856acf1dd96a6749746f82eaa112bb9b33be0d98eedc382809464d6884b06a"
+        },
+        {
+          "name": "render_rotation",
+          "line": 71,
+          "ast_sha256": "79d4700937e3c9036feed80c1935f54665fef252ed60c3c60ab0f1a2322480c9"
+        },
+        {
+          "name": "home_rotation",
+          "line": 103,
+          "ast_sha256": "79c98e69a2e3c039548e791bcdef027fddaba7a20f4c21d42b2f43f1ddf8e577"
+        },
+        {
+          "name": "home_match_forecast",
+          "line": 112,
+          "ast_sha256": "69b340c27703b52e1e799df2d2a170261e4bcbfbaef30dfc4c968793ee0ab953"
+        },
+        {
+          "name": "_canonical_payload",
+          "line": 132,
+          "ast_sha256": "16495f1b832353854e9c61c9f806fc926e107b928b7c3aa15ee8c1195ffc50ad"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "site_market.py",
+      "size": 5399,
+      "sha": "a4590273a1ae2d6f7202ee8a6edbc66168cb1c1c",
+      "resultSha": "a4590273a1ae2d6f7202ee8a6edbc66168cb1c1c",
+      "verified": true,
+      "functions": [
+        {
+          "name": "_from_feed",
+          "line": 15,
+          "ast_sha256": "63e198cfa9c1ed59e3e8d7f6ca6fd663053710a12d1ffe4065c563f4fbbfd305"
+        },
+        {
+          "name": "_verify",
+          "line": 54,
+          "ast_sha256": "351be0de84792371a8e904415a236ce8782116104d2d0d1f31522e531bd8ece8"
+        },
+        {
+          "name": "board_for_week",
+          "line": 83,
+          "ast_sha256": "76f7ae3fe7886d4a0f0651efd451cb0c3419c99a2515bd65a9c1e74fbe15c1cf"
+        },
+        {
+          "name": "home_market_board",
+          "line": 105,
+          "ast_sha256": "622c9d4d3d116f66931bf56307c95c4b3239907973891d7072d4430193ed9a4f"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "tests/rival_browser.cjs",
+      "size": 113138,
+      "sha": "1fdf4f662136485db163c39f595988ec701ed298",
+      "resultSha": "1fdf4f662136485db163c39f595988ec701ed298",
+      "verified": true,
+      "functions": [],
+      "parse_error": "JavaScript not parsed in Python AST"
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "tests/test_active_vortex_math.py",
+      "size": 13238,
+      "sha": "07350f31ec0641a955cbd9922a89b74216468483",
+      "resultSha": "07350f31ec0641a955cbd9922a89b74216468483",
+      "verified": true,
+      "functions": [
+        {
+          "name": "setUpClass",
+          "line": 24,
+          "ast_sha256": "54a038a2f57872c85a0d5a1e9a1fa49a516a982089f645e6452791cf32171382"
+        },
+        {
+          "name": "patches",
+          "line": 30,
+          "ast_sha256": "a9bbd745bc24e93f258feb15bac98441e4d166ac64f20defcc478cd445ef4600"
+        },
+        {
+          "name": "request",
+          "line": 44,
+          "ast_sha256": "6720dd8b9704aed9e6ecc2f6922fe31b7ea6cd91a23b2e8688f77e0db7b99d53"
+        },
+        {
+          "name": "test_active_pool_has_exact_full_horizon_values_and_source",
+          "line": 60,
+          "ast_sha256": "d20a8746afc62c36a3ba3c9e2c94b7799c940e431a7b78b91526be82304e72f4"
+        },
+        {
+          "name": "test_active_missing_input_preserves_players_but_never_invents_values",
+          "line": 82,
+          "ast_sha256": "e0e66134ad7ba0ab0ce0be42e9ed8e6ed357e3f61e5f7a8a598fcdbb8965b20b"
+        },
+        {
+          "name": "test_team_matrix_stays_live_while_player_history_is_pending",
+          "line": 94,
+          "ast_sha256": "9a1ec22f657b122664e7a9c501237b2054c92c1af826bb6e1ee4425db2f2fea4"
+        },
+        {
+          "name": "test_hosted_decisions_preserve_the_shared_settlement_blocker",
+          "line": 104,
+          "ast_sha256": "087956d1478fa4ad8e5f1944d5ea4159b5b155a2d629ca464b0f6a77f636f32e"
+        },
+        {
+          "name": "test_pitch_rotation_endpoint_renders_canonical_odds_for_both_sides",
+          "line": 126,
+          "ast_sha256": "d1934fabd103f29304dd694d638e24788830044eee81cda02695e712fe3df8da"
+        },
+        {
+          "name": "test_fixture_insights_ten_week_board_matches_canonical_average",
+          "line": 163,
+          "ast_sha256": "052af11ea417caf0ca36c8d16481a9949a8b8a6e9c62ccc60c84b0ab87382364"
+        },
+        {
+          "name": "test_manual_override_uses_canonical_calculation_and_never_mutates_normal_player",
+          "line": 201,
+          "ast_sha256": "2f61be3b6489cc8f753484828530ce9f200b01bd167e94753dd14cd7ba25c7a0"
+        },
+        {
+          "name": "test_decision_eligibility_and_unsupported_probability",
+          "line": 208,
+          "ast_sha256": "21e0513b39a8ed0d488c7478353f0c80c75579666b32b4b8284ddf52c27b27b1"
+        },
+        {
+          "name": "test_deterministic_free_hit_is_legal_and_has_no_fabricated_distribution",
+          "line": 226,
+          "ast_sha256": "3f847c564c66341f70c9063e0ab00d9eb75fe4aa51ab057be5d586e9436ef7a4"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "tests/test_forecast_gameweek.py",
+      "size": 2054,
+      "sha": "a00d90fc59d6d7d86217ccbce20851b2a9e77019",
+      "resultSha": "a00d90fc59d6d7d86217ccbce20851b2a9e77019",
+      "verified": true,
+      "functions": [
+        {
+          "name": "test_next_deadline_wins_when_official_flag_lags",
+          "line": 12,
+          "ast_sha256": "a4589d3bb9734cce1bf1dbd45c5def8ee64866f0d410b1aebfa8dd79b0023d60"
+        },
+        {
+          "name": "test_finished_current_week_does_not_anchor_new_forecasts",
+          "line": 24,
+          "ast_sha256": "98d6d2fa239d5761fdbb0572c9ad69fec52d64faa43550ebeeef5378a65e5013"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "tests/test_shared_math.py",
+      "size": 1429,
+      "sha": "c1fd6d1e6287676810ed913dd56f025e3827fd78",
+      "resultSha": "c1fd6d1e6287676810ed913dd56f025e3827fd78",
+      "verified": true,
+      "functions": [
+        {
+          "name": "test_release_identity",
+          "line": 14,
+          "ast_sha256": "03f785994e5f3fa301006d236db943ff142b41430f878e69fe6d508c20015986"
+        },
+        {
+          "name": "test_site_uses_exact_imported_functions",
+          "line": 19,
+          "ast_sha256": "dae42c148b80f2e86d1642694cee80446549e8da3b21d1e3e90bc62ab4881409"
+        },
+        {
+          "name": "test_manual_and_availability_contract",
+          "line": 28,
+          "ast_sha256": "bfdf9e2af34b393983d4fd3c449e87e8062641225df009c43f539320723c2d1f"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "tests/test_site_fdr.py",
+      "size": 4212,
+      "sha": "76c50fdca32ce3470100547437f725de7efa51e3",
+      "resultSha": "76c50fdca32ce3470100547437f725de7efa51e3",
+      "verified": true,
+      "functions": [
+        {
+          "name": "setUp",
+          "line": 13,
+          "ast_sha256": "2dacf6caf20c00b7ba2a6226de6467d080bfc74b9b6cb9e260acbc045c4d5952"
+        },
+        {
+          "name": "test_rate_limit_reuses_only_fresh_matching_data",
+          "line": 28,
+          "ast_sha256": "667711962b6442d2a5244001453db87ea5fa76f817f5424e51c9fa877c017b3f"
+        },
+        {
+          "name": "test_expired_cdn_copy_retries_same_feed",
+          "line": 42,
+          "ast_sha256": "110a6c0eea4364b68c01b1ac90e1afa22c1c2129980af0ba09e7e04cb7c852eb"
+        },
+        {
+          "name": "test_matches_both_sides",
+          "line": 51,
+          "ast_sha256": "6f08f03f3191912cc2e16fbb0bedbd523e33f104a4424054b0170dffbfe69f0f"
+        },
+        {
+          "name": "test_stale_rejected",
+          "line": 56,
+          "ast_sha256": "86216a441d2a23bf3d5599138095fa8fd18d6206da0356622891be4f37fd656e"
+        },
+        {
+          "name": "test_moved_fixture_rejected",
+          "line": 60,
+          "ast_sha256": "de31ed11277282e6f25598398627a20d2fe2ad71920659f97c67c2dd121a42cf"
+        },
+        {
+          "name": "test_missing_side_rejected",
+          "line": 63,
+          "ast_sha256": "42e1a3052b251023c1feac9e15ed1db03dd9b8421b7f5089f1fa28b0fb246ac8"
+        },
+        {
+          "name": "test_wrong_team_identity_rejected",
+          "line": 66,
+          "ast_sha256": "58ecb8dca7785a7e8577f8c7dce7ceec8ecf43f598b2c53429da97e3b31f5899"
+        },
+        {
+          "name": "test_shared_index_rejects_missing_canonical_feed",
+          "line": 71,
+          "ast_sha256": "ad7b3b51ae4f96e849cd1a21b6c9fa8d813b97fa17e264b29aff3e7e25da08f4"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "tests/test_site_market.py",
+      "size": 3510,
+      "sha": "2ac51b838b0f5fbeabfaba70fe31f8fd77b6ec11",
+      "resultSha": "2ac51b838b0f5fbeabfaba70fe31f8fd77b6ec11",
+      "verified": true,
+      "functions": [
+        {
+          "name": "setUp",
+          "line": 10,
+          "ast_sha256": "f854417b724cbc2ef60d09ca2fe1eb14bb25e13d3089eb80e8eace1d638278a9"
+        },
+        {
+          "name": "test_matching_snapshot_preserves_the_published_numbers_and_order",
+          "line": 28,
+          "ast_sha256": "39db80b5471d3250d10d6328c96e0e1918304037b18dfea87b2d037a0874e04b"
+        },
+        {
+          "name": "test_snapshot_cannot_bleed_into_a_different_gameweek_or_changed_fixture",
+          "line": 35,
+          "ast_sha256": "15c3b40a56f9dddb77576a9dc18b269d45caccc8c15ba4a3402b316a75cafde0"
+        },
+        {
+          "name": "test_live_fdr_market_report_is_used_when_available",
+          "line": 44,
+          "ast_sha256": "b5afa7bb11f2840d02a8d2e545bb30d702addd5d509be29c9951c354550d9d29"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "tests/test_vortex_math_candidate.py",
+      "size": 13449,
+      "sha": "8f173502e5459cc0f2de456313bf8d96e41eb22f",
+      "resultSha": "8f173502e5459cc0f2de456313bf8d96e41eb22f",
+      "verified": true,
+      "functions": [
+        {
+          "name": "test_immutable_ref",
+          "line": 21,
+          "ast_sha256": "576f8f0c87b958fd3033a9ff52696902dce1c57323d3daf8c49a2817ec9447dd"
+        },
+        {
+          "name": "setUpClass",
+          "line": 44,
+          "ast_sha256": "558dc34e5cd0851fe1d684742ededb8ea433d06acf3db340f7d70bae0c784733"
+        },
+        {
+          "name": "test_all_players_fixtures_and_horizons_match_canonical_bank",
+          "line": 57,
+          "ast_sha256": "4873ea44484dce176f4b291313e743400b0c3768bd8bda4c47aedd13acef9b1c"
+        },
+        {
+          "name": "test_team_rows",
+          "line": 73,
+          "ast_sha256": "e5405feca69d612b106edd678331361c12c787421cbef7a4f59565abeeab6eb0"
+        },
+        {
+          "name": "test_team_forecasts_remain_available_without_settled_player_archive",
+          "line": 86,
+          "ast_sha256": "701d744f7068aea6feb378fc88541a6e8334dacdeff64aa1f032eefe070b2410"
+        },
+        {
+          "name": "test_team_forecast_rejects_mismatched_schedule_or_receipt",
+          "line": 97,
+          "ast_sha256": "74f51ce5c2dd5152b3d1592e6b67aa5f71be847e61e6fa4fb371052db7add2cf"
+        },
+        {
+          "name": "test_provisional_archive_blocks_player_replay_without_marking_team_data_unavailable",
+          "line": 107,
+          "ast_sha256": "8eac875d6d254ab537e221f5f70377010331186eb2cfc613259c8d3a22310460"
+        },
+        {
+          "name": "test_planning_moves_forward_during_an_unfinished_gameweek",
+          "line": 129,
+          "ast_sha256": "fabdab98af02f7a95ecb33a7eafc9116c02d0cefb047f48f703d555982a0b466"
+        },
+        {
+          "name": "test_manual_scenario_and_unavailable",
+          "line": 186,
+          "ast_sha256": "b7a7a5c69736f8bf5ab0327e12ded73b1e5170e5adfc41897fd025567c82515a"
+        },
+        {
+          "name": "test_bad_provenance_stale_and_fixture_identity",
+          "line": 196,
+          "ast_sha256": "3c20ca2874ca36cc989616bdd795295dbef4987feab3e486a51f0b452e404c40"
+        },
+        {
+          "name": "test_provider_mismatch_has_actionable_diagnostic",
+          "line": 207,
+          "ast_sha256": "7d856bb865277103c17eb688e68e38a9cec132b39c4e678d64bfaa6a6d33020b"
+        },
+        {
+          "name": "test_changed_availability_is_partial_not_legacy_fallback",
+          "line": 215,
+          "ast_sha256": "fedeb68c80bc94349a1ca49403a76ab842ba8bbf257452a7f32b9d2ecb8f597c"
+        },
+        {
+          "name": "fetch",
+          "line": 23,
+          "ast_sha256": "697694dcd7eb7538afaaa9474aa93c80bfa341e6cbeb16bc736e3760569387c9"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "tests/test_vortex_math_candidate_endpoint.py",
+      "size": 3826,
+      "sha": "6b01576464a1bf26d4a7528c457c9c800d3e4953",
+      "resultSha": "6b01576464a1bf26d4a7528c457c9c800d3e4953",
+      "verified": true,
+      "functions": [
+        {
+          "name": "request",
+          "line": 17,
+          "ast_sha256": "1f47a57da2ecc514ecbf2108d17c92165cac1e84d886213d99b4dd3672097038"
+        },
+        {
+          "name": "test_authentication",
+          "line": 29,
+          "ast_sha256": "e7a08ce6962ac89ed9a2de9df8409f4f63bcce559ad0b5bb3f8d7650f4ec8ec7"
+        },
+        {
+          "name": "test_only_candidate_data_with_nulls",
+          "line": 34,
+          "ast_sha256": "6f73e828002116ccbd931ecb0313f2460875debab9aafae981759a42fdaf6bc0"
+        },
+        {
+          "name": "test_unavailable_has_visible_note_and_no_old_model",
+          "line": 53,
+          "ast_sha256": "f064d0fe2e2959ed5ca5f0b538f28d887b60695a48e841202544685dc44d0ca6"
+        },
+        {
+          "name": "start",
+          "line": 23,
+          "ast_sha256": "c375a8c92aff9b713eacf9ec774e37549589b320dba8bde4614045b973916017"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "tests/test_vortex_web.py",
+      "size": 35093,
+      "sha": "b3ea730ab759de2ff0e9c351af8d2a8b94ef0900",
+      "resultSha": "b3ea730ab759de2ff0e9c351af8d2a8b94ef0900",
+      "verified": true,
+      "functions": [
+        {
+          "name": "request",
+          "line": 17,
+          "ast_sha256": "f97fad819b8b2fa7eb68734fd7da59cc0c603d32c9dd4f96bc773e91cbb880cb"
+        },
+        {
+          "name": "test_unconfigured_fails_closed",
+          "line": 35,
+          "ast_sha256": "76612340cd4f85e01ceec4cb5a6ee678261fbcf947d0f0b7e8a385046845bdaf"
+        },
+        {
+          "name": "test_authentication_required",
+          "line": 38,
+          "ast_sha256": "c587e84d4eb9bfdca41ee7d542354364a89932c38e5378bc7e72b37a91f12278"
+        },
+        {
+          "name": "test_pitch_fixtures_route_is_small_fresh_and_independent_of_analysis_queue",
+          "line": 43,
+          "ast_sha256": "92862af36c3dd437bb822dbc954dff757f905df89917aaeffe02ba508f0423f7"
+        },
+        {
+          "name": "test_vercel_preview_uses_platform_authentication",
+          "line": 77,
+          "ast_sha256": "8b636aa91524c74e66ed323a3f422f253b21df47bcdd97a16f7c07eefcf5df25"
+        },
+        {
+          "name": "test_production_and_other_projects_require_password",
+          "line": 84,
+          "ast_sha256": "bdad73d35a7018c2ca38237710dbcb91583b8677eda62cdac8a18bde1404a285"
+        },
+        {
+          "name": "test_premium_theme_only_adds_css",
+          "line": 91,
+          "ast_sha256": "48ca03cf88dfc10ef9df7680a41f9cdfe2943425166674cad1cdfba69d13cba8"
+        },
+        {
+          "name": "test_no_floating_page_scroll_tools",
+          "line": 104,
+          "ast_sha256": "c8ddc6bb614854a00d4accf6993ae43e48acf0174bad97bbc742a340d6d29e92"
+        },
+        {
+          "name": "test_single_shared_theme_toggle",
+          "line": 112,
+          "ast_sha256": "f526b5fa966f7da797a9d9720976dab7f00705e4bb5515792f06b25193100833"
+        },
+        {
+          "name": "test_home_free_transfers_from_public_history",
+          "line": 162,
+          "ast_sha256": "e99c2ad7887d2454dc3665ed5935b664f0920f6a4b374f3fd98b68039832a68e"
+        },
+        {
+          "name": "test_authenticated_shell_serves_when_analytical_slots_busy",
+          "line": 180,
+          "ast_sha256": "afaaab3b46dcc69820d8ea4decb59a8a98f9a4beb4e86360391752a9a30345b0"
+        },
+        {
+          "name": "test_matrix_requests_coalesce",
+          "line": 194,
+          "ast_sha256": "272acfdc9a85e9890981a204f9009c6d48314fa9e99cec454795a1b9872e0b28"
+        },
+        {
+          "name": "test_actual_homepage",
+          "line": 222,
+          "ast_sha256": "4ded0de90e0f69f3484218dfacaef978ecbf31fb4a9c5f39850f96c18634dde4"
+        },
+        {
+          "name": "test_saved_manager_auto_restores_before_catalog_and_draft",
+          "line": 230,
+          "ast_sha256": "c4716ccc4335a62b8dc6307092d32fd64d824199ab8a04a9c42d4b984db5f3d8"
+        },
+        {
+          "name": "test_plan_season_matrix_uses_canonical_builder_and_preserves_auth",
+          "line": 264,
+          "ast_sha256": "39d6232019facceb3af26ac9e1ec958cdb99db5a7f0e1c32cd567b6aa43d277f"
+        },
+        {
+          "name": "test_plan_season_matrix_window_and_fixture_weighting",
+          "line": 277,
+          "ast_sha256": "5a950cfd7fdf1bcedf361dd235523054975dc78561bb37e5784920bad50d8c12"
+        },
+        {
+          "name": "test_hosted_client_uses_synchronous_endpoints",
+          "line": 305,
+          "ast_sha256": "762df0209fbda9d4fabf008968f44e5ca570142af33f11e82cb95595be42e1c0"
+        },
+        {
+          "name": "test_header_branding",
+          "line": 312,
+          "ast_sha256": "c8304c14b6883fc9fa110330b1d7869472387dee3e949e015231279c96f24318"
+        },
+        {
+          "name": "test_compact_home_toolbar_and_chips",
+          "line": 321,
+          "ast_sha256": "5b030df6455df84b53d89f022ec9249b0631e965acd208dba5c2948848a56f92"
+        },
+        {
+          "name": "test_home_pitch_matrix_layout",
+          "line": 330,
+          "ast_sha256": "5c3890129d7f1bb123d5271aed2cfca50b3784caa86161b8559fda99b48cc047"
+        },
+        {
+          "name": "test_home_pitch_palette",
+          "line": 341,
+          "ast_sha256": "e86ff47162433162020a370071abe48a2f4eb14edbfc1eb3ec0431e096bf8a85"
+        },
+        {
+          "name": "test_home_dashboard_stage2",
+          "line": 350,
+          "ast_sha256": "5dce5fbbff2188763157932b5c751f3e9409054fd09024df78af0ef0749a25b6"
+        },
+        {
+          "name": "test_five_youtube_uploads",
+          "line": 359,
+          "ast_sha256": "8c65cd549986f78ef92a3c8143100df9a61c2790130ed0bdd9cf0ab95db58fa6"
+        },
+        {
+          "name": "test_home_dashboard_stage3",
+          "line": 373,
+          "ast_sha256": "e5ba604c9c8cf55232f5944a1cbc29bc9a882c2cc46822d70156fe86d6222016"
+        },
+        {
+          "name": "test_official_history_prior_average_and_latest_four",
+          "line": 381,
+          "ast_sha256": "eb8ef863ba3afbd82f0d2f94dc91a93211c82c8d13f2594b34b40c968a475454"
+        },
+        {
+          "name": "test_premium_navigation_and_team_chart",
+          "line": 401,
+          "ast_sha256": "a392cc807f72fdf3bca974203081ffb5ba9ec8fc272d685064f9ee647f2d3807"
+        },
+        {
+          "name": "test_optimization_tab_has_chip_plan",
+          "line": 411,
+          "ast_sha256": "fecec07a68ca7a73d7b97e35179edc9e16b9692739acd7eb83016b1e620759f1"
+        },
+        {
+          "name": "test_compact_home_defcon_uses_official_actions",
+          "line": 419,
+          "ast_sha256": "42153c8a63736ff15421331a82c9e4eb9e50a09256509d2d227aa99893d08ad1"
+        },
+        {
+          "name": "test_unified_player_profiles_and_canonical_projection",
+          "line": 448,
+          "ast_sha256": "26e123b92cee3f29bb9ecb767c874433ae4b3074b7aa333373e5121d701920c3"
+        },
+        {
+          "name": "test_hosted_forecast_views_never_rank_estimates_from_missing_data",
+          "line": 460,
+          "ast_sha256": "fbdd559ae3c3e437c6a0067c2af16a87733a4651249b9e3148db5c080f5663d7"
+        },
+        {
+          "name": "test_compact_matrix_header_and_profile_history",
+          "line": 513,
+          "ast_sha256": "c7bd1847194ce8831991028f900c23cb7c3f04b5bb88610debc368b5af846574"
+        },
+        {
+          "name": "test_profile_fixture_table_and_readable_stats",
+          "line": 535,
+          "ast_sha256": "048303f3a084b581020b011654ea819a117c324f8eed2590cf4c4b9944860f8b"
+        },
+        {
+          "name": "test_individual_graphic_share_and_community",
+          "line": 545,
+          "ast_sha256": "5b0435e64223068af7ab1ac58327fbe4ec12577fbbf7b7e0fc8ee19943c377a2"
+        },
+        {
+          "name": "test_top_performer_metric_columns",
+          "line": 562,
+          "ast_sha256": "52656e373d1599369483e77a04ca9bf2a5b8c11ff355ddeb84990002a000dfe4"
+        },
+        {
+          "name": "test_shared_team_dialog",
+          "line": 572,
+          "ast_sha256": "779459d2932f3f61c0bcf6276ee8397746485ebff8ee4ee0a2f76939ec3c4daa"
+        },
+        {
+          "name": "test_logo",
+          "line": 581,
+          "ast_sha256": "fefd11e199b4dcb65071650a40cec56327ca8d2a6021754801b97fe336548b74"
+        },
+        {
+          "name": "test_original_chip_artwork",
+          "line": 588,
+          "ast_sha256": "74bd12f68525c33198080d5d4a4ad1f48ee73929195a0de14e24eef3d4c347cc"
+        },
+        {
+          "name": "test_head",
+          "line": 610,
+          "ast_sha256": "930b229d5aca25f3d0458477c4ae40713e04ae522b178d56efcb6feec76e4b5a"
+        },
+        {
+          "name": "test_unsupported_background_jobs",
+          "line": 615,
+          "ast_sha256": "40500ed2106dae55258a98cfd7621c15dfdc268770e774fae6bccf7884216d0f"
+        },
+        {
+          "name": "test_planner_post_calls_original_engine",
+          "line": 621,
+          "ast_sha256": "09f1093666e6f2b0fd0683fe40de6a47ba9166a5cdac55c406c801cfbd554909"
+        },
+        {
+          "name": "test_reject_cross_origin_and_unbounded_input",
+          "line": 630,
+          "ast_sha256": "8a5abe8d7c0ec0678bd192a8d0ef3fe66c3f34858813250a51293b7623599f04"
+        },
+        {
+          "name": "test_missing_route",
+          "line": 634,
+          "ast_sha256": "278397e9c2dca06d42dca14b4e150fc166782de086435d43bb19c0c4bfd6751b"
+        },
+        {
+          "name": "test_routing",
+          "line": 637,
+          "ast_sha256": "c96c92f1e94f0cf9f7bd1a5bd658e4d5673719a512e93effe501979d1e6dd8d0"
+        },
+        {
+          "name": "start",
+          "line": 29,
+          "ast_sha256": "aae126515d1301ab3b4e1a869286a86ac67038f6c7e7be408429157d6620ccdb"
+        },
+        {
+          "name": "index",
+          "line": 281,
+          "ast_sha256": "21b6ff600273f840274733798b87f4df277f145bd1d5fd63138577eceab4cc7c"
+        },
+        {
+          "name": "__init__",
+          "line": 121,
+          "ast_sha256": "2eeab1b025ef6125c34e46036f2e4ff1228a09d93b39a69e6587b519dfc150c2"
+        },
+        {
+          "name": "handle_starttag",
+          "line": 126,
+          "ast_sha256": "8ae7906ff3e5d3a5ef4cf7c40b541a62d165e93fb48e8ebccabe20b25e39db93"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "vortex_math_bridge.py",
+      "size": 23246,
+      "sha": "dc1dcd88fc27d3536cd8380ffad36c1c54911111",
+      "resultSha": "dc1dcd88fc27d3536cd8380ffad36c1c54911111",
+      "verified": true,
+      "functions": [
+        {
+          "name": "instant",
+          "line": 75,
+          "ast_sha256": "f00beaa5142dfe67112bf21b3e46fec92f085f01dac585751879d39a5ae90a20"
+        },
+        {
+          "name": "_digest",
+          "line": 82,
+          "ast_sha256": "2212ede5bb03aed146680a3b62b72d32872eed87c1dd00f54d59a3d298d78e13"
+        },
+        {
+          "name": "_json",
+          "line": 86,
+          "ast_sha256": "56ebefe1836d79cfa2babff110cc12a8e6bbb9d6671fd6e9e586f074d062ebc7"
+        },
+        {
+          "name": "_decompressed",
+          "line": 92,
+          "ast_sha256": "c415de257cad5d04468d14d71d0c2a2b9867c4ca4a1669e7dbf1495e5a27c461"
+        },
+        {
+          "name": "_get",
+          "line": 100,
+          "ast_sha256": "be9982bdbe91e3559ce112eff7ca585917c57d6ecf6b98d7b6e8b3f83fa4119f"
+        },
+        {
+          "name": "fetch_inputs",
+          "line": 112,
+          "ast_sha256": "f1e40df8d84128b7c764a86c35b2171d21b55c8f344564a6a378412c0163b603"
+        },
+        {
+          "name": "_verified_engine",
+          "line": 127,
+          "ast_sha256": "b21a1d55f227b4132e59585d9875fedb2160340ade69e28555d48888fcf7d227"
+        },
+        {
+          "name": "_forecast_document",
+          "line": 154,
+          "ast_sha256": "03d52b131ea13bff447466efb209fe153dbb42e46b004bf51b010497caa0036d"
+        },
+        {
+          "name": "deadline_gameweek",
+          "line": 184,
+          "ast_sha256": "ce1615b6cb6d588cdc3da0c9497fc0e99b845ab417c40c538fa379d8fffc2d90"
+        },
+        {
+          "name": "open_team_edition",
+          "line": 191,
+          "ast_sha256": "28252bb43a6593854c0520b00f7df632b0809216404cb099a73b426e102e7cd6"
+        },
+        {
+          "name": "current_team_edition",
+          "line": 220,
+          "ast_sha256": "d5432e1ff11cb4996a423c30815bfa2f0ae42cbf4c5263584ce864eb07cbcccc"
+        },
+        {
+          "name": "_identity",
+          "line": 228,
+          "ast_sha256": "7faa5df16558da9973cd20b448aa5360600cd03867c5bf58bc4afdb7c8f2319c"
+        },
+        {
+          "name": "_fixture_ids",
+          "line": 235,
+          "ast_sha256": "a2df93d343e0409a56533cb280333c9695ada78bb2bb720f92fbe55897148fb2"
+        },
+        {
+          "name": "_plain",
+          "line": 240,
+          "ast_sha256": "1e3f81be0e7deb1173c71a1592c0ed2e4c9f3828c8f8083c45166f82f8a0a6ee"
+        },
+        {
+          "name": "_note",
+          "line": 248,
+          "ast_sha256": "cc62cb516a3d894c4f428e7ab1a2f63f984b603fef8981667567860238c2859f"
+        },
+        {
+          "name": "open_candidate",
+          "line": 306,
+          "ast_sha256": "52e9314351bd38662d98839e372a5445c0b3bae2cef8aefc92f476f2629b75f2"
+        },
+        {
+          "name": "_check_replay_identity",
+          "line": 377,
+          "ast_sha256": "1ceddbe5b16431686f73f9a53c5d89e510402d3b8d0fb6d78b692aa3b3739be5"
+        },
+        {
+          "name": "current_candidate",
+          "line": 392,
+          "ast_sha256": "eb9dda3a95cceca925660c7ab4326529d3d3927285b35231c668d445ca39dc64"
+        },
+        {
+          "name": "__init__",
+          "line": 47,
+          "ast_sha256": "3bf0eeaac708adbbca9bccd77de9ab939ef3d369b2339337c9c5fdcbe3684fe5"
+        },
+        {
+          "name": "diagnostic",
+          "line": 53,
+          "ast_sha256": "884853bed2ab7c8f6a9ced78d234db52b293ec0a378bad2752a2842cd4a1275b"
+        },
+        {
+          "name": "team_rows",
+          "line": 150,
+          "ast_sha256": "dd4e09d7d9f1d7cccdb56a59c41f80408544edbf120737b298c7a486fb2cc5be"
+        },
+        {
+          "name": "gameweek",
+          "line": 266,
+          "ast_sha256": "39de73cb51d7198e2e4b8fac03cc864a499b7809f2ec7e6237d06fa376e9013f"
+        },
+        {
+          "name": "team_rows",
+          "line": 269,
+          "ast_sha256": "bc9ed3f459ff1686404202caae10793b05c70f9f9f8705704a34980d65c48282"
+        },
+        {
+          "name": "project",
+          "line": 281,
+          "ast_sha256": "e54c4577d47511651543fd140fac63e0da01dd41c107ca64c0c5556eb14ce9a9"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "vortex_math_site.py",
+      "size": 6817,
+      "sha": "b8d71513262efb8e8de4a7ef5732048c8c239511",
+      "resultSha": "b8d71513262efb8e8de4a7ef5732048c8c239511",
+      "verified": true,
+      "functions": [
+        {
+          "name": "available",
+          "line": 12,
+          "ast_sha256": "19d488d652f2c27e7952996f8883149baa5037de15a448c17b64f50f76d40d69"
+        },
+        {
+          "name": "fixture_rows",
+          "line": 16,
+          "ast_sha256": "cddd1e762623d56a59fe1f2cb1559306c69f3acc3209faf067b27295cc0344af"
+        },
+        {
+          "name": "project_window",
+          "line": 46,
+          "ast_sha256": "e98e0c09e1b299cc356e402cbb49fa26c9f17623ac477e081269688f0d1e3bcf"
+        },
+        {
+          "name": "decision_ready",
+          "line": 89,
+          "ast_sha256": "f80fa52946b5589f974ceca240405b412f7c8f0aee85d9d3c3ec7cce7f84e009"
+        },
+        {
+          "name": "decision_pool",
+          "line": 95,
+          "ast_sha256": "0c3f2f371804406cdf44aee4930c32bd9bd75f8cb2ec10b9054ae093baace19b"
+        }
+      ]
+    },
+    {
+      "repo": "fpl-site",
+      "name": "site-app",
+      "ref": "1a94c4a5d1b44972e167c3ec7e79392414384fc5",
+      "path": "vortex_web.py",
+      "size": 62135,
+      "sha": "c871c26b1165f22417691fca286c912fb20dc989",
+      "resultSha": "c871c26b1165f22417691fca286c912fb20dc989",
+      "verified": true,
+      "functions": [
+        {
+          "name": "_yt_feed_five",
+          "line": 34,
+          "ast_sha256": "80c49958dabef383d1d57456edc1772acfc7134b2057333f5be7422f92322984"
+        },
+        {
+          "name": "_replace_once",
+          "line": 80,
+          "ast_sha256": "5229848704ad388cd37afc79b4bd797a2645ddf4f52b7463307f2209d09c50ff"
+        },
+        {
+          "name": "_replace_between",
+          "line": 86,
+          "ast_sha256": "b3f316d36e70bf712a489b56e3f173ed1d95872181f5184d2d4025fbb14f52b7"
+        },
+        {
+          "name": "apply_premium_theme",
+          "line": 244,
+          "ast_sha256": "d77bcf06ed915b4cb7c6b3081427c5b1dbac457f718005aba1e30187e233838b"
+        },
+        {
+          "name": "apply_shared_theme_toggle",
+          "line": 249,
+          "ast_sha256": "6dc125c0c44865b63b6e7648b725c8b6a6b8d2402313a16ea6052a639b75fee3"
+        },
+        {
+          "name": "apply_header_branding",
+          "line": 260,
+          "ast_sha256": "dd5ff12e054af3f37d62cdff087fa0c66b8e7168de3818a80356cd00d06e49b8"
+        },
+        {
+          "name": "web_html",
+          "line": 293,
+          "ast_sha256": "7dcbffde76f29c4f665928bb0b91123e530f8208105d1dcee6cd2d926a0d1526"
+        },
+        {
+          "name": "apply_navigation_accessibility",
+          "line": 353,
+          "ast_sha256": "372ce4214b0b1bab653cd307757c6c022a90ea2bdad3dd4dfacf82a64cf2c004"
+        },
+        {
+          "name": "apply_forecast_availability",
+          "line": 407,
+          "ast_sha256": "22060719c8d69462f4692450b780acf97b0001f876b0288734be055ff38ca491"
+        },
+        {
+          "name": "_web_html_bytes",
+          "line": 528,
+          "ast_sha256": "c3786238c7c23216eb92f332ff2ad3ee71878e1cba51e3ee4b77657ca04689e4"
+        },
+        {
+          "name": "home_next_ft",
+          "line": 532,
+          "ast_sha256": "db74e04ed8b696ea9e3a70ba7c761de1901c51a33c37f093332fcbfe9d796dbc"
+        },
+        {
+          "name": "_response",
+          "line": 553,
+          "ast_sha256": "bad6668340045a7033fd7318f8b1e306ff45977f64e383a51b97413ac50d7117"
+        },
+        {
+          "name": "_error",
+          "line": 565,
+          "ast_sha256": "9ff74015879747362867e2f53b1382c25fb3dd712cb744ed53cd4149fa3540ca"
+        },
+        {
+          "name": "_validate_payload",
+          "line": 574,
+          "ast_sha256": "eb78484f8468ca8f0b6490864c5a3f0b01655125c7784b45c03fc629d1227cd2"
+        },
+        {
+          "name": "home_fixture_feed",
+          "line": 591,
+          "ast_sha256": "748ca22d07dab0a1ccd69fdfa82fac257b6b7240d33ed4dc95fdbbb7d603d199"
+        },
+        {
+          "name": "app",
+          "line": 616,
+          "ast_sha256": "d97b0fb19e513fca4cd90b76e71f4c7e2ed9747ce0ad894f5d953d6339476317"
+        },
+        {
+          "name": "_headers",
+          "line": 570,
+          "ast_sha256": "a8217c999f8bd683b566080fc3afa7e2363bf9c2107d90467a98b4cd2d820891"
+        }
+      ]
+    }
+  ]
+}
