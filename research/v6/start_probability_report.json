@@ -1,0 +1,496 @@
+{
+  "scope": "retrospective_research_only",
+  "archive_sha256": "f9965f05c7b9b335c89a074b0a3f46efeb3c9d878d981ce09afe89932c2b40c7",
+  "target": "starts at least once in a verified single-fixture gameweek",
+  "prior_cutoff": "each admitted fixture kickoff plus six hours before target deadline",
+  "selection_gameweeks": [
+    4,
+    9
+  ],
+  "review_gameweeks": [
+    10,
+    15
+  ],
+  "baseline": [
+    6.0,
+    4.0
+  ],
+  "selected_prior_weight_half_life": [
+    0.5,
+    1.5
+  ],
+  "selection_scores": {
+    "prior=0.5,half_life=1.5": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5221078689312654,
+      "brier": 0.14092333558260112,
+      "log_loss": 0.450215088760844
+    },
+    "prior=0.5,half_life=3.0": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5229993030564195,
+      "brier": 0.14794353110310648,
+      "log_loss": 0.46813789829633695
+    },
+    "prior=0.5,half_life=6.0": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5236240721113471,
+      "brier": 0.15357638052891517,
+      "log_loss": 0.48416229085840823
+    },
+    "prior=1.0,half_life=1.5": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5235030879784079,
+      "brier": 0.14201602280761708,
+      "log_loss": 0.45269020138488586
+    },
+    "prior=1.0,half_life=3.0": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5242204400965728,
+      "brier": 0.14712594995324121,
+      "log_loss": 0.4618270140210802
+    },
+    "prior=1.0,half_life=6.0": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5247743708693503,
+      "brier": 0.15184685443047125,
+      "log_loss": 0.47233754929128546
+    },
+    "prior=2.0,half_life=1.5": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5251356951875049,
+      "brier": 0.15135813807942441,
+      "log_loss": 0.48047544008958987
+    },
+    "prior=2.0,half_life=3.0": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5256604391173614,
+      "brier": 0.15188089801649957,
+      "log_loss": 0.47759786272769683
+    },
+    "prior=2.0,half_life=6.0": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5261297570739398,
+      "brier": 0.15411788488256575,
+      "log_loss": 0.4802451447904945
+    },
+    "prior=4.0,half_life=1.5": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5266766011083014,
+      "brier": 0.17099097554670964,
+      "log_loss": 0.5286017004318667
+    },
+    "prior=4.0,half_life=3.0": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5270292579381376,
+      "brier": 0.16608759273517146,
+      "log_loss": 0.5155501174139774
+    },
+    "prior=4.0,half_life=6.0": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5274072938337492,
+      "brier": 0.16464116622553676,
+      "log_loss": 0.5102739795756535
+    },
+    "prior=6.0,half_life=4.0": {
+      "rows": 2550,
+      "observed_rate": 0.5129411764705882,
+      "forecast_mean": 0.5278317681878837,
+      "brier": 0.17658747670319183,
+      "log_loss": 0.5399150601779151
+    }
+  },
+  "review": {
+    "pooled": {
+      "rows": 2766,
+      "observed_rate": 0.4761388286334056,
+      "forecast_mean": 0.48410590527284253,
+      "brier": 0.24948665337567968,
+      "log_loss": 0.6921201727242012,
+      "ece_equal_width_10": 0.00796707663943691,
+      "bins": [
+        {
+          "lower": 0.4,
+          "rows": 2766,
+          "mean_probability": 0.48410590527284253,
+          "observed_rate": 0.4761388286334056
+        }
+      ]
+    },
+    "previous_shrunk_recent": {
+      "rows": 2766,
+      "observed_rate": 0.4761388286334056,
+      "forecast_mean": 0.4818826317750597,
+      "brier": 0.167413842045163,
+      "log_loss": 0.5185036778944104,
+      "ece_equal_width_10": 0.13322085663747335,
+      "bins": [
+        {
+          "lower": 0.2,
+          "rows": 677,
+          "mean_probability": 0.2633898082401934,
+          "observed_rate": 0.07090103397341212
+        },
+        {
+          "lower": 0.3,
+          "rows": 441,
+          "mean_probability": 0.34773294590490317,
+          "observed_rate": 0.2494331065759637
+        },
+        {
+          "lower": 0.4,
+          "rows": 364,
+          "mean_probability": 0.44923899766994485,
+          "observed_rate": 0.3983516483516483
+        },
+        {
+          "lower": 0.5,
+          "rows": 359,
+          "mean_probability": 0.5516585160249433,
+          "observed_rate": 0.6267409470752089
+        },
+        {
+          "lower": 0.6,
+          "rows": 416,
+          "mean_probability": 0.6505800210626358,
+          "observed_rate": 0.7788461538461539
+        },
+        {
+          "lower": 0.7,
+          "rows": 509,
+          "mean_probability": 0.724975518664579,
+          "observed_rate": 0.9135559921414538
+        }
+      ]
+    },
+    "selected": {
+      "rows": 2766,
+      "observed_rate": 0.4761388286334056,
+      "forecast_mean": 0.47852124351939757,
+      "brier": 0.13850130165714636,
+      "log_loss": 0.4371825136769233,
+      "ece_equal_width_10": 0.025459208050732686,
+      "bins": [
+        {
+          "lower": 0.0,
+          "rows": 692,
+          "mean_probability": 0.07872145017657327,
+          "observed_rate": 0.06647398843930635
+        },
+        {
+          "lower": 0.1,
+          "rows": 264,
+          "mean_probability": 0.1415367330816777,
+          "observed_rate": 0.17424242424242425
+        },
+        {
+          "lower": 0.2,
+          "rows": 184,
+          "mean_probability": 0.25207002494432557,
+          "observed_rate": 0.2717391304347826
+        },
+        {
+          "lower": 0.3,
+          "rows": 154,
+          "mean_probability": 0.3664128031080567,
+          "observed_rate": 0.33116883116883117
+        },
+        {
+          "lower": 0.4,
+          "rows": 144,
+          "mean_probability": 0.4400850245948653,
+          "observed_rate": 0.4652777777777778
+        },
+        {
+          "lower": 0.5,
+          "rows": 175,
+          "mean_probability": 0.5560758721892788,
+          "observed_rate": 0.5371428571428571
+        },
+        {
+          "lower": 0.6,
+          "rows": 146,
+          "mean_probability": 0.636753214987563,
+          "observed_rate": 0.7465753424657534
+        },
+        {
+          "lower": 0.7,
+          "rows": 206,
+          "mean_probability": 0.7488282043469513,
+          "observed_rate": 0.7135922330097088
+        },
+        {
+          "lower": 0.8,
+          "rows": 245,
+          "mean_probability": 0.8611236001458525,
+          "observed_rate": 0.8163265306122449
+        },
+        {
+          "lower": 0.9,
+          "rows": 556,
+          "mean_probability": 0.9173650711444805,
+          "observed_rate": 0.9118705035971223
+        }
+      ]
+    }
+  },
+  "review_folds": {
+    "10": {
+      "prior_rounds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "previously_appeared": 454,
+      "matched": 454,
+      "official_rows": 672,
+      "pooled": {
+        "rows": 454,
+        "observed_rate": 0.48237885462555063,
+        "forecast_mean": 0.49290515309932786,
+        "brier": 0.2498002981952516,
+        "log_loss": 0.692747753519858
+      },
+      "previous_shrunk_recent": {
+        "rows": 454,
+        "observed_rate": 0.48237885462555063,
+        "forecast_mean": 0.49067446034734974,
+        "brier": 0.15622403855839612,
+        "log_loss": 0.4955977465751462
+      },
+      "selected": {
+        "rows": 454,
+        "observed_rate": 0.48237885462555063,
+        "forecast_mean": 0.48640499944012616,
+        "brier": 0.10904559362118531,
+        "log_loss": 0.3602146161093728
+      }
+    },
+    "11": {
+      "prior_rounds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "previously_appeared": 459,
+      "matched": 459,
+      "official_rows": 674,
+      "pooled": {
+        "rows": 459,
+        "observed_rate": 0.477124183006536,
+        "forecast_mean": 0.48704892627850344,
+        "brier": 0.24957519752589602,
+        "log_loss": 0.6922974230606314
+      },
+      "previous_shrunk_recent": {
+        "rows": 459,
+        "observed_rate": 0.477124183006536,
+        "forecast_mean": 0.4847475625814879,
+        "brier": 0.1728878795296906,
+        "log_loss": 0.5305723011162715
+      },
+      "selected": {
+        "rows": 459,
+        "observed_rate": 0.477124183006536,
+        "forecast_mean": 0.48084252765393054,
+        "brier": 0.15077818234129084,
+        "log_loss": 0.47377604269932755
+      }
+    },
+    "12": {
+      "prior_rounds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "previously_appeared": 461,
+      "matched": 461,
+      "official_rows": 675,
+      "pooled": {
+        "rows": 461,
+        "observed_rate": 0.4772234273318872,
+        "forecast_mean": 0.4841936774709884,
+        "brier": 0.24952981212449582,
+        "log_loss": 0.6922065746563901
+      },
+      "previous_shrunk_recent": {
+        "rows": 461,
+        "observed_rate": 0.4772234273318872,
+        "forecast_mean": 0.48197355776168527,
+        "brier": 0.17005363457428233,
+        "log_loss": 0.5245673318099352
+      },
+      "selected": {
+        "rows": 461,
+        "observed_rate": 0.4772234273318872,
+        "forecast_mean": 0.47853108078241485,
+        "brier": 0.14410495623526487,
+        "log_loss": 0.4541026452717939
+      }
+    },
+    "13": {
+      "prior_rounds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "previously_appeared": 462,
+      "matched": 462,
+      "official_rows": 677,
+      "pooled": {
+        "rows": 462,
+        "observed_rate": 0.474025974025974,
+        "forecast_mean": 0.4827207899067471,
+        "brier": 0.24940094979790112,
+        "log_loss": 0.6919487218294134
+      },
+      "previous_shrunk_recent": {
+        "rows": 462,
+        "observed_rate": 0.474025974025974,
+        "forecast_mean": 0.48048538753619446,
+        "brier": 0.17535602185252247,
+        "log_loss": 0.5349018911875631
+      },
+      "selected": {
+        "rows": 462,
+        "observed_rate": 0.474025974025974,
+        "forecast_mean": 0.47734302107341026,
+        "brier": 0.1525501200171297,
+        "log_loss": 0.47299365692385026
+      }
+    },
+    "14": {
+      "prior_rounds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "previously_appeared": 464,
+      "matched": 464,
+      "official_rows": 679,
+      "pooled": {
+        "rows": 464,
+        "observed_rate": 0.47413793103448276,
+        "forecast_mean": 0.4802686817800168,
+        "brier": 0.2493687394935267,
+        "log_loss": 0.691884205910048
+      },
+      "previous_shrunk_recent": {
+        "rows": 464,
+        "observed_rate": 0.47413793103448276,
+        "forecast_mean": 0.47804477059542233,
+        "brier": 0.16388420101435988,
+        "log_loss": 0.5103691344926667
+      },
+      "selected": {
+        "rows": 464,
+        "observed_rate": 0.47413793103448276,
+        "forecast_mean": 0.47517882524449206,
+        "brier": 0.13822593891967788,
+        "log_loss": 0.4311526794350854
+      }
+    },
+    "15": {
+      "prior_rounds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "previously_appeared": 466,
+      "matched": 466,
+      "official_rows": 683,
+      "pooled": {
+        "rows": 466,
+        "observed_rate": 0.4721030042918455,
+        "forecast_mean": 0.4777415852334419,
+        "brier": 0.24925355122549414,
+        "log_loss": 0.6916536234511764
+      },
+      "previous_shrunk_recent": {
+        "rows": 466,
+        "observed_rate": 0.4721030042918455,
+        "forecast_mean": 0.4756119968692716,
+        "brier": 0.16595270382405258,
+        "log_loss": 0.5147760038644259
+      },
+      "selected": {
+        "rows": 466,
+        "observed_rate": 0.4721030042918455,
+        "forecast_mean": 0.47304053808074964,
+        "brier": 0.13590845333453783,
+        "log_loss": 0.42988618302731285
+      }
+    }
+  },
+  "paired_brier_difference_block_bootstrap": {
+    "lower_2_5": -0.03656478685275196,
+    "upper_97_5": -0.02369137374712972,
+    "blocks": 6,
+    "replicates": 5000,
+    "illustrative_only": true
+  },
+  "release": "research_only"
+}

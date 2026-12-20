@@ -15,6 +15,7 @@ from ._core.fpl_scoring import FixtureEvents, score_fixture, score_manager_picks
 from ._core.point_in_time import instant
 from ._core.player import xmins_estimate as _minutes, fixture_projection as _fixture
 from ._core.haul_tail import candidate_haul15  # experimental; not wired into bank outputs
+from ._core.start_probability import candidate_start_probability as _candidate_start
 
 VERSION = '6.0.0'
 _FIELDS = ('starts minutes goals_scored assists expected_goals expected_assists '
@@ -68,6 +69,19 @@ def calculate(*, player, history, team_fixture, gameweek, minutes_override=None)
     return _rates(dict(row, player_id=player['id'],gameweek=gameweek,team_id=player['team'],
                        fixture_id=team_fixture['fixture_id'],minutes_confidence=confidence,
                        **({"scenario":"manual_minutes","scenario_minutes_per_fixture":minutes_override} if minutes_override is not None else {})))
+
+
+def candidate_start_probability(history, *, target_gameweek, prior_probability):
+    """Experimental single-fixture XI start probability from verified history.
+
+    Give ordered (GW, bool) observations and an earlier-cohort start rate.
+    Unknown history and unallocated double-gameweek outcomes must be omitted.
+    This capability requires independent forward validation before activation.
+    """
+    return _candidate_start(
+        history, target_gameweek=target_gameweek, prior_probability=prior_probability,
+        prior_weight=0.5, half_life=1.5,
+    )
 
 
 def fdr_fixture(home_projected_goals, away_projected_goals):
