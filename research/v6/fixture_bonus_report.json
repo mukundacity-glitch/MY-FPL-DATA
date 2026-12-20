@@ -1,0 +1,200 @@
+{
+  "scope": "retrospective_research_only",
+  "archive_sha256": "f9965f05c7b9b335c89a074b0a3f46efeb3c9d878d981ce09afe89932c2b40c7",
+  "observed_allocation": {
+    "fixtures": 150,
+    "bps_rows": 4544,
+    "awarding_ties": 46,
+    "winners": 474,
+    "negative_bps": 258
+  },
+  "review_gameweeks": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "forecast_cohort": "recent previously scored players on last observed clubs; BPS recorded appearance proxy",
+  "coverage": {
+    "fixtures": 60,
+    "scored_fixtures": 60,
+    "official_winners": 193,
+    "played_without_bps": 25,
+    "winners_in_cohort": 193,
+    "forecast_rows": 2489,
+    "scored_players_on_different_club": 0
+  },
+  "bonus": {
+    "candidate": {
+      "rows": 2489,
+      "observed_rate": 0.07754118119726798,
+      "forecast_mean": 0.07732970382181599,
+      "brier": 0.06873571159083856,
+      "log_loss": 0.25512605598607,
+      "bonus_points_mae": 0.2697548902671756
+    },
+    "historical_rate": {
+      "rows": 2489,
+      "observed_rate": 0.07754118119726798,
+      "forecast_mean": 0.07501162811026216,
+      "brier": 0.07031051126235904,
+      "log_loss": 0.2630256066084955,
+      "bonus_points_mae": 0.2552368334285018
+    }
+  },
+  "bps": {
+    "candidate": {
+      "matched_rows": 2466,
+      "mae": 7.748137561460868
+    },
+    "historical_rate": {
+      "matched_rows": 2466,
+      "mae": 7.559558061424698
+    }
+  },
+  "review_folds": [
+    {
+      "gameweek": 10,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "fixtures": 10,
+      "scored_fixtures": 10,
+      "official_winners": 33,
+      "played_without_bps": 7,
+      "winners_in_cohort": 33,
+      "forecast_rows": 425,
+      "scored_players_on_different_club": 0
+    },
+    {
+      "gameweek": 11,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "fixtures": 10,
+      "scored_fixtures": 10,
+      "official_winners": 32,
+      "played_without_bps": 5,
+      "winners_in_cohort": 32,
+      "forecast_rows": 424,
+      "scored_players_on_different_club": 0
+    },
+    {
+      "gameweek": 12,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fixtures": 10,
+      "scored_fixtures": 10,
+      "official_winners": 33,
+      "played_without_bps": 5,
+      "winners_in_cohort": 33,
+      "forecast_rows": 420,
+      "scored_players_on_different_club": 0
+    },
+    {
+      "gameweek": 13,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "fixtures": 10,
+      "scored_fixtures": 10,
+      "official_winners": 35,
+      "played_without_bps": 2,
+      "winners_in_cohort": 35,
+      "forecast_rows": 411,
+      "scored_players_on_different_club": 0
+    },
+    {
+      "gameweek": 14,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "fixtures": 10,
+      "scored_fixtures": 10,
+      "official_winners": 30,
+      "played_without_bps": 4,
+      "winners_in_cohort": 30,
+      "forecast_rows": 407,
+      "scored_players_on_different_club": 0
+    },
+    {
+      "gameweek": 15,
+      "prior_gameweeks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "fixtures": 10,
+      "scored_fixtures": 10,
+      "official_winners": 30,
+      "played_without_bps": 2,
+      "winners_in_cohort": 30,
+      "forecast_rows": 402,
+      "scored_players_on_different_club": 0
+    }
+  ]
+}
