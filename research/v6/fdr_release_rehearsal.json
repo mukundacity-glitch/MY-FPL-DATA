@@ -1,0 +1,37 @@
+{
+  "receipt": {
+    "source_repository": "mukundacity-glitch/MY-FPL-DATA",
+    "scope": "private_rehearsal",
+    "production_enabled": false,
+    "edition_commit": "f4e207503a21b678f071f8645cbed1ae1da7d382",
+    "engine_commit": "441af34f959830d9317bbeaf5141b14411fed2eb",
+    "engine_version": "6.0.0",
+    "engine_ref": "research/unified-math-v6",
+    "policy_sha256": "8ce4eca49ab53e21720a56018d8ab94e2a4eb16b7eac7cd365e1e80612461b6e",
+    "source_forecast_engine_commit": "194e458934ab282389d1cad6e3b95e95d269849b",
+    "provider_commit": "bf1824cd5dd9288680436a8c0e3b287e64a64ef5",
+    "planning_sha256": "1d50f00c632079f28f45fdace84925e53090b1de389172e5fe1b56d1f2fe84c2",
+    "official_archive_sha256": "f9965f05c7b9b335c89a074b0a3f46efeb3c9d878d981ce09afe89932c2b40c7",
+    "source_run_id": "50584363547",
+    "source_run_attempt": "1",
+    "season": "2026-27",
+    "gameweek": 17,
+    "through_gameweek": 38,
+    "deadline": "2026-12-26T11:00:00+00:00",
+    "pending_fixture_ids": []
+  },
+  "production_gate": "SOURCE_UNAVAILABLE",
+  "matched_fixtures": 220,
+  "standalone_reference_commit": "82652cbafdc9b893ebae94532e18ed25441717cd",
+  "max_abs_differences": {
+    "model_lambda_home": 0.0,
+    "model_lambda_away": 0.0,
+    "home_clean_sheet_probability": 0.0,
+    "away_clean_sheet_probability": 0.0,
+    "overall_fdr_home": 0.0,
+    "overall_fdr_away": 0.0,
+    "home_win_probability": 2.7279611902741863e-10,
+    "draw_probability": 2.4359309014343467e-10,
+    "away_win_probability": 2.994416936630273e-10
+  }
+}
