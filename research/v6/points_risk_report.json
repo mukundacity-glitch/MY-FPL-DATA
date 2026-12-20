@@ -1,0 +1,281 @@
+{
+  "scope": "retrospective_research_only",
+  "archive_sha256": "f9965f05c7b9b335c89a074b0a3f46efeb3c9d878d981ce09afe89932c2b40c7",
+  "review_gameweeks": [
+    10,
+    15
+  ],
+  "distribution": {
+    "empirical": {
+      "rows": 2766,
+      "crps": 1.1585865711116843,
+      "p10_p90_coverage": 0.913232104121475,
+      "log_loss": 1.8265868377605137
+    },
+    "candidate": {
+      "rows": 2766,
+      "crps": 1.1574595847149158,
+      "p10_p90_coverage": 0.9139551699204628,
+      "log_loss": 1.819928819795274
+    },
+    "folds": [
+      {
+        "gameweek": 10,
+        "prior_gameweeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "cohort": 454,
+        "matched": 454,
+        "official_rows": 672,
+        "empirical": {
+          "rows": 454,
+          "crps": 1.137371648071325,
+          "p10_p90_coverage": 0.920704845814978,
+          "log_loss": 1.7559589818585943
+        },
+        "candidate": {
+          "rows": 454,
+          "crps": 1.1392066657741753,
+          "p10_p90_coverage": 0.9118942731277533,
+          "log_loss": 1.7464953713303362
+        }
+      },
+      {
+        "gameweek": 11,
+        "prior_gameweeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "cohort": 459,
+        "matched": 459,
+        "official_rows": 674,
+        "empirical": {
+          "rows": 459,
+          "crps": 1.2232124048038475,
+          "p10_p90_coverage": 0.9106753812636166,
+          "log_loss": 1.9218291692066143
+        },
+        "candidate": {
+          "rows": 459,
+          "crps": 1.2161738313938004,
+          "p10_p90_coverage": 0.9150326797385621,
+          "log_loss": 1.9143955013671397
+        }
+      },
+      {
+        "gameweek": 12,
+        "prior_gameweeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "cohort": 461,
+        "matched": 461,
+        "official_rows": 675,
+        "empirical": {
+          "rows": 461,
+          "crps": 1.144824598681533,
+          "p10_p90_coverage": 0.928416485900217,
+          "log_loss": 1.8276708272315738
+        },
+        "candidate": {
+          "rows": 461,
+          "crps": 1.1444293720666565,
+          "p10_p90_coverage": 0.928416485900217,
+          "log_loss": 1.818869822112569
+        }
+      },
+      {
+        "gameweek": 13,
+        "prior_gameweeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "cohort": 462,
+        "matched": 462,
+        "official_rows": 677,
+        "empirical": {
+          "rows": 462,
+          "crps": 1.092149061173859,
+          "p10_p90_coverage": 0.9134199134199135,
+          "log_loss": 1.83808306245713
+        },
+        "candidate": {
+          "rows": 462,
+          "crps": 1.0884513516484353,
+          "p10_p90_coverage": 0.9177489177489178,
+          "log_loss": 1.8348123776104348
+        }
+      },
+      {
+        "gameweek": 14,
+        "prior_gameweeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "cohort": 464,
+        "matched": 464,
+        "official_rows": 679,
+        "empirical": {
+          "rows": 464,
+          "crps": 1.1524613748497514,
+          "p10_p90_coverage": 0.9073275862068966,
+          "log_loss": 1.7770790091025717
+        },
+        "candidate": {
+          "rows": 464,
+          "crps": 1.1477414700404114,
+          "p10_p90_coverage": 0.9116379310344828,
+          "log_loss": 1.7696022622399932
+        }
+      },
+      {
+        "gameweek": 15,
+        "prior_gameweeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "cohort": 466,
+        "matched": 466,
+        "official_rows": 683,
+        "empirical": {
+          "rows": 466,
+          "crps": 1.2011805782849285,
+          "p10_p90_coverage": 0.8991416309012875,
+          "log_loss": 1.838409743312018
+        },
+        "candidate": {
+          "rows": 466,
+          "crps": 1.2083928956377048,
+          "p10_p90_coverage": 0.8991416309012875,
+          "log_loss": 1.8348260208432765
+        }
+      }
+    ]
+  },
+  "covariance": {
+    "selection": "disjoint player pairs sharing a fixture in the last eligible earlier gameweek",
+    "target": "next-round residual product; future fixture identity and team structure not certified",
+    "benchmark": {
+      "pairs": 855,
+      "candidate_mse": 75.36530348427958,
+      "zero_covariance_mse": 77.22608200372343,
+      "mean_predicted_covariance": 0.6669114335445507,
+      "mean_residual_product": 0.7281771985108973
+    },
+    "folds": [
+      {
+        "gameweek": 10,
+        "excluded": 20,
+        "pairs": 133,
+        "candidate_mse": 47.46235620550992,
+        "zero_covariance_mse": 43.6366825001536,
+        "mean_predicted_covariance": 0.5802800416555984,
+        "mean_residual_product": -0.18880947627691488
+      },
+      {
+        "gameweek": 11,
+        "excluded": 16,
+        "pairs": 138,
+        "candidate_mse": 65.12363610337005,
+        "zero_covariance_mse": 70.4979973853639,
+        "mean_predicted_covariance": 0.7540529182710343,
+        "mean_residual_product": 1.1601260489077947
+      },
+      {
+        "gameweek": 12,
+        "excluded": 10,
+        "pairs": 145,
+        "candidate_mse": 99.12191229123371,
+        "zero_covariance_mse": 103.13856290301784,
+        "mean_predicted_covariance": 0.7429099757056029,
+        "mean_residual_product": 1.3609575957836122
+      },
+      {
+        "gameweek": 13,
+        "excluded": 8,
+        "pairs": 145,
+        "candidate_mse": 69.99851350905969,
+        "zero_covariance_mse": 70.85087600470621,
+        "mean_predicted_covariance": 0.5965619275940456,
+        "mean_residual_product": 0.8885945786406898
+      },
+      {
+        "gameweek": 14,
+        "excluded": 4,
+        "pairs": 146,
+        "candidate_mse": 82.2385812068206,
+        "zero_covariance_mse": 85.2675140509697,
+        "mean_predicted_covariance": 0.5928283297553298,
+        "mean_residual_product": 0.47300285624392635
+      },
+      {
+        "gameweek": 15,
+        "excluded": 4,
+        "pairs": 148,
+        "candidate_mse": 85.1924643528568,
+        "zero_covariance_mse": 86.61062167852249,
+        "mean_predicted_covariance": 0.7310565222720701,
+        "mean_residual_product": 0.6240695136434741
+      }
+    ]
+  },
+  "activation": "requires independent prospective evidence and complete fixture attribution"
+}

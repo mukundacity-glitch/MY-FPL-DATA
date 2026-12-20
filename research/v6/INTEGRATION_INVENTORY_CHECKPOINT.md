@@ -1,5 +1,7 @@
 # Vortex FPL Data integration inventory refresh (step 1 checkpoint)
 
+For current completion and remaining runtime evidence, see the [active V6 checklist](ACTIVE_CHECKLIST.md).
+
 Owner objective: one approved `vortex_math` package, all shared mathematical capabilities in MY-FPL-DATA; consumers retain their own decisions, presentation and publishing only. No alternative model or silent fallback after verified cutover. This is a read-only inventory checkpoint and not a release authorization.
 
 ## Evidence
