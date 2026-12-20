@@ -1,0 +1,733 @@
+{
+  "scope": "retrospective_research_only",
+  "selection_gameweeks": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "review_gameweeks": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "cohort": "previously appeared players matched to official outcomes; no target roster features",
+  "selection_rule": "candidate must beat pooled Brier and log loss in selection period; lowest log loss wins",
+  "selected_before_review": "attack_linear",
+  "selection": {
+    "pooled": {
+      "rows": 2550,
+      "observed_rate": 0.004313725490196078,
+      "forecast_mean": 0.0047776122183342115,
+      "brier": 0.004295164225484489,
+      "log_loss": 0.0278000222986768,
+      "events": 11,
+      "mean_event_probability": 0.004816178172661455,
+      "mean_non_event_probability": 0.004777445134640788,
+      "event_brier_contribution": 0.0042722748820734815,
+      "non_event_brier_contribution": 2.2889343411007625e-05
+    },
+    "shrunk_recent": {
+      "rows": 2550,
+      "observed_rate": 0.004313725490196078,
+      "forecast_mean": 0.004733828104175385,
+      "brier": 0.004407362106775407,
+      "log_loss": 0.02864637535219056,
+      "events": 11,
+      "mean_event_probability": 0.0077984511536772876,
+      "mean_non_event_probability": 0.004720550887340206,
+      "event_brier_contribution": 0.00424767611054186,
+      "non_event_brier_contribution": 0.00015968599623354663
+    },
+    "exposure": {
+      "rows": 2550,
+      "observed_rate": 0.004313725490196078,
+      "forecast_mean": 0.0047776122183342115,
+      "brier": 0.004286161597606549,
+      "log_loss": 0.026818000139859525,
+      "events": 11,
+      "mean_event_probability": 0.006070099648504543,
+      "mean_non_event_probability": 0.004772012627262185,
+      "event_brier_contribution": 0.004261517382527003,
+      "non_event_brier_contribution": 2.4644215079545743e-05
+    },
+    "attack_linear": {
+      "rows": 2550,
+      "observed_rate": 0.004313725490196078,
+      "forecast_mean": 0.0047776122183342115,
+      "brier": 0.004284859882452434,
+      "log_loss": 0.026627862166956277,
+      "events": 11,
+      "mean_event_probability": 0.006384891875995293,
+      "mean_non_event_probability": 0.0047706488169028324,
+      "event_brier_contribution": 0.004258820970162926,
+      "non_event_brier_contribution": 2.6038912289508237e-05
+    },
+    "attack_poisson": {
+      "rows": 2550,
+      "observed_rate": 0.004313725490196078,
+      "forecast_mean": 0.0047776122183342115,
+      "brier": 0.004289110231110433,
+      "log_loss": 0.026648059030694254,
+      "events": 11,
+      "mean_event_probability": 0.0064708729956311625,
+      "mean_non_event_probability": 0.004770276311067466,
+      "event_brier_contribution": 0.004258090208343847,
+      "non_event_brier_contribution": 3.102002276658574e-05
+    }
+  },
+  "review": {
+    "pooled": {
+      "rows": 2766,
+      "observed_rate": 0.0039768618944323935,
+      "forecast_mean": 0.003955085759508701,
+      "brier": 0.003961096983955131,
+      "log_loss": 0.02595650979123987,
+      "events": 11,
+      "mean_event_probability": 0.0039492778481310395,
+      "mean_non_event_probability": 0.003955108948991515,
+      "event_brier_contribution": 0.003945512470404432,
+      "non_event_brier_contribution": 1.558451355069958e-05
+    },
+    "shrunk_recent": {
+      "rows": 2766,
+      "observed_rate": 0.0039768618944323935,
+      "forecast_mean": 0.0038219789552178885,
+      "brier": 0.00405653807810215,
+      "log_loss": 0.027693775691407952,
+      "events": 11,
+      "mean_event_probability": 0.003246370144338571,
+      "mean_non_event_probability": 0.003824277211813051,
+      "event_brier_contribution": 0.0039511360072791695,
+      "non_event_brier_contribution": 0.0001054020708229802
+    },
+    "exposure": {
+      "rows": 2766,
+      "observed_rate": 0.0039768618944323935,
+      "forecast_mean": 0.003955085759508701,
+      "brier": 0.003956484962119912,
+      "log_loss": 0.02530765429114473,
+      "events": 11,
+      "mean_event_probability": 0.004763867573415146,
+      "mean_non_event_probability": 0.0039518565036274055,
+      "event_brier_contribution": 0.0039390657945310315,
+      "non_event_brier_contribution": 1.7419167588880558e-05
+    },
+    "attack_linear": {
+      "rows": 2766,
+      "observed_rate": 0.0039768618944323935,
+      "forecast_mean": 0.003955085759508701,
+      "brier": 0.003946240102793159,
+      "log_loss": 0.024538479487952562,
+      "events": 11,
+      "mean_event_probability": 0.00619630551268937,
+      "mean_non_event_probability": 0.003946137150693824,
+      "event_brier_contribution": 0.0039277603403691025,
+      "non_event_brier_contribution": 1.847976242405591e-05
+    },
+    "attack_poisson": {
+      "rows": 2766,
+      "observed_rate": 0.0039768618944323935,
+      "forecast_mean": 0.003955085759508701,
+      "brier": 0.003941193067748633,
+      "log_loss": 0.024185789618503338,
+      "events": 11,
+      "mean_event_probability": 0.007346552379591014,
+      "mean_non_event_probability": 0.003941544513475705,
+      "event_brier_contribution": 0.003918717270098161,
+      "non_event_brier_contribution": 2.24757976504719e-05
+    }
+  },
+  "review_folds": [
+    {
+      "gameweek": 10,
+      "metrics": {
+        "pooled": {
+          "rows": 454,
+          "observed_rate": 0.004405286343612335,
+          "forecast_mean": 0.003983071944236993,
+          "brier": 0.004386058060842157,
+          "log_loss": 0.028315743064238574,
+          "events": 2,
+          "mean_event_probability": 0.003983071944236993,
+          "mean_non_event_probability": 0.003983071944236993,
+          "event_brier_contribution": 0.004370263087989599,
+          "non_event_brier_contribution": 1.5794972852558306e-05
+        },
+        "shrunk_recent": {
+          "rows": 454,
+          "observed_rate": 0.004405286343612335,
+          "forecast_mean": 0.0037761273509854,
+          "brier": 0.004487447156268398,
+          "log_loss": 0.030817479234763308,
+          "events": 2,
+          "mean_event_probability": 0.002179736187187544,
+          "mean_non_event_probability": 0.00378319102870132,
+          "event_brier_contribution": 0.004386102550112205,
+          "non_event_brier_contribution": 0.00010134460615619303
+        },
+        "exposure": {
+          "rows": 454,
+          "observed_rate": 0.004405286343612335,
+          "forecast_mean": 0.003983071944236993,
+          "brier": 0.004383391461090425,
+          "log_loss": 0.028019097319960086,
+          "events": 2,
+          "mean_event_probability": 0.004483944182585137,
+          "mean_non_event_probability": 0.0039808556953947445,
+          "event_brier_contribution": 0.004365877454305111,
+          "non_event_brier_contribution": 1.7514006785314093e-05
+        },
+        "attack_linear": {
+          "rows": 454,
+          "observed_rate": 0.004405286343612335,
+          "forecast_mean": 0.003983071944236993,
+          "brier": 0.004359376719383136,
+          "log_loss": 0.026740145059860578,
+          "events": 2,
+          "mean_event_probability": 0.0073342512932929056,
+          "mean_non_event_probability": 0.003968243717028781,
+          "event_brier_contribution": 0.004340999279082163,
+          "non_event_brier_contribution": 1.8377440300973765e-05
+        },
+        "attack_poisson": {
+          "rows": 454,
+          "observed_rate": 0.004405286343612335,
+          "forecast_mean": 0.003983071944236993,
+          "brier": 0.004346081331621543,
+          "log_loss": 0.026425620978080242,
+          "events": 2,
+          "mean_event_probability": 0.009249469765722114,
+          "mean_non_event_probability": 0.003959769299009182,
+          "event_brier_contribution": 0.004324383643318049,
+          "non_event_brier_contribution": 2.1697688303493712e-05
+        }
+      }
+    },
+    {
+      "gameweek": 11,
+      "metrics": {
+        "pooled": {
+          "rows": 459,
+          "observed_rate": 0.004357298474945534,
+          "forecast_mean": 0.003984945760460483,
+          "brier": 0.004338451071489755,
+          "log_loss": 0.028050591654150865,
+          "events": 2,
+          "mean_event_probability": 0.003984945760460483,
+          "mean_non_event_probability": 0.003984945760460483,
+          "event_brier_contribution": 0.004322640471772518,
+          "non_event_brier_contribution": 1.581059971723763e-05
+        },
+        "shrunk_recent": {
+          "rows": 459,
+          "observed_rate": 0.004357298474945534,
+          "forecast_mean": 0.003832618301644438,
+          "brier": 0.004445739480222507,
+          "log_loss": 0.03066393114717841,
+          "events": 2,
+          "mean_event_probability": 0.002139733966006851,
+          "mean_non_event_probability": 0.0038400269858266597,
+          "event_brier_contribution": 0.0043386715055748655,
+          "non_event_brier_contribution": 0.00010706797464764205
+        },
+        "exposure": {
+          "rows": 459,
+          "observed_rate": 0.004357298474945534,
+          "forecast_mean": 0.003984945760460483,
+          "brier": 0.004335532951310925,
+          "log_loss": 0.027511744590437343,
+          "events": 2,
+          "mean_event_probability": 0.004534959738059176,
+          "mean_non_event_probability": 0.003982538697101189,
+          "event_brier_contribution": 0.004317868802534848,
+          "non_event_brier_contribution": 1.7664148776076334e-05
+        },
+        "attack_linear": {
+          "rows": 459,
+          "observed_rate": 0.004357298474945534,
+          "forecast_mean": 0.003984945760460483,
+          "brier": 0.004334137670342243,
+          "log_loss": 0.02721029119613442,
+          "events": 2,
+          "mean_event_probability": 0.004830510991564686,
+          "mean_non_event_probability": 0.00398124525616681,
+          "event_brier_contribution": 0.004315304206291319,
+          "non_event_brier_contribution": 1.8833464050923465e-05
+        },
+        "attack_poisson": {
+          "rows": 459,
+          "observed_rate": 0.004357298474945534,
+          "forecast_mean": 0.003984945760460483,
+          "brier": 0.004338061959449198,
+          "log_loss": 0.02719099803193807,
+          "events": 2,
+          "mean_event_probability": 0.004866617041103784,
+          "mean_non_event_probability": 0.003981087242820906,
+          "event_brier_contribution": 0.004314991609652293,
+          "non_event_brier_contribution": 2.307034979690498e-05
+        }
+      }
+    },
+    {
+      "gameweek": 12,
+      "metrics": {
+        "pooled": {
+          "rows": 461,
+          "observed_rate": 0.004338394793926247,
+          "forecast_mean": 0.004001600640256103,
+          "brier": 0.004319686554840227,
+          "log_loss": 0.027944774711931093,
+          "events": 2,
+          "mean_event_probability": 0.004001600640256103,
+          "mean_non_event_probability": 0.004001600640256103,
+          "event_brier_contribution": 0.004303743217037622,
+          "non_event_brier_contribution": 1.5943337802605217e-05
+        },
+        "shrunk_recent": {
+          "rows": 461,
+          "observed_rate": 0.004338394793926247,
+          "forecast_mean": 0.0038925615529772323,
+          "brier": 0.004430703798213688,
+          "log_loss": 0.030659686972407414,
+          "events": 2,
+          "mean_event_probability": 0.002115213835220274,
+          "mean_non_event_probability": 0.0039003059874772625,
+          "event_brier_contribution": 0.004320060939085155,
+          "non_event_brier_contribution": 0.00011064285912853391
+        },
+        "exposure": {
+          "rows": 461,
+          "observed_rate": 0.004338394793926247,
+          "forecast_mean": 0.004001600640256103,
+          "brier": 0.004326004323945317,
+          "log_loss": 0.02853940133135594,
+          "events": 2,
+          "mean_event_probability": 0.003493653950771154,
+          "mean_non_event_probability": 0.004003813915591549,
+          "event_brier_contribution": 0.0043081341082320136,
+          "non_event_brier_contribution": 1.7870215713303458e-05
+        },
+        "attack_linear": {
+          "rows": 461,
+          "observed_rate": 0.004338394793926247,
+          "forecast_mean": 0.004001600640256103,
+          "brier": 0.004324862869466354,
+          "log_loss": 0.02820180444080186,
+          "events": 2,
+          "mean_event_probability": 0.0037792564419997484,
+          "mean_non_event_probability": 0.004002569460292078,
+          "event_brier_contribution": 0.0043056651280865285,
+          "non_event_brier_contribution": 1.9197741379824965e-05
+        },
+        "attack_poisson": {
+          "rows": 461,
+          "observed_rate": 0.004338394793926247,
+          "forecast_mean": 0.004001600640256103,
+          "brier": 0.004329300632438728,
+          "log_loss": 0.028178102469715555,
+          "events": 2,
+          "mean_event_probability": 0.003806192338211236,
+          "mean_non_event_probability": 0.004002452092552594,
+          "event_brier_contribution": 0.004305432440105621,
+          "non_event_brier_contribution": 2.3868192333106946e-05
+        }
+      }
+    },
+    {
+      "gameweek": 13,
+      "metrics": {
+        "pooled": {
+          "rows": 462,
+          "observed_rate": 0.0021645021645021645,
+          "forecast_mean": 0.004022673249222892,
+          "brier": 0.002163269894662122,
+          "log_loss": 0.015961040993456185,
+          "events": 1,
+          "mean_event_probability": 0.004022673249222892,
+          "mean_non_event_probability": 0.004022673249222892,
+          "event_brier_contribution": 0.002147123020349836,
+          "non_event_brier_contribution": 1.614687431228616e-05
+        },
+        "shrunk_recent": {
+          "rows": 462,
+          "observed_rate": 0.0021645021645021645,
+          "forecast_mean": 0.0039474108482604785,
+          "brier": 0.0022681474726811506,
+          "log_loss": 0.017348882327411,
+          "events": 1,
+          "mean_event_probability": 0.0020988660154532056,
+          "mean_non_event_probability": 0.003951420706899973,
+          "event_brier_contribution": 0.002155425699583646,
+          "non_event_brier_contribution": 0.00011272177309750444
+        },
+        "exposure": {
+          "rows": 462,
+          "observed_rate": 0.0021645021645021645,
+          "forecast_mean": 0.004022673249222893,
+          "brier": 0.002156029364249375,
+          "log_loss": 0.015037746804685974,
+          "events": 1,
+          "mean_event_probability": 0.006152318088769579,
+          "mean_non_event_probability": 0.004018053629180492,
+          "event_brier_contribution": 0.0021379506814725676,
+          "non_event_brier_contribution": 1.807868277680715e-05
+        },
+        "attack_linear": {
+          "rows": 462,
+          "observed_rate": 0.0021645021645021645,
+          "forecast_mean": 0.004022673249222893,
+          "brier": 0.0021458192067594635,
+          "log_loss": 0.014261130190992777,
+          "events": 1,
+          "mean_event_probability": 0.008786803536063443,
+          "mean_non_event_probability": 0.004012338910205885,
+          "event_brier_contribution": 0.0021266311706585597,
+          "non_event_brier_contribution": 1.918803610090399e-05
+        },
+        "attack_poisson": {
+          "rows": 462,
+          "observed_rate": 0.0021645021645021645,
+          "forecast_mean": 0.004022673249222893,
+          "brier": 0.002139025692193442,
+          "log_loss": 0.013705356716773089,
+          "events": 1,
+          "mean_event_probability": 0.011341154752519041,
+          "mean_non_event_probability": 0.00400679801819622,
+          "event_brier_contribution": 0.002115684658627884,
+          "non_event_brier_contribution": 2.3341033565557766e-05
+        }
+      }
+    },
+    {
+      "gameweek": 14,
+      "metrics": {
+        "pooled": {
+          "rows": 464,
+          "observed_rate": 0.004310344827586207,
+          "forecast_mean": 0.0038623005877413937,
+          "brier": 0.004291966498694366,
+          "log_loss": 0.02780349614937377,
+          "events": 2,
+          "mean_event_probability": 0.0038623005877413937,
+          "mean_non_event_probability": 0.0038623005877413937,
+          "event_brier_contribution": 0.004277113431854945,
+          "non_event_brier_contribution": 1.4853066839420674e-05
+        },
+        "shrunk_recent": {
+          "rows": 464,
+          "observed_rate": 0.004310344827586207,
+          "forecast_mean": 0.003709864209474342,
+          "brier": 0.004334096251944032,
+          "log_loss": 0.026206800569578505,
+          "events": 2,
+          "mean_event_probability": 0.008387348248380597,
+          "mean_non_event_probability": 0.003689615360821068,
+          "event_brier_contribution": 0.004238519535111184,
+          "non_event_brier_contribution": 9.557671683284812e-05
+        },
+        "exposure": {
+          "rows": 464,
+          "observed_rate": 0.004310344827586207,
+          "forecast_mean": 0.0038623005877413946,
+          "brier": 0.0042816704777484844,
+          "log_loss": 0.026474733319934204,
+          "events": 2,
+          "mean_event_probability": 0.0052656521744803425,
+          "mean_non_event_probability": 0.0038562254726472863,
+          "event_brier_contribution": 0.004265071471303919,
+          "non_event_brier_contribution": 1.6599006444565986e-05
+        },
+        "attack_linear": {
+          "rows": 464,
+          "observed_rate": 0.004310344827586207,
+          "forecast_mean": 0.0038623005877413946,
+          "brier": 0.004273116019015605,
+          "log_loss": 0.025938696226185852,
+          "events": 2,
+          "mean_event_probability": 0.006377725766685551,
+          "mean_non_event_probability": 0.003851411301252458,
+          "event_brier_contribution": 0.004255563002011324,
+          "non_event_brier_contribution": 1.7553017004281517e-05
+        },
+        "attack_poisson": {
+          "rows": 464,
+          "observed_rate": 0.004310344827586207,
+          "forecast_mean": 0.0038623005877413937,
+          "brier": 0.004266215844355711,
+          "log_loss": 0.025700196401737176,
+          "events": 2,
+          "mean_event_probability": 0.007621767105035926,
+          "mean_non_event_probability": 0.003846025840913279,
+          "event_brier_contribution": 0.004244971123633494,
+          "non_event_brier_contribution": 2.124472072221652e-05
+        }
+      }
+    },
+    {
+      "gameweek": 15,
+      "metrics": {
+        "pooled": {
+          "rows": 466,
+          "observed_rate": 0.004291845493562232,
+          "forecast_mean": 0.0038777726074143014,
+          "brier": 0.004273597012176665,
+          "log_loss": 0.027699083407003208,
+          "events": 2,
+          "mean_event_probability": 0.0038777726074143014,
+          "mean_non_event_probability": 0.0038777726074143014,
+          "event_brier_contribution": 0.004258624428779254,
+          "non_event_brier_contribution": 1.497258339741008e-05
+        },
+        "shrunk_recent": {
+          "rows": 466,
+          "observed_rate": 0.004291845493562232,
+          "forecast_mean": 0.003773623371921827,
+          "brier": 0.004379891951513581,
+          "log_loss": 0.030527572531049013,
+          "events": 2,
+          "mean_event_probability": 0.001983570549340272,
+          "mean_non_event_probability": 0.0037813391168467474,
+          "event_brier_contribution": 0.004274836023405337,
+          "non_event_brier_contribution": 0.00010505592810824294
+        },
+        "exposure": {
+          "rows": 466,
+          "observed_rate": 0.004291845493562232,
+          "forecast_mean": 0.003877772607414302,
+          "brier": 0.0042628742402137584,
+          "log_loss": 0.026317664208292298,
+          "events": 2,
+          "mean_event_probability": 0.005346902563502702,
+          "mean_non_event_probability": 0.0038714401507070244,
+          "event_brier_contribution": 0.004246072192348747,
+          "non_event_brier_contribution": 1.6802047865011955e-05
+        },
+        "attack_linear": {
+          "rows": 466,
+          "observed_rate": 0.004291845493562232,
+          "forecast_mean": 0.003877772607414302,
+          "brier": 0.00424660475079129,
+          "log_loss": 0.024932737560248566,
+          "events": 2,
+          "mean_event_probability": 0.007364534058216923,
+          "mean_non_event_probability": 0.003862743463229808,
+          "event_brier_contribution": 0.004228863391082666,
+          "non_event_brier_contribution": 1.7741359708624694e-05
+        },
+        "attack_poisson": {
+          "rows": 466,
+          "observed_rate": 0.004291845493562232,
+          "forecast_mean": 0.0038777726074143014,
+          "brier": 0.004234950747469275,
+          "log_loss": 0.023976658566476714,
+          "events": 2,
+          "mean_event_probability": 0.009191414461417993,
+          "mean_non_event_probability": 0.0038548689787332507,
+          "event_brier_contribution": 0.004213311969214594,
+          "non_event_brier_contribution": 2.1638778254680873e-05
+        }
+      }
+    }
+  ],
+  "review_actual_hauls": [
+    {
+      "gameweek": 10,
+      "events": [
+        {
+          "player_id": 52,
+          "points": 16,
+          "minutes": 70,
+          "prior_15_hauls": 0,
+          "prior_10_hauls": 0,
+          "probabilities": {
+            "pooled": 0.003983071944236993,
+            "shrunk_recent": 0.002179736187187544,
+            "exposure": 0.0030822534186161596,
+            "attack_linear": 0.002692301680957945,
+            "attack_poisson": 0.002287151639236871
+          }
+        },
+        {
+          "player_id": 249,
+          "points": 16,
+          "minutes": 90,
+          "prior_15_hauls": 0,
+          "prior_10_hauls": 0,
+          "probabilities": {
+            "pooled": 0.003983071944236993,
+            "shrunk_recent": 0.002179736187187544,
+            "exposure": 0.005885634946554115,
+            "attack_linear": 0.011976200905627865,
+            "attack_poisson": 0.01621178789220736
+          }
+        }
+      ]
+    },
+    {
+      "gameweek": 11,
+      "events": [
+        {
+          "player_id": 86,
+          "points": 16,
+          "minutes": 73,
+          "prior_15_hauls": 0,
+          "prior_10_hauls": 1,
+          "probabilities": {
+            "pooled": 0.003984945760460483,
+            "shrunk_recent": 0.002139733966006851,
+            "exposure": 0.005028718829259391,
+            "attack_linear": 0.0048895918477608,
+            "attack_poisson": 0.004513720478301442
+          }
+        },
+        {
+          "player_id": 336,
+          "points": 15,
+          "minutes": 72,
+          "prior_15_hauls": 0,
+          "prior_10_hauls": 0,
+          "probabilities": {
+            "pooled": 0.003984945760460483,
+            "shrunk_recent": 0.002139733966006851,
+            "exposure": 0.004041200646858961,
+            "attack_linear": 0.004771430135368572,
+            "attack_poisson": 0.005219513603906126
+          }
+        }
+      ]
+    },
+    {
+      "gameweek": 12,
+      "events": [
+        {
+          "player_id": 339,
+          "points": 19,
+          "minutes": 69,
+          "prior_15_hauls": 0,
+          "prior_10_hauls": 0,
+          "probabilities": {
+            "pooled": 0.004001600640256103,
+            "shrunk_recent": 0.002115213835220274,
+            "exposure": 0.0036129480984165396,
+            "attack_linear": 0.003984509188665641,
+            "attack_poisson": 0.004080091320578124
+          }
+        },
+        {
+          "player_id": 515,
+          "points": 16,
+          "minutes": 70,
+          "prior_15_hauls": 0,
+          "prior_10_hauls": 0,
+          "probabilities": {
+            "pooled": 0.004001600640256103,
+            "shrunk_recent": 0.002115213835220274,
+            "exposure": 0.0033743598031257677,
+            "attack_linear": 0.0035740036953338552,
+            "attack_poisson": 0.003532293355844347
+          }
+        }
+      ]
+    },
+    {
+      "gameweek": 13,
+      "events": [
+        {
+          "player_id": 453,
+          "points": 15,
+          "minutes": 90,
+          "prior_15_hauls": 0,
+          "prior_10_hauls": 1,
+          "probabilities": {
+            "pooled": 0.004022673249222892,
+            "shrunk_recent": 0.0020988660154532056,
+            "exposure": 0.006152318088769579,
+            "attack_linear": 0.008786803536063443,
+            "attack_poisson": 0.011341154752519041
+          }
+        }
+      ]
+    },
+    {
+      "gameweek": 14,
+      "events": [
+        {
+          "player_id": 159,
+          "points": 16,
+          "minutes": 90,
+          "prior_15_hauls": 0,
+          "prior_10_hauls": 0,
+          "probabilities": {
+            "pooled": 0.0038623005877413937,
+            "shrunk_recent": 0.001993520606323274,
+            "exposure": 0.004867407717698193,
+            "attack_linear": 0.004055525507641718,
+            "attack_poisson": 0.003292383864995123
+          }
+        },
+        {
+          "player_id": 426,
+          "points": 16,
+          "minutes": 90,
+          "prior_15_hauls": 1,
+          "prior_10_hauls": 2,
+          "probabilities": {
+            "pooled": 0.0038623005877413937,
+            "shrunk_recent": 0.01478117589043792,
+            "exposure": 0.005663896631262493,
+            "attack_linear": 0.008699926025729384,
+            "attack_poisson": 0.011951150345076728
+          }
+        }
+      ]
+    },
+    {
+      "gameweek": 15,
+      "events": [
+        {
+          "player_id": 15,
+          "points": 15,
+          "minutes": 90,
+          "prior_15_hauls": 0,
+          "prior_10_hauls": 3,
+          "probabilities": {
+            "pooled": 0.0038777726074143014,
+            "shrunk_recent": 0.001983570549340272,
+            "exposure": 0.00553815433450264,
+            "attack_linear": 0.007407856110979713,
+            "attack_poisson": 0.00900260229282098
+          }
+        },
+        {
+          "player_id": 166,
+          "points": 20,
+          "minutes": 90,
+          "prior_15_hauls": 0,
+          "prior_10_hauls": 2,
+          "probabilities": {
+            "pooled": 0.0038777726074143014,
+            "shrunk_recent": 0.001983570549340272,
+            "exposure": 0.005155650792502764,
+            "attack_linear": 0.0073212120054541325,
+            "attack_poisson": 0.009380226630015007
+          }
+        }
+      ]
+    }
+  ],
+  "selected_minus_pooled_brier_block_bootstrap": {
+    "replicates": 5000,
+    "seed": 20261220,
+    "lower_2_5": -2.3866093411308915e-05,
+    "upper_97_5": -4.4455787511429325e-06,
+    "blocks": 6,
+    "illustrative_only": true
+  },
+  "archive_sha256": "1ab0140dfc0f453674f6e3bda3fb13fc17baf24598e612b96e69f1fb37b8c142"
+}
