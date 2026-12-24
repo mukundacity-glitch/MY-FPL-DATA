@@ -175,3 +175,51 @@ Early receipt issued 2026-12-24T19:31:15.125022Z before GW17 deadline
 2026-12-26T11:00:00Z, 686/686 players (both candidate models), payload
 SHA256 2b25f434c5c91ba92ff3ae9fc80e6ce78831c43b273090a274f3394159de77ce.
 This is genuinely prospective capture, not yet a result.
+
+## Follow-up — soft mean reliability and decision probe (Dec 24)
+
+A second study explicitly tested a KL minimum-distortion tilt of the
+conditional logistic distribution toward a *blend* of independently estimated
+minutes and legacy xMins. No player-specific fix. Strength grid 0/.2/.4/.6/.8/1
+with selection using only GW10–12 OOF metrics and prespecified non-inferiority
+constraints. Selection chose strength 0.0 (unmodified logistic). In retrospective
+GW13–16 review, unselected strength .6 had MAE 18.921, RMSE 27.432, start/
+appearance/60+ Brier .1309/.1283/.1385; this combination appears promising but
+**must not be cherry-picked** from reviewed outcomes. The selected candidate
+still fails the review MAE criterion. Full results in elite_reconcile_report.json.
+One more prospective candidate may be registered with a frozen strength,
+but cannot retrospectively substitute the winner. Current prospective receipt
+and protocol remain fixed.
+
+The controlled decision probe evaluates 100 distinct valid £100m squads drawn
+using predeadline GW16 prices and roster IDs, fixed RNG, positional quotas
+and maximum three per club; no invented manager purchase or transfer state.
+All use exact best projected XI plus captain, captain/vice and ordered bench,
+settled automatic substitutions including card-only appearance where attributed.
+Each squad sees the same real GW16 outcomes, so these are correlated
+controlled examples, not 100 independent manager decisions. Hindsight XI
+regret is an illustrative comparator, not a calibrated global optimum.
+The points prototype's lower average captain regret does not offset its
+slightly worse actual points.
+
+| Forecast | Mean points | Hindsight-XI regret | Captain regret | W/T/L vs production |
+|---|---:|---:|---:|---:|
+| Actual selected production | 30.95 | 4.79 | 4.22 | 0/100/0 |
+| V6 provisional | 29.89 | 5.85 | 4.83 | 20/43/37 |
+| Conditional logistic + empirical points | 30.81 | 4.93 | 4.04 | 24/43/33 |
+
+No decision superiority, no transfer/chip/rank result. Future study must use
+verified multi-GW states and appropriate opportunity cost rather than simulate
+historical buy prices or FT balances. Reproduce:
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=. python research/v6/elite_reconcile_validation.py pre.gz forecast.gz actual.gz
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=. python research/v6/elite_decision_probe.py pre.gz forecast.gz actual.gz gw16.gz
+```
+
+Regression results: 64 tests passed in the isolated research environment,
+including 12 research tests for PMF, conditional lineup, and reconciliation.
+Existing CI installs the package only; optional research dependencies are not
+installed there, hence optional tests skip rather than add dependencies to
+production. The previous research CI run 51653766491 succeeded with
+52 existing tests passing and 8 optional skips. No production schedule,
+dependency, release policy or existing code was changed.
