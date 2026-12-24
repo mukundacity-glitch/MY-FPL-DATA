@@ -17,6 +17,7 @@ from ._core.player import xmins_estimate as _minutes, fixture_projection as _fix
 from ._core.haul_tail import candidate_haul15  # experimental; not wired into bank outputs
 from ._core.haul_ladder import candidate_haul_probabilities  # experimental; opt-in only
 from ._core.points_risk import candidate_points_distributions, candidate_points_covariance
+from ._core.joint_minutes import candidate_joint_minutes_distributions
 from ._core.fixture_bonus import allocate_fixture_bonus, candidate_fixture_bonus
 from ._core.start_probability import candidate_start_probability as _candidate_start
 
