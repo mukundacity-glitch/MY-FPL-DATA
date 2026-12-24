@@ -187,3 +187,43 @@ PYTHONPATH=. python research/v6/elite_promotion_gate.py [receipt.json settlement
 ```
 75 local regression tests passed with research dependencies; existing GitHub
 workflow unchanged and optional modules skip if not installed.
+
+## Follow-up: authenticated cold-start full-fixture challenger
+
+The earlier cold posterior from GW15 was inserted into the positive-minute
+mass of cold players only and tested through the full match simulation in
+GW16. Official zero-chance inputs remained zero. This is a new candidate
+after reviewing GW16, so the single GW16 replay is a development check,
+not untouched final validation. Full 683-player results:
+
+| Metric | Selected production | Previous fixture chance | Cold posterior fixture |
+|---|---:|---:|---:|
+| xPts MAE | 1.06171 | 1.05740 | 1.03007 |
+| xMins MAE | 11.91581 | 12.46032 | 11.75609 |
+| xPts RMSE | 2.06152 | see machine report | 2.03454 |
+| xMins RMSE | 21.26450 | see machine report | 20.08090 |
+| Cold cohort xPts MAE | .00463 | .16553 | .02556 |
+| Cold cohort xMins MAE | .31019 | 3.43774 | .70178 |
+
+Cold residual errors remain worse than production for this one round.
+Warm cohort xPts MAE 1.49468 vs production 1.55064 and minutes MAE
+16.86901 vs production 17.28372. The new model improves all-roster mean
+errors in this development fold but still requires independent evidence.
+
+A **separate** prospective cold model was frozen using the two verified
+earlier cohorts (429 cold player-weeks, 3 appearances, Jeffreys posterior
+0.00813953) available before GW17. No subsequent outcomes
+or prior shadow receipts changed. 686/686 players with 2,048 shared
+fixture draws, captured 2026-12-24T20:20:29.642161+00:00 before deadline.
+Payload SHA256 9c7d7a52bba657e75dce1de8bb696d908103655f8cd6a001754e89215d2ee561.
+Scenario SHA256 2670ef9dd9ffea937439dd50716eec022e3c04c5431dd179a3384053dec23d88.
+Exact model code hashes verified. Keep this series separate; the
+posterior stays frozen for the six-GW prospective comparison. Capture new
+deadline-near receipts with the same version, and compare full cohort
+plus warm/cold separately; do not select among models on reviewed GW17.
+Reproduce retrospective phase with:
+```sh
+PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python research/v6/elite_cold_fixture_validation.py pre15.gz pre16.gz prod16.gz settled16.gz 2048
+# Prospective separate model (only while valid predeadline, source <=8h):
+PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python research/v6/elite_cold_fixture_shadow.py current.gz selected.gz main_commit /tmp/cold_receipt pre15.gz pre16.gz settled16.gz --n 2048
+```
