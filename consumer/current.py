@@ -29,6 +29,13 @@ MAX_ZIP = 128 * 1024 * 1024
 MAX_FILE = 256 * 1024 * 1024
 MAX_TOTAL = 512 * 1024 * 1024
 METRIC = re.compile(r"metrics/[a-z0-9_]+\.(json|csv|parquet)\Z")
+# Live editions also stage scenarios.json and, when odds match, validated_snapshot.json.
+EDITION_FILES = (
+    "current-predictions.json",
+    "receipt.json",
+    "scenarios.json",
+    "validated_snapshot.json",
+)
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *_args, **_kwargs):
@@ -95,7 +102,7 @@ def safe_extract(raw, directory):
                 if name!="metrics/":
                     raise ValueError("Unexpected artifact directory")
                 continue
-            if name not in ("current-predictions.json","receipt.json") and not METRIC.fullmatch(name):
+            if name not in EDITION_FILES and not METRIC.fullmatch(name):
                 raise ValueError("Unexpected artifact path")
             if i.file_size>MAX_FILE or (i.external_attr>>16)&0o170000==0o120000:
                 raise ValueError("Oversized or symbolic-link artifact member")
