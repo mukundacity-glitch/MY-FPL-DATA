@@ -1,0 +1,86 @@
+{
+ "2026-27 GW15": {
+  "baseline_points_mae": 1.2259,
+  "baseline_top20_actual": 3.8,
+  "minute_buckets": {
+   "0-1": {
+    "actual": 0.2429,
+    "predicted": 0.0106
+   },
+   "1-30": {
+    "actual": 17.9504,
+    "predicted": 14.2293
+   },
+   "30-60": {
+    "actual": 44.2243,
+    "predicted": 45.008
+   },
+   "60-75": {
+    "actual": 61.9492,
+    "predicted": 67.3144
+   },
+   "75-91": {
+    "actual": 81.2589,
+    "predicted": 84.5318
+   }
+  },
+  "minutes_mae": 12.7063,
+  "players": 679,
+  "points_mae": 1.1385,
+  "position_bias": {
+   "DEF": 0.2993,
+   "FWD": -0.0275,
+   "GK": 0.1104,
+   "MID": -0.1932
+  },
+  "top20_actual": 4.4
+ },
+ "2026-27 GW16": {
+  "baseline_points_mae": 1.1564,
+  "baseline_top20_actual": 5.75,
+  "minute_buckets": {
+   "0-1": {
+    "actual": 0.2386,
+    "predicted": 0.008
+   },
+   "1-30": {
+    "actual": 14.4426,
+    "predicted": 14.6492
+   },
+   "30-60": {
+    "actual": 46.1212,
+    "predicted": 44.4753
+   },
+   "60-75": {
+    "actual": 60.9014,
+    "predicted": 66.8511
+   },
+   "75-91": {
+    "actual": 83.6887,
+    "predicted": 84.9638
+   }
+  },
+  "minutes_mae": 11.9158,
+  "players": 683,
+  "points_mae": 1.0617,
+  "position_bias": {
+   "DEF": 0.131,
+   "FWD": 0.4726,
+   "GK": 0.7481,
+   "MID": -0.2185
+  },
+  "top20_actual": 6.1
+ },
+ "calibration": {
+  "apply_corrections": false,
+  "holdout_policy": "fit_on_earlier_weeks_score_on_later_unseen_week",
+  "minimum_required": 6,
+  "ready": false,
+  "reason": "Need 6+ scored Gameweeks and a hold-out week before any position or minutes correction.",
+  "scored_count": 2,
+  "scored_gameweeks": [
+   "2026-27 GW15",
+   "2026-27 GW16"
+  ]
+ }
+}

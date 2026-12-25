@@ -1,8 +1,8 @@
-# Vortex FPL Data
+# FPL Data
 
-## Vortex FPL Data — mandatory architecture and release status
+## FPL Data — mandatory architecture and release status
 
-Vortex FPL Data is the independent Vortex product name and intended sole mathematical source for every integrated consumer. The unified internal V6 engine is an isolated candidate, not yet a production release. [Single-source policy](docs/FPL_DATA_POLICY.md) · [Protected V1–V5 archive](ARCHIVE.md) · [Machine-readable engine policy](consumer/engine-policy.json). Existing approved workflows remain unchanged until their validated migration. After cutover, no legacy model, parallel forecast calculation or silent fallback is permitted. Continue independent validated work on failure and explicitly report affected values; correct mathematical defects centrally. This documentation does not activate V6 or change schedules/publishing. Vortex FPL Data is not the official Fantasy Premier League service; the official FPL API is an external input source.
+FPL Data is the independent product name and intended sole mathematical source for every integrated consumer. [Single-source policy](docs/FPL_DATA_POLICY.md) · [Protected archive](ARCHIVE.md) · [Machine-readable engine policy](consumer/engine-policy.json). Existing approved workflows remain unchanged until their validated migration. After cutover, no parallel forecast calculation or silent fallback is permitted. Continue independent validated work on failure and explicitly report affected values; correct mathematical defects centrally. This documentation does not change schedules or publishing. FPL Data is not the official Fantasy Premier League service; the official FPL API is an external input source.
 
 ## Current mathematical data hub
 
@@ -13,7 +13,7 @@ One selected live engine. One verified forecast edition. All player and team pre
 python consumer/current.py --output ./current-fpl-data
 ```
 
-Open the `metrics/` directory for xPts, xMins, xG, xA, xGI, FDR, clean sheets, DEFCON points/probability/contributions, starting and appearance probabilities, ownership, captaincy and differential rankings, plus generic Free Hit, Wildcard and lineup plans. JSON, CSV and Parquet are derived from the same mathematical tables, never separate predictions. Read [the stable catalog](consumer/consumer.json) for exact filenames. Forecasts remain private validated drafts; this does not activate publication or promote a new model. Effective ownership and personal transfers require independently verified field/manager inputs, not ownership proxies.
+Open the `metrics/` directory for xPts, xMins, xG, xA, xGI, FDR, clean sheets, DEFCON points/probability/contributions, starting and appearance probabilities, outcome quantiles and haul probabilities, ownership, captaincy and differential rankings, plus generic Free Hit, Wildcard, lineup, chip-timing, projected effective ownership and rank-aware captaincy views. JSON, CSV and Parquet are derived from the same mathematical tables, never separate predictions. Read [the stable catalog](consumer/consumer.json) for exact filenames. Forecasts remain private validated drafts; this does not activate publication or promote a new model. Observed field effective ownership still needs a verified sample. Personalized transfers need manager state: squad, selling prices, bank, free transfers and chips. If a refresh is late, keep the last verified edition until the deadline and mark it stale rather than blanking forecasts after 8 hours.
 
 The following older observation and graphics interfaces remain solely for compatibility while their dependencies are verified. They are not the current mathematical engine.
 

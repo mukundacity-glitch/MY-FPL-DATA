@@ -27,9 +27,13 @@ class ForecastEditionTests(unittest.TestCase):
         self.doc = dict(metadata=self.meta, roster=[dict(player_id=1,team_id=1)],
                         decisions=dict(generic_wildcard_draft=dict(status="ready",
                         analysis_gameweeks=[38], independent_weekly_xi_checks=[{}]),
-                        generic_free_hit_draft={"squad":[1]}, plans=[{}]),
+                        generic_free_hit_draft={"squad":[1]}, plans=[{}],
+                        chip_timing={"status":"ready"}, projected_effective_ownership={"players":[]},
+                        rank_aware_captaincy={"climb":{}}, personal_transfers={"status":"requires_manager_state"}),
                         tables={"player_fixture":[dict(player_id=1, fixture_id=1, gameweek=38,
-                            expected_minutes=80, fixture_expected_points=5, analytical_xpts=5)],
+                            expected_minutes=80, fixture_expected_points=5, analytical_xpts=5,
+                            appearance_probability=1.0, start_probability=0.9,
+                            sixty_minute_probability=0.85, decision_ready=True)],
                         "player_gameweek":[dict(player_id=1, gameweek=38, coverage="complete",
                             fixture_count=1, expected_minutes=80, analytical_xpts=5, gameweek_expected_points=5)],
                         "player_horizon":[{"player_id":1}], "team_fixture":[team]})
@@ -55,6 +59,19 @@ class ForecastEditionTests(unittest.TestCase):
         self.meta["calculated_at"] = (self.now-timedelta(hours=13)).isoformat()
         self.write()
         with self.assertRaisesRegex(ValueError, "Stale"):
+            self.check()
+
+    def test_retain_stale_until_deadline(self):
+        self.meta["calculated_at"] = (self.now-timedelta(hours=13)).isoformat()
+        self.write()
+        receipt = validate(self.root, now=self.now, allow_retain=True)
+        self.assertTrue(receipt["freshness"]["retained"])
+        self.assertEqual(receipt["freshness"]["code"], "STALE_EDITION")
+
+    def test_minutes_order_rejected(self):
+        self.doc["tables"]["player_fixture"][0]["sixty_minute_probability"] = 0.95
+        self.write()
+        with self.assertRaisesRegex(ValueError, "ordering"):
             self.check()
 
     def test_wrong_target(self):
@@ -126,5 +143,7 @@ class PlanningInputsTests(unittest.TestCase):
     def test_zero_minutes(self):
         for key in ("player_gameweek", "player_fixture"):
             self.case.doc["tables"][key][0]["expected_minutes"] = 0
+        self.case.doc["tables"]["player_fixture"][0].update(
+            appearance_probability=0.0, start_probability=0.0, sixty_minute_probability=0.0)
         self.case.write()
         self.assertIsNone(self.read()["players"][0]["xpts_per_minute"])

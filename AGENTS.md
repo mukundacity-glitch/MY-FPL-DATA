@@ -1,5 +1,11 @@
 # MY-FPL-DATA repository guidance
 
+## Agent handoff and naming (every agent, every session, without being asked)
+
+1. Start: run `git config core.hooksPath .githooks`, pull, read HANDOFF.md, continue from "Next step".
+2. Keep HANDOFF.md current before and after each step. Commit it with your work and push to a working branch, never force-push. Never write secrets in it.
+3. When talking to the owner, say "FPL Data". Never mention V1, V2 ... V6, even where internal files use them.
+
 ## Vortex FPL Data: single-source mathematics (mandatory migration policy)
 
 Read [Vortex FPL Data policy](docs/FPL_DATA_POLICY.md), [protected archive rules](ARCHIVE.md), and the [machine-readable engine policy](consumer/engine-policy.json) before mathematical, integration, or consumer work. Vortex FPL Data is the required user-facing product name of this independent Vortex project (not the official Fantasy Premier League service); internal engine versioning is retained. The isolated V6 candidate is not yet an approved production release. On verified individual cutover, consumers may use only the approved canonical Vortex FPL Data engine/interface, never V1–V5 or local duplicate mathematical models. Do not touch archived originals or introduce new legacy dependencies; isolated historical audit requires owner authorization. Fix mathematical defects centrally. Preserve existing approved workflows, schedules, publishing and non-math logic until validated cutover. On failure, continue independent validated work, mark affected values unavailable, suppress unsafe output, and emit explicit diagnostic notes; never silently fall back or fabricate values. Do not claim integration or P0/P1 complete without verified evidence.

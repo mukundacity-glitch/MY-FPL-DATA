@@ -103,7 +103,7 @@ jobs:
           path: ${{ runner.temp }}/metrics/
           if-no-files-found: error
           retention-days: 7
-      - name: Resume legacy decisions from the same capture
+      - name: Resume generic decisions from the same capture
         env:
           BUDGET_TENTHS: ${{ inputs.budget_tenths || 1049 }}
         run: |

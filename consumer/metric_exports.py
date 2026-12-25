@@ -15,6 +15,14 @@ WEEKLY = {
     "xg": ("expected_goals", "goals"),
     "xa": ("expected_assists", "assists"),
     "starting_probability": ("start_any_probability", "probability_0_to_1"),
+    "appearance_any_probability": ("appearance_any_probability", "probability_0_to_1"),
+    "sixty_any_probability": ("sixty_any_probability", "probability_0_to_1"),
+    "points_std": ("points_std", "expected_fpl_points_std"),
+    "p10": ("p10_points", "expected_fpl_points_quantile"),
+    "p50": ("p50_points", "expected_fpl_points_quantile"),
+    "p90": ("p90_points", "expected_fpl_points_quantile"),
+    "p_10plus": ("p_10plus", "probability_0_to_1"),
+    "p_15plus": ("p_15plus", "probability_0_to_1"),
 }
 
 def ranked_points(weekly, roster, *, differential=False):
@@ -56,7 +64,7 @@ def metric_views(doc):
     weekly = tables["player_gameweek"]
     for name, (field, unit) in WEEKLY.items():
         yield name, unit, [dict(player_id=r["player_id"], gameweek=r["gameweek"],
-              coverage=r["coverage"], value=r[field]) for r in weekly]
+              coverage=r["coverage"], value=r.get(field)) for r in weekly]
     yield "xgi", "goal_involvements", [
         dict(player_id=r["player_id"], gameweek=r["gameweek"], coverage=r["coverage"],
              value=None if r["expected_goals"] is None or r["expected_assists"] is None
@@ -102,6 +110,7 @@ def write_views(directory, *, now=None):
     doc = json.loads((root/"current-predictions.json").read_bytes())
     metadata = {k:receipt[k] for k in ("season","start_gameweek","through_gameweek",
                 "calculated_at","target_deadline","forecast_sha256","engine_commit","run_id","run_attempt")}
+    metadata["freshness_policy"] = doc.get("metadata", {}).get("freshness_policy")
     target = root/"metrics"
     if target.exists():
         raise ValueError("Metric edition already exists")
@@ -138,11 +147,22 @@ def write_views(directory, *, now=None):
                 manifest[path.name]=hashlib.sha256(path.read_bytes()).hexdigest()
         decisions=doc["decisions"]
         for name,key in (("wildcard","generic_wildcard_draft"),("free_hit","generic_free_hit_draft"),
-                         ("lineups","plans"),("lineup_picks","picks")):
-            write_json(name+".json",dict(metadata=metadata,data=decisions[key],personalized=False))
+                         ("lineups","plans"),("lineup_picks","picks"),
+                         ("chip_timing","chip_timing"),
+                         ("projected_effective_ownership","projected_effective_ownership"),
+                         ("rank_aware_captaincy","rank_aware_captaincy"),
+                         ("personal_transfers","personal_transfers")):
+            if key not in decisions:
+                raise ValueError("Missing hub decision export: "+key)
+            write_json(name+".json",dict(metadata=metadata,data=decisions[key],
+                                         personalized=key=="personal_transfers"))
         (stage/"manifest.json").write_bytes(canonical(dict(metadata=metadata,sha256=manifest,
-             unavailable={"effective_ownership":"No verified field EO feed",
-                          "personal_transfers":"Requires fresh authorized manager state"})))
+             unavailable={"observed_field_effective_ownership":"No verified field EO feed",
+                          "personal_transfers":"Requires fresh authorized manager state"},
+             freshness=metadata.get("freshness_policy") or {
+                 "fresh_max_age_hours": 12,
+                 "retain_last_verified_until_deadline": True,
+                 "stale_code": "STALE_EDITION"})))
         stage.rename(target)
     return manifest
 

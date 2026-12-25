@@ -20,6 +20,7 @@ from ..ingestion.original_day3_feature_evidence import capture_role_inputs
 from ..ingestion.settled_player_lines import fixture_lines
 from ..master import calculate_predictions, PROFILE
 from .selected_rate_inputs import compute, stamp, integer
+from .hub_enrichment import enrich_edition
 from ..benchmark.fdr_cycle import canonical
 
 
@@ -340,6 +341,17 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
     import numpy as np
     if not np.isfinite(f[["fixture_expected_points","expected_minutes"]].to_numpy(float)).all():
         raise ValueError("Nonfinite selected forecast")
+    from ..player_math.minutes_coherence import coherent_row
+    repaired = [coherent_row(r.appearance_probability, r.start_probability,
+                             r.sixty_minute_probability, r.expected_minutes)
+                for r in f.itertuples(index=False)]
+    if any(not row["decision_ready"] for row in repaired):
+        raise ValueError("Selected forecast contains nonfinite minutes fields")
+    f = f.copy()
+    f["appearance_probability"] = [row["appearance_probability"] for row in repaired]
+    f["start_probability"] = [row["start_probability"] for row in repaired]
+    f["sixty_minute_probability"] = [row["sixty_minute_probability"] for row in repaired]
+    f["expected_minutes"] = [row["expected_minutes"] for row in repaired]
     expected={(p["player_id"],x["fixture_id"]) for x in forecasts["team_forecasts"]["team_goals"]
               for p in roster if p["team_id"] in (x["home_team_id"],x["away_team_id"])}
     if set(zip(f.player_id,f.fixture_id))!=expected or len(f)!=len(expected):
@@ -370,7 +382,7 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
     for row in tables["player_fixture"]:
         row["source_name"]="MY-FPL-DATA"
         row["analytical_xpts"]=row["fixture_expected_points"]
-    return dict(metadata=dict(season=season,start_gameweek=gw,through_gameweek=38,
+    doc = dict(metadata=dict(season=season,start_gameweek=gw,through_gameweek=38,
         review_gameweek=max(src["history_gws"]),target_deadline=src["deadline"],calculated_at=src["cutoff"],
         settled_history_gameweeks=src["history_gws"],
         excluded_history_gameweeks=src["excluded_history_gameweeks"],
@@ -385,6 +397,11 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
         review_player_outcomes=review,roster=roster,teams=boot["teams"],
         decisions=decisions,player_history=gws,
         **({"planning_history": planning_history(src)} if context_path is not None else {}))
+    enrich_edition(doc)
+    if context_path is not None:
+        # Metrics-only staging still requires a decision-free capture.
+        doc["decisions"] = {}
+    return doc
 
 
 def main():
@@ -412,6 +429,7 @@ def main():
         doc["decisions"]=decide(None,src,weekly,a.budget_tenths)
         doc["decisions"]["generic_wildcard_draft"]=live_wildcard_plan(
             None,src,f,weekly,budget_tenths=a.budget_tenths,horizon=a.wildcard_weeks)
+        enrich_edition(doc)
     else:
         doc=run_live_pipeline(a.root,a.core_root,a.target_gw,budget_tenths=a.budget_tenths,
                               wildcard_weeks=a.wildcard_weeks,context_path=a.save_context)

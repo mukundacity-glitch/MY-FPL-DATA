@@ -1,6 +1,5 @@
 """Offline, private Master forecast -> 4K visual + narration script and timing contract."""
 import argparse
-import ast
 import gzip
 import json
 from pathlib import Path
@@ -14,22 +13,19 @@ from .voice import load_profile
 
 
 SPEECH_SOURCE = "f50f4ef794a6420567a45545319af88d83c7c32cb15859fe1f018fc90a4325c1"
+SPEECH_PATH = Path(__file__).with_name("speech_source.py.txt")
 
 
-def original_speech(root):
-    """Use only the checksum-pinned pure speech module, never execute the notebook/UI."""
-    notebook = json.loads((Path(root)/"legacy_benchmarks/v1/notebooks/WC_FH_source.ipynb").read_bytes())
-    for cell in notebook["cells"]:
-        for line in "".join(cell["source"]).splitlines():
-            if "tts_narration.py').write_text(" not in line:
-                continue
-            node=ast.parse(line).body[0].value.args[0]
-            if not isinstance(node,ast.Constant) or sha256(node.value.encode()).hexdigest()!=SPEECH_SOURCE:
-                raise ValueError("Unrecognized WC/FH speech normalizer")
-            isolated={}
-            exec(compile(node.value,"<pinned-wc-fh-speech>","exec"),isolated)
-            return isolated["prepare_tts"]
-    raise ValueError("WC/FH speech normalizer unavailable")
+def original_speech(root=None):
+    """Load the checksum-pinned speech normalizer from the canonical package source."""
+    raw = SPEECH_PATH.read_bytes()
+    if sha256(raw).hexdigest() != SPEECH_SOURCE:
+        raise ValueError("Unrecognized speech normalizer")
+    isolated = {}
+    exec(compile(raw.decode("utf-8"), "<pinned-speech>", "exec"), isolated)
+    if "prepare_tts" not in isolated:
+        raise ValueError("Speech normalizer unavailable")
+    return isolated["prepare_tts"]
 
 
 def select_rows(doc, compressed):
