@@ -8,7 +8,8 @@ from ..decision_engine.live_ownership import project_effective_ownership, rank_a
 from ..player_math.congestion import (
     fixture_congestion_index, load_external_schedule, role_rotation_weight)
 from ..player_math.minutes_bins import (
-    apply_congestion_shift, attach_minutes_bins, bins_coherent, bins_from_flat, clear_bins)
+    apply_congestion_shift, attach_minutes_bins, bins_coherent, bins_from_flat, clear_bins,
+    finalize_minutes_contract)
 from ..player_math.minutes_coherence import apply_to_fixture_row, minutes_ok, ordering_ok
 from ..player_math.outcome_distribution import attach_fixture_distribution, gameweek_distribution
 from ..player_math.points_reconcile import reconcile_from_minutes_bins
@@ -103,6 +104,7 @@ def enrich_fixture_rows(rows, *, congestion_index=None, roster=None):
             row.setdefault("congestion_flags", ["congestion_context_unavailable"])
             row.setdefault("congestion_severity", 0.0)
         reconcile_from_minutes_bins(row, original)
+        finalize_minutes_contract(row)
         attach_fixture_distribution(row)
         if not row.get("decision_ready"):
             blocked.append(dict(player_id=row.get("player_id"), fixture_id=row.get("fixture_id"),
@@ -270,6 +272,7 @@ def enrich_edition(doc, *, root=None):
                      season=doc.get("metadata", {}).get("season"),
                      gameweek=doc.get("metadata", {}).get("start_gameweek"))
     enrich_weekly_rows(doc["tables"]["player_gameweek"], fixtures)
+    assert_published_coherence(fixtures)
     by_player = {p["player_id"]: p for p in roster}
     for row in doc["tables"]["player_gameweek"]:
         player = by_player.get(row["player_id"]) or {}
@@ -295,6 +298,7 @@ def enrich_edition(doc, *, root=None):
         status=overrides.get("status"), count=len(overrides.get("overrides") or []))
     doc["metadata"]["freshness_policy"] = dict(
         fresh_max_age_hours=12, retain_last_verified_until_deadline=True,
+        retain_last_verified_after_deadline=True, default_allow_retain=True,
         stale_code="STALE_EDITION")
     doc["metadata"]["dixon_coles"] = dict(applied=True, rho=-0.08,
                                           home_away_splits=True)

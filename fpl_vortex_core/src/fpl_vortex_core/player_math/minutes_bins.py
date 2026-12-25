@@ -142,12 +142,97 @@ def split_sixty(row, p_appear, p_start, p60, expected_minutes):
 
 def write_bins(row, bins):
     bins = normalize_bins(bins)
-    row["minutes_bins"] = dict(bins)
-    row["p_min_0"] = bins["0"]
-    row["p_min_1_59"] = bins["1-59"]
-    row["p_min_60_89"] = bins["60-89"]
-    row["p_min_90"] = bins["90"]
-    return bins
+    return write_exact_bins(row, bins)
+
+
+def write_exact_bins(row, bins):
+    """Publish already-coherent bin masses without a second renormalisation."""
+    published = {k: float(bins[k]) for k in BINS}
+    row["minutes_bins"] = dict(published)
+    row["p_min_0"] = published["0"]
+    row["p_min_1_59"] = published["1-59"]
+    row["p_min_60_89"] = published["60-89"]
+    row["p_min_90"] = published["90"]
+    return published
+
+
+def finalize_minutes_contract(row):
+    """Project one published row onto the minutes probability and 4-bin contract.
+
+    Congestion writes appearance as ``1 - bins["0"]``. Later xPts reconciliation
+    rebuilds appearance as the sum of the three playing bins. Those two floats
+    can differ by one ULP, which leaves ``start_probability`` above appearance
+    and fails the published ordering check. This repair keeps the model masses
+    and restores exact identities.
+    """
+    if row.get("decision_ready") is False or row.get("coverage") == "pending":
+        return row
+    if row.get("coverage") == "blank":
+        write_exact_bins(row, empty_bins())
+        row["appearance_probability"] = 0.0
+        row["start_probability"] = 0.0
+        row["sixty_minute_probability"] = 0.0
+        row["expected_minutes"] = 0.0
+        row["p_appear"] = 0.0
+        row["p_start"] = 0.0
+        row["p_60+"] = 0.0
+        return row
+    appear = row.get("appearance_probability", row.get("appearance_any_probability"))
+    start = row.get("start_probability", row.get("start_any_probability"))
+    p60 = row.get("sixty_minute_probability", row.get("sixty_any_probability"))
+    if not all(_finite(v) for v in (appear, start, p60)):
+        return row
+    bins = bins_from_flat(row)
+    if bins is not None:
+        appear = _clip01(1.0 - _clip01(bins["0"]))
+        p60 = _clip01(bins["60-89"] + bins["90"])
+        long_mass = bins["60-89"] + bins["90"]
+        share90 = 0.0 if long_mass <= EPS else _clip01(bins["90"] / long_mass)
+    else:
+        appear, start, p60 = _clip01(appear), _clip01(start), _clip01(p60)
+        share90 = None
+    appear = max(_clip01(appear), _clip01(start), _clip01(p60))
+    start = min(appear, max(_clip01(start), _clip01(p60)))
+    p60 = min(_clip01(p60), start)
+    if share90 is None:
+        bins = split_sixty(row, appear, start, p60, row.get("expected_minutes"))
+        write_bins(row, bins)
+        appear = _clip01(1.0 - row["minutes_bins"]["0"])
+        p60 = _clip01(row["minutes_bins"]["60-89"] + row["minutes_bins"]["90"])
+        start = min(appear, max(start, p60))
+        p60 = min(p60, start)
+        long_mass = row["minutes_bins"]["60-89"] + row["minutes_bins"]["90"]
+        share90 = 0.0 if long_mass <= EPS else _clip01(row["minutes_bins"]["90"] / long_mass)
+    bins = {
+        "0": max(0.0, 1.0 - appear),
+        "1-59": max(0.0, appear - p60),
+        "90": max(0.0, p60 * (0.0 if share90 is None else share90)),
+        "60-89": 0.0,
+    }
+    bins["60-89"] = max(0.0, p60 - bins["90"])
+    bins["0"] = max(0.0, 1.0 - (bins["1-59"] + bins["60-89"] + bins["90"]))
+    write_exact_bins(row, bins)
+    appear = 1.0 - bins["0"]
+    p60 = bins["60-89"] + bins["90"]
+    start = min(appear, max(start, p60))
+    row["appearance_probability"] = appear
+    row["start_probability"] = start
+    row["sixty_minute_probability"] = p60
+    minutes = expected_minutes_from_bins(bins, row)
+    from .minutes_coherence import minutes_support
+    low, high = minutes_support(appear, p60)
+    row["expected_minutes"] = min(max(minutes, low), high)
+    row["p_appear"] = appear
+    row["p_start"] = start
+    row["p_60+"] = p60
+    if _finite(row.get("appearance_points")):
+        repaired_points = appear + p60
+        delta = repaired_points - float(row["appearance_points"])
+        row["appearance_points"] = repaired_points
+        for key in ("fixture_expected_points", "analytical_xpts", "gameweek_expected_points"):
+            if _finite(row.get(key)):
+                row[key] = float(row[key]) + delta
+    return row
 
 
 def clear_bins(row):
@@ -190,7 +275,7 @@ def attach_minutes_bins(row):
     row["p_appear"] = row["appearance_probability"]
     row["p_start"] = row["start_probability"]
     row["p_60+"] = row["sixty_minute_probability"]
-    return row
+    return finalize_minutes_contract(row)
 
 
 def apply_congestion_shift(row, congestion):
@@ -230,4 +315,4 @@ def apply_congestion_shift(row, congestion):
     row["p_appear"] = appear
     row["p_start"] = row["start_probability"]
     row["p_60+"] = p60
-    return row
+    return finalize_minutes_contract(row)

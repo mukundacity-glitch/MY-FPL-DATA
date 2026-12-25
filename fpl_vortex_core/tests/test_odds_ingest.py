@@ -20,6 +20,10 @@ class OddsIngestTests(unittest.TestCase):
                         os.environ[name] = value
             self.assertEqual(result["market_odds_status"], "NO_ODDS_API_KEY")
             self.assertIsNone(result["markets"])
+            rows = [dict(fixture_id=7, model_lambda_home=1.2, model_lambda_away=1.1)]
+            blended, receipt = maybe_blend_team_table(rows, result["markets"], weight=result["weight"])
+            self.assertEqual(blended[0]["model_lambda_home"], 1.2)
+            self.assertEqual(receipt["market_odds_status"], "not_used")
 
     def test_the_odds_api_key_counts_as_present(self):
         with tempfile.TemporaryDirectory() as tmp:

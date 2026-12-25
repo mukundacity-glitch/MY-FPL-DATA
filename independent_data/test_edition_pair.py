@@ -71,11 +71,15 @@ class EditionPairTests(unittest.TestCase):
             verify_pair(self.root,now=self.now)
 
     def test_current_edition_hash_and_age(self):
+        valid = self.forecast
         self.forecast=b'corrupt';self.write()
         with self.assertRaisesRegex(ValueError,"forecast checksum"):
             verify_pair(self.root,now=self.now)
-        with self.assertRaisesRegex(ValueError,"STALE_EDITION"):
-            verify_pair(self.root,now=datetime(2026,12,19,5,tzinfo=timezone.utc))
+        self.forecast = valid
+        self.write()
+        retained = verify_pair(self.root,now=datetime(2026,12,19,5,tzinfo=timezone.utc))
+        self.assertEqual(retained["status"], "partial")
+        self.assertTrue(retained["freshness"]["retained"])
 
     def test_same_run_different_payload_detected(self):
         self.doc["model"]["predictions"][0]["gameweeks"][0]["points"]=99.

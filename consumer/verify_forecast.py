@@ -44,14 +44,14 @@ def finite(value, lo, hi):
 def equal(a, b):
     require(math.isclose(a, b, abs_tol=1e-7, rel_tol=1e-9), "Forecast totals disagree")
 
-def read_metrics(directory, *, now=None, season=None, gameweek=None, deadline=None, allow_retain=False):
+def read_metrics(directory, *, now=None, season=None, gameweek=None, deadline=None, allow_retain=True):
     """Read verified metric tables without requiring or exposing squad decisions."""
     receipt, doc = _read_edition(directory, now=now, season=season, gameweek=gameweek,
                                  deadline=deadline, allow_retain=allow_retain)
     return receipt, {key: doc[key] for key in ("metadata", "roster", "tables")}
 
 
-def _read_edition(directory, *, now, season, gameweek, deadline, allow_retain=False):
+def _read_edition(directory, *, now, season, gameweek, deadline, allow_retain=True):
     import gzip
     now = now or datetime.now(timezone.utc)
     root = Path(directory)
@@ -75,14 +75,14 @@ def _read_edition(directory, *, now, season, gameweek, deadline, allow_retain=Fa
                 "target_deadline", "provider_commit", "selected_math"):
         require(m[key] == receipt[key], "Receipt mismatch: " + key)
     require(m["official_source_sha256"] == receipt["source_sha256"], "Source identity mismatch")
-    start = m["start_gameweek"]
-    require(type(start) is int and 1 <= start <= 38 and m["through_gameweek"] == 38, "Wrong horizon")
+    start_gw = m["start_gameweek"]
+    require(type(start_gw) is int and 1 <= start_gw <= 38 and m["through_gameweek"] == 38, "Wrong horizon")
     captured, target = stamp(m["calculated_at"]), stamp(m["target_deadline"])
     freshness = classify(captured, now, target, allow_retain=allow_retain)
     require(freshness["current"] or freshness["retained"], "Stale or post-deadline forecast")
     receipt = dict(receipt, freshness=freshness)
     require(season is None or m["season"] == season, "Wrong season")
-    require(gameweek is None or start == gameweek, "Wrong gameweek")
+    require(gameweek is None or start_gw == gameweek, "Wrong gameweek")
     require(deadline is None or target == deadline, "Wrong deadline")
     require(set(tables) == set(TABLE_KEYS) and receipt["rows"] ==
             {k: len(v) for k,v in tables.items()}, "Table count mismatch")
@@ -90,7 +90,7 @@ def _read_edition(directory, *, now, season, gameweek, deadline, allow_retain=Fa
     roster = index(doc["roster"], ("player_id",))
     require(set(ix["player_horizon"]) == set(roster), "Incomplete player horizon")
     require(set(ix["player_gameweek"]) == {(pid, gw) for pid, in roster
-            for gw in range(start, 39)}, "Incomplete weekly coverage")
+            for gw in range(start_gw, 39)}, "Incomplete weekly coverage")
     grouped = defaultdict(list)
     for (pid, fid), row in ix["player_fixture"].items():
         team = ix["team_fixture"][(fid,)]
@@ -104,9 +104,10 @@ def _read_edition(directory, *, now, season, gameweek, deadline, allow_retain=Fa
             finite(row["expected_minutes"], 0, 90)
             if all(k in row for k in ("appearance_probability", "start_probability", "sixty_minute_probability")):
                 appear = finite(row["appearance_probability"], 0, 1)
-                start = finite(row["start_probability"], 0, 1)
+                p_start = finite(row["start_probability"], 0, 1)
                 sixty = finite(row["sixty_minute_probability"], 0, 1)
-                require(0 <= sixty <= start + 1e-12 <= appear + 1e-12, "Minutes probability ordering")
+                require(0 <= sixty <= p_start + 1e-12 and p_start <= appear + 1e-12,
+                        "Minutes probability ordering")
                 p_short = max(0.0, appear - sixty)
                 low = sixty * 60 + p_short * 1
                 high = min(sixty * 90 + p_short * 59, 90 * appear)
@@ -133,7 +134,7 @@ def _read_edition(directory, *, now, season, gameweek, deadline, allow_retain=Fa
             equal(row["analytical_xpts"], math.fsum(x["fixture_expected_points"] for x in parts))
             equal(row["analytical_xpts"], row["gameweek_expected_points"])
     for row in ix["team_fixture"].values():
-        require(start <= row["gameweek"] <= 38, "Team fixture outside horizon")
+        require(start_gw <= row["gameweek"] <= 38, "Team fixture outside horizon")
         for side in ("home", "away"):
             attack = finite(row["attack_fdr_" + side], 1, 5)
             defence = finite(row["defence_fdr_" + side], 1, 5)
@@ -145,7 +146,7 @@ def _read_edition(directory, *, now, season, gameweek, deadline, allow_retain=Fa
     return receipt, doc
 
 
-def validate(directory, *, now=None, season=None, gameweek=None, deadline=None, allow_retain=False):
+def validate(directory, *, now=None, season=None, gameweek=None, deadline=None, allow_retain=True):
     receipt, doc = _read_edition(directory, now=now, season=season, gameweek=gameweek,
                                  deadline=deadline, allow_retain=allow_retain)
     start = receipt["start_gameweek"]
@@ -171,6 +172,9 @@ if __name__ == "__main__":
     p.add_argument("--season")
     p.add_argument("--gameweek", type=int)
     p.add_argument("--deadline", type=stamp)
+    p.add_argument("--require-fresh", action="store_true",
+                   help="Reject retained editions older than the fresh window or past deadline")
     a = p.parse_args()
-    r = validate(a.directory, season=a.season, gameweek=a.gameweek, deadline=a.deadline)
+    r = validate(a.directory, season=a.season, gameweek=a.gameweek, deadline=a.deadline,
+                 allow_retain=not a.require_fresh)
     print("Verified forecast edition:", r["forecast_sha256"], r["rows"])

@@ -11,12 +11,15 @@ class FreshnessAndCalibrationTests(unittest.TestCase):
         deadline = now + timedelta(hours=10)
         captured = now - timedelta(hours=13)
         blocked = classify(captured, now, deadline, allow_retain=False)
-        retained = classify(captured, now, deadline, allow_retain=True)
+        retained = classify(captured, now, deadline)
         self.assertEqual(blocked["status"], "unavailable")
         self.assertTrue(retained["retained"])
         self.assertEqual(retained["code"], "STALE_EDITION")
-        post = classify(captured, deadline, deadline, allow_retain=True)
-        self.assertFalse(post["retained"])
+        post = classify(captured, deadline, deadline)
+        self.assertTrue(post["retained"])
+        self.assertEqual(post["reason"], "post_deadline_retaining_last_verified_edition")
+        strict_post = classify(captured, deadline, deadline, allow_retain=False)
+        self.assertFalse(strict_post["retained"])
 
     def test_eight_hour_age_is_still_fresh_for_hub(self):
         now = datetime(2026, 12, 25, 18, tzinfo=timezone.utc)

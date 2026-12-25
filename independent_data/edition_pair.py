@@ -63,8 +63,9 @@ def verify_pair(root, *, now=None):
         raise ValueError("PROVENANCE_MISMATCH: archive and forecast target differ")
     now = now or datetime.now(timezone.utc)
     capture, deadline = stamp(receipt["calculated_at"]), stamp(receipt["target_deadline"])
-    if not capture <= now < min(deadline, capture + timedelta(hours=12)):
+    if capture > now:
         raise ValueError("STALE_EDITION: archive and forecast must be current")
+    retained = not (capture <= now < min(deadline, capture + timedelta(hours=12)))
     # The final Actions artifact includes full planning decisions, whereas
     # published provisional metrics are a separate byte representation from
     # the same run. Their byte hashes legitimately differ. Check the public
@@ -96,9 +97,14 @@ def verify_pair(root, *, now=None):
     if roster != snapshot or set(expected) != set(roster) or set(observed) != set(roster) or any(
             observed[pid] != (expected[pid],) for pid in roster):
         raise ValueError("PROVENANCE_MISMATCH: archive and forecast shared player projections differ")
-    return {"status": "ok", "source": "Vortex FPL Data", "gameweek": gw,
-            "provider_commit": provider, "run_id": receipt["run_id"],
-            "forecast_sha256": receipt["forecast_sha256"]}
+    result = {"status": "partial" if retained else "ok", "source": "Vortex FPL Data",
+              "gameweek": gw, "provider_commit": provider, "run_id": receipt["run_id"],
+              "forecast_sha256": receipt["forecast_sha256"]}
+    if retained:
+        result["freshness"] = dict(status="partial", code="STALE_EDITION", current=False,
+                                   retained=True,
+                                   reason="retaining_last_verified_edition")
+    return result
 
 
 if __name__ == "__main__":

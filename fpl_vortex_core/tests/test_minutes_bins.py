@@ -79,3 +79,24 @@ class MinutesBinsTests(unittest.TestCase):
         enrich_fixture_rows(rows)
         self.assertIsNotNone(rows[0]["minutes_bins"])
         self.assertAlmostEqual(sum(rows[0]["minutes_bins"].values()), 1.0, places=9)
+
+    def test_reconcile_does_not_leave_start_above_appearance_by_one_ulp(self):
+        from fpl_vortex_core.player_math.minutes_bins import finalize_minutes_contract
+        from fpl_vortex_core.player_math.points_reconcile import reconcile_from_minutes_bins
+        row = dict(position="DEF", appearance_probability=0.9944890469432165,
+                   start_probability=0.9944890469432165,
+                   sixty_minute_probability=0.9803180247972016, expected_minutes=86.0,
+                   appearance_points=1.97, fixture_expected_points=4.0, analytical_xpts=4.0,
+                   decision_ready=True, status="a")
+        attach_minutes_bins(row)
+        apply_congestion_shift(row, dict(severity=0.2, role_rotation_weight=0.4))
+        # Recreate the published ULP drift seen after congestion plus bin reconciliation.
+        row["appearance_probability"] = 0.9944890469432164
+        row["start_probability"] = 0.9944890469432165
+        reconcile_from_minutes_bins(row, dict(row))
+        finalize_minutes_contract(row)
+        self.assertLessEqual(row["sixty_minute_probability"], row["start_probability"] + 1e-12)
+        self.assertLessEqual(row["start_probability"], row["appearance_probability"] + 1e-12)
+        bins = bins_from_flat(row)
+        self.assertTrue(bins_coherent(bins, row["appearance_probability"],
+                                      row["sixty_minute_probability"]))

@@ -245,20 +245,33 @@ jobs:
         with:
           ref: main
       - uses: actions/download-artifact@v4
+        id: planning
+        continue-on-error: true
         with:
           name: vortex-planning-inputs
-          path: exports/metrics_current
+          path: ${{ runner.temp }}/planning-inputs
       - name: Publish verified metrics even when squad generation fails
         run: |
           set -euo pipefail
+          incoming="${RUNNER_TEMP}/planning-inputs"
+          if [[ "${{ steps.planning.outcome }}" != "success" || ! -f "$incoming/receipt.json" ]]; then
+            echo "No newly verified planning inputs; keeping the last published FPL Data edition."
+            exit 0
+          fi
           python - <<'PYCODE'
-          import json, os
+          import json, os, shutil
           from pathlib import Path
           from consumer.verify_forecast import read_metrics
-          root = Path("exports/metrics_current")
-          receipt, _ = read_metrics(root)
-          if receipt["engine_commit"] != os.environ["GITHUB_SHA"] or json.loads((root/"planning.json").read_bytes())["receipt"] != receipt:
+          incoming = Path(os.environ["RUNNER_TEMP"]) / "planning-inputs"
+          receipt, _ = read_metrics(incoming)
+          if receipt["engine_commit"] != os.environ["GITHUB_SHA"] or json.loads((incoming/"planning.json").read_bytes())["receipt"] != receipt:
               raise ValueError("Edition identity mismatch")
+          dest = Path("exports/metrics_current")
+          dest.mkdir(parents=True, exist_ok=True)
+          for name in ("planning.json", "current-predictions.json.gz", "receipt.json", "scenarios.json"):
+              src = incoming / name
+              if src.is_file():
+                  shutil.copyfile(src, dest / name)
           PYCODE
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

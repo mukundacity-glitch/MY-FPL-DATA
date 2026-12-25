@@ -56,3 +56,16 @@ class MinutesCoherenceTests(unittest.TestCase):
         self.assertTrue(all(r["decision_ready"] for r in rows))
         fatawu = next(r for r in rows if r["player_id"] == 315)
         self.assertLessEqual(fatawu["sixty_minute_probability"], fatawu["start_probability"] + 1e-12)
+
+    def test_full_enrichment_keeps_published_ordering(self):
+        path = ROOT / "exports/metrics_current/current-predictions.json.gz"
+        doc = json.loads(gzip.decompress(path.read_bytes()))
+        from fpl_vortex_core.publishing.hub_enrichment import enrich_edition
+        enrich_edition(doc)
+        rows = doc["tables"]["player_fixture"]
+        self.assertTrue(assert_published_coherence(rows))
+        for row in rows:
+            if row.get("decision_ready") is False:
+                continue
+            self.assertLessEqual(row["start_probability"], row["appearance_probability"] + 1e-12)
+            self.assertLessEqual(row["sixty_minute_probability"], row["start_probability"] + 1e-12)
