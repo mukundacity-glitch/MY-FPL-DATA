@@ -50,6 +50,14 @@ def _scale_attack(expected, minutes, full=90.0):
     return expected * (minutes / full)
 
 
+def _scale_to_state(expected, minutes, expected_minutes):
+    if minutes <= 0 or expected == 0:
+        return 0.0
+    if expected_minutes <= 1e-12:
+        return expected * (minutes / 90.0)
+    return expected * (minutes / expected_minutes)
+
+
 def fixture_pmf(row):
     """Return {points: probability} for one coherent player-fixture row."""
     if row.get("decision_ready") is False or row.get("coverage") == "pending":
@@ -72,7 +80,9 @@ def fixture_pmf(row):
         if mass <= 0:
             return {0: 1.0}
         p_dnp, p_short, p_6089, p_90 = p_dnp / mass, p_short / mass, p_6089 / mass, p_90 / mass
-        short_minutes, mid_minutes, full_minutes = 30.0, 75.0, 90.0
+        from .minutes_bins import centers_for
+        centers = centers_for(row)
+        short_minutes, mid_minutes, full_minutes = centers["1-59"], centers["60-89"], centers["90"]
         states = ((0.0, p_dnp, 0.0, 0.0),
                   (short_minutes, p_short, 1.0, 0.0),
                   (mid_minutes, p_6089, 2.0, 0.75),
@@ -92,8 +102,6 @@ def fixture_pmf(row):
                   (long_minutes, p_long, 2.0, 1.0))
     xg = _finite(row.get("expected_goals"))
     xa = _finite(row.get("expected_assists"))
-    cs = min(1.0, max(0.0, _finite(row.get("clean_sheet_earning_probability",
-                                           row.get("player_clean_sheet_probability")))))
     defcon = min(1.0, max(0.0, _finite(row.get("defcon_probability"))))
     bonus = [_finite(row.get("bonus_1_probability")),
              _finite(row.get("bonus_2_probability")),
@@ -102,16 +110,38 @@ def fixture_pmf(row):
     pmf = defaultdict(float)
     goal_pts = GOAL_POINTS.get(position, 4)
     cs_pts = CLEAN_SHEET_POINTS.get(position, 0)
+    opp_lam = _finite(row.get("opponent_projected_goals"))
+    save_pts = _finite(row.get("save_points"))
+    pen_save_pts = _finite(row.get("penalty_save_points"))
+    negative = _finite(row.get("negative_event_deductions"))
+    minutes_now = max(_finite(row.get("expected_minutes")), 1e-9)
     for mins, p_state, appearance_pts, long_flag in states:
         if p_state <= 0:
             continue
-        goals = poisson_pmf(_scale_attack(xg, mins), 4)
-        assists = poisson_pmf(_scale_attack(xa, mins), 3)
+        goals = poisson_pmf(_scale_to_state(xg, mins, minutes_now), 5)
+        assists = poisson_pmf(_scale_to_state(xa, mins, minutes_now), 4)
+        if opp_lam > 0 and mins >= 60.0:
+            cs_hit = exp(-opp_lam * (mins / 90.0))
+        elif mins >= 60.0:
+            cs = min(1.0, max(0.0, _finite(row.get("clean_sheet_earning_probability",
+                                                   row.get("player_clean_sheet_probability")))))
+            cs_hit = cs
+        else:
+            cs_hit = 0.0
+        conceded = (poisson_pmf(opp_lam * mins / 90.0, 8)
+                    if position in ("GK", "DEF") and mins > 0 and opp_lam > 0 else [1.0])
+        extra = _scale_to_state(save_pts + pen_save_pts + negative, mins, minutes_now)
+        extra_base = int(extra) if extra >= 0 else -int(-extra)
+        extra_frac = extra - extra_base
+        bonus_states = [(0, max(0.0, 1.0 - bonus_mass) if mins > 0 else 1.0)]
+        if mins > 0:
+            bonus_states.extend((award, pb) for award, pb in enumerate(bonus, 1) if pb > 0)
+        extra_states = [(extra_base, 1.0 - abs(extra_frac))]
+        if abs(extra_frac) > 1e-12:
+            extra_states.append((extra_base + (-1 if extra_frac < 0 else 1), abs(extra_frac)))
         for g, pg in enumerate(goals):
             for a, pa in enumerate(assists):
-                base = appearance_pts + g * goal_pts + a * 3
                 attack = p_state * pg * pa
-                cs_hit = cs * float(long_flag)
                 dc_hit = defcon if mins > 0 else 0.0
                 for cs_on, pcs in ((0, 1.0 - cs_hit), (cs_pts, cs_hit)):
                     if pcs <= 0:
@@ -119,12 +149,19 @@ def fixture_pmf(row):
                     for dc_on, pdc in ((0, 1.0 - dc_hit), (2, dc_hit)):
                         if pdc <= 0:
                             continue
-                        p_no_bonus = max(0.0, 1.0 - bonus_mass) if mins > 0 else 1.0
-                        pmf[int(base + cs_on + dc_on)] += attack * pcs * pdc * p_no_bonus
-                        if mins > 0:
-                            for award, pb in enumerate(bonus, 1):
-                                if pb > 0:
-                                    pmf[int(base + cs_on + dc_on + award)] += attack * pcs * pdc * pb
+                        for conceded_goals, pc in enumerate(conceded):
+                            if pc <= 0:
+                                continue
+                            gc_pts = -(conceded_goals // 2) if position in ("GK", "DEF") else 0
+                            base = appearance_pts + g * goal_pts + a * 3 + cs_on + dc_on + gc_pts
+                            for extra_pts, pe in extra_states:
+                                if pe <= 0:
+                                    continue
+                                for award, pb in bonus_states:
+                                    if pb <= 0:
+                                        continue
+                                    pmf[int(base + extra_pts + award)] += (
+                                        attack * pcs * pdc * pc * pe * pb)
     total = sum(pmf.values())
     if total <= 0:
         return {0: 1.0}

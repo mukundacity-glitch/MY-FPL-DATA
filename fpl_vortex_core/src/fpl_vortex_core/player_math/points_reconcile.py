@@ -192,6 +192,48 @@ def reconcile_from_minutes_bins(row, original=None):
     return finalize_minutes_contract(row)
 
 
+def refresh_component_totals(row):
+    """Publish coherent xPts and minutes-bin totals from the current components."""
+    from .minutes_bins import bins_from_flat, centers_for, finalize_minutes_contract
+
+    if not row.get("decision_ready"):
+        return row
+    if all(key in row and _finite(row[key]) for key in COMPONENT_FIELDS):
+        total = sum(float(row[key]) for key in COMPONENT_FIELDS)
+        row["fixture_expected_points"] = total
+        row["analytical_xpts"] = total
+    bins = bins_from_flat(row)
+    if bins is None:
+        return row
+    position = row.get("position") or "MID"
+    cs_pts = CS_POINTS.get(position, 0)
+    cs_full, cs_partial = _cs_exposure(row)
+    minutes_now = float(row["expected_minutes"]) if _finite(row.get("expected_minutes")) else 0.0
+    by_bin = {}
+    centers = centers_for(row)
+    for name, mass in bins.items():
+        minutes = centers[name]
+        app_pts = 0.0 if name == "0" else (1.0 if name == "1-59" else 2.0)
+        scale = 0.0 if minutes <= 0 or minutes_now <= 1e-12 else minutes / minutes_now
+        attack = 0.0
+        for key in ("goal_points", "assist_points", "save_points", "penalty_save_points",
+                    "defcon_points", "bonus_points", "negative_event_deductions",
+                    "goals_conceded_deduction"):
+            if _finite(row.get(key)) and minutes > 0:
+                attack += float(row[key]) * scale
+        cs = 0.0
+        if name == "90":
+            cs = cs_full * cs_pts
+        elif name == "60-89":
+            cs = cs_partial * cs_pts
+        by_bin[name] = app_pts + attack + cs
+    row["xpts_by_minutes_bin"] = by_bin
+    row["xpts_minutes_bin_total"] = sum(bins[name] * by_bin[name] for name in bins)
+    row["xpts_reconciled"] = True
+    row["xpts_from_minutes_bins"] = True
+    return finalize_minutes_contract(row)
+
+
 def appearance_points_consistent(row, tol=1e-9):
     if not row.get("decision_ready"):
         return row.get("analytical_xpts") is None

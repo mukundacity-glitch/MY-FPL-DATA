@@ -22,7 +22,10 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 - Accuracy ledger scores per-bin Brier and log-loss when archived forecasts contain the 4-bin fields. GW15-16 archives do not, so those weeks stay unavailable rather than reconstructed.
 - Calibration remains off. Only GW15 and GW16 have paired selected live forecasts and settlements.
 - Live team rows now apply Dixon-Coles low-score correlation and keep explicit home/away attack-defence splits.
-- Bonus points are re-awarded as a match-relative BPS contest with official tie handling.
+- Bonus points are published as probability-weighted expected bonus (`1*p1 + 2*p2 + 3*p3`) and conserved to the official 6-point match pool. Deterministic 3/2/1 awards of mean BPS ranks are no longer added to xPts.
+- Analytical xPts, minutes-bin xPts and distribution means now include the same scoring components, including goals-conceded deductions, saves, cards and expected bonus.
+- Goal and assist shares are reallocated from per-90 rates, expected minutes, penalty order and set-piece roles after minutes repair, so team xG sums back to the fixture lambda.
+- Team lambdas now discount official attacker absences and raise opponent scoring when defenders or keepers are unavailable, with replacement-level backfill and no named-player rules.
 - Yellow-card cliffs, GK save tails, gated empirical-Bayes calibration, correlated scenarios and walk-forward CRPS / team log-loss are part of the hub contract.
 
 ## Cleaned up
@@ -60,44 +63,30 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 - Graphics refresh is failing because Google OAuth secrets are missing. That is a credential gap, not a silent odds fallback.
 
 ## Next step
-Review and merge the consumer package-import fix. After merge, re-run the live forecast on `main` and confirm evaluation archives plus provisional metrics publish again. Keep calibration diagnostic until 6+ scored Gameweeks. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
+Review and merge the projection-math repair. After merge, re-run the live forecast on `main` so the published GW17 edition carries expected bonus, reconciled xPts, repaired shares and availability-adjusted lambdas. Keep calibration diagnostic until 6+ scored Gameweeks. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
 
 ## Auto log
 <!-- AUTO -->
-Updated: 2026-12-25 14:29 UTC on `cursor/fix-consumer-package-imports-dac0`
+Updated: 2026-12-25 16:44 UTC on `cursor/fix-projection-math-bugs-9313`
 
 Files in this commit:
-- consumer/accuracy_ledger.py
-- consumer/calibration_report.py
-- consumer/current.py
-- consumer/estimate_inputs.py
-- consumer/evaluate_forecasts.py
-- consumer/metric_exports.py
-- consumer/phase4_benchmark.py
-- consumer/phase4_paired_score.py
-- consumer/stage_metrics.py
-- consumer/test_accuracy_ledger.py
-- consumer/test_calibration_report.py
-- consumer/test_current.py
-- consumer/test_evaluate_forecasts.py
-- consumer/test_freshness_and_calibration.py
-- consumer/test_market_odds_status.py
-- consumer/test_metric_exports.py
-- consumer/test_model_edition_integration.py
-- consumer/test_package_imports.py
-- consumer/test_phase4_benchmark.py
-- consumer/test_pull.py
-- consumer/test_stage_metrics.py
-- consumer/test_verify_forecast.py
-- consumer/verify_forecast.py
+- fpl_vortex_core/src/fpl_vortex_core/player_math/attack_allocation.py
+- fpl_vortex_core/src/fpl_vortex_core/player_math/match_bps.py
+- fpl_vortex_core/src/fpl_vortex_core/player_math/outcome_distribution.py
+- fpl_vortex_core/src/fpl_vortex_core/player_math/points_reconcile.py
+- fpl_vortex_core/src/fpl_vortex_core/publishing/hub_enrichment.py
+- fpl_vortex_core/src/fpl_vortex_core/team_math/availability_impact.py
+- fpl_vortex_core/tests/test_minutes_coherence.py
+- fpl_vortex_core/tests/test_points_reconcile.py
+- fpl_vortex_core/tests/test_projection_math_fixes.py
 
 Previous commits:
+- d4bc81d Archive selected FPL forecast and settled evaluation [skip ci]
+- 5156680 Publish provisional FPL metrics [skip ci]
+- a76a415 Fix consumer package imports for live forecast evaluation (#53)
 - e3af4c2 Fix minutes ordering and retain last verified FPL Data editions (#52)
 - 9ccfa23 Fetch live Odds API snapshots and publish scenarios.json every 6 hours (#51)
 - 69f2444 Add remaining FPL Data forecast criteria and accuracy upgrades (#50)
 - 1f31a9b Upgrade FPL Data hub: coherent minutes, distributions, and live decisions (#49)
 - 218cb27 Refresh verified independent FPL archive [skip ci]
-- 27c00bf Refresh verified independent FPL archive [skip ci]
-- 2ea670d Archive selected FPL forecast and settled evaluation [skip ci]
-- d95e0ad Publish provisional FPL metrics [skip ci]
 <!-- /AUTO -->

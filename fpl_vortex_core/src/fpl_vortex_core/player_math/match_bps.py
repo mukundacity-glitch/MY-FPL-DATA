@@ -1,12 +1,15 @@
-"""Match-relative BPS bonus awards with official FPL tie handling.
+"""Match-relative expected bonus from BPS rank probabilities.
 
-Bonus is a fixture contest, not an independent player average. Expected BPS
-scores are ranked among participating players and 3/2/1 points are awarded
-with standard tie rules. The base (no-tie) award sums to 6 per fixture.
+Bonus is a fixture contest. Expected bonus is the probability-weighted
+3/2/1 award, not a deterministic ranking of mean BPS. Official tie handling
+already lives in the joint BPS simulation that produces the rank
+probabilities. The published award is then conserved to the official
+six-point match pool.
 """
 from math import isfinite
 
 TIE_EPS = 1e-9
+MATCH_BONUS_POOL = 6.0
 COMPONENT_FIELDS = (
     "appearance_points", "goal_points", "assist_points", "clean_sheet_points",
     "goals_conceded_deduction", "save_points", "penalty_save_points",
@@ -22,6 +25,8 @@ def award_bonus(scores):
     """Return {player_id: bonus} using FPL competition ranking and ties.
 
     ``scores`` is an iterable of (player_id, bps, appearance_weight).
+    This helper remains for official ranking/tie checks. Live forecasts
+    publish expected bonus from rank probabilities, not this point award.
     """
     ranked = sorted(
         ((pid, float(bps), float(weight)) for pid, bps, weight in scores
@@ -30,7 +35,6 @@ def award_bonus(scores):
     awards = {pid: 0.0 for pid, _, _ in ranked}
     if not ranked:
         return awards
-    # Competition ranking: ties share the highest remaining award and skip.
     remaining = [3, 2, 1]
     i = 0
     while i < len(ranked) and remaining:
@@ -47,38 +51,62 @@ def award_bonus(scores):
     return awards
 
 
+def expected_bonus_from_probabilities(row):
+    """True expected bonus: 1*P(1st) + 2*P(2nd) + 3*P(3rd)."""
+    p1 = float(row["bonus_1_probability"]) if _finite(row.get("bonus_1_probability")) else 0.0
+    p2 = float(row["bonus_2_probability"]) if _finite(row.get("bonus_2_probability")) else 0.0
+    p3 = float(row["bonus_3_probability"]) if _finite(row.get("bonus_3_probability")) else 0.0
+    p1, p2, p3 = max(0.0, p1), max(0.0, p2), max(0.0, p3)
+    mass = p1 + p2 + p3
+    if mass > 1.0 + 1e-12:
+        p1, p2, p3 = p1 / mass, p2 / mass, p3 / mass
+        mass = 1.0
+    return dict(bonus_1_probability=p1, bonus_2_probability=p2, bonus_3_probability=p3,
+                bonus_probability=mass, bonus_points=p1 + 2.0 * p2 + 3.0 * p3)
+
+
 def apply_fixture_bonus(rows):
-    """Replace independent bonus averages with match-relative awards."""
+    """Publish probability-weighted expected bonus and conserve the 6-point pool."""
     by_fixture = {}
     for row in rows:
         by_fixture.setdefault(row.get("fixture_id"), []).append(row)
     diagnostics = []
     for fixture_id, group in by_fixture.items():
-        scores = []
+        prepared = []
+        raw_total = 0.0
         for row in group:
             if not row.get("decision_ready"):
                 continue
-            bps = row.get("bps_expected_score")
-            appear = row.get("appearance_probability")
-            if _finite(bps) and _finite(appear):
-                scores.append((row["player_id"], float(bps), float(appear)))
-        awards = award_bonus(scores)
-        raw_total = sum(awards.values())
-        scale = 1.0
-        if raw_total > 1e-12:
-            # Keep the contest zero-sum around the official 6-point pool,
-            # allowing tie inflation before a light renormalisation.
-            target = 6.0
-            scale = target / raw_total if raw_total > target + 0.75 else 1.0
-        awarded = 0.0
-        for row in group:
-            if row.get("player_id") not in awards:
+            if not all(_finite(row.get(k)) for k in (
+                    "bonus_1_probability", "bonus_2_probability", "bonus_3_probability")):
                 continue
+            item = expected_bonus_from_probabilities(row)
+            prepared.append((row, item))
+            raw_total += item["bonus_points"]
+        scale = 1.0
+        if raw_total > 1e-12 and 4.0 <= raw_total <= 8.0:
+            scale = MATCH_BONUS_POOL / raw_total
+        awarded = 0.0
+        scaled = []
+        for row, item in prepared:
+            p1 = item["bonus_1_probability"] * scale
+            p2 = item["bonus_2_probability"] * scale
+            p3 = item["bonus_3_probability"] * scale
+            mass = p1 + p2 + p3
+            if mass > 1.0:
+                p1, p2, p3 = p1 / mass, p2 / mass, p3 / mass
+                mass = 1.0
+            scaled.append((row, p1, p2, p3, mass))
+        for row, p1, p2, p3, mass in scaled:
             old = float(row["bonus_points"]) if _finite(row.get("bonus_points")) else 0.0
-            new = awards[row["player_id"]] * scale
+            new = p1 + 2.0 * p2 + 3.0 * p3
+            row["bonus_1_probability"] = p1
+            row["bonus_2_probability"] = p2
+            row["bonus_3_probability"] = p3
+            row["bonus_probability"] = mass
             row["bonus_points"] = new
-            row["bonus_probability"] = min(1.0, new / 3.0) if new > 0 else 0.0
             row["bonus_match_relative"] = True
+            row["bonus_expected"] = True
             awarded += new
             if all(_finite(row.get(k)) for k in COMPONENT_FIELDS):
                 total = sum(float(row[k]) for k in COMPONENT_FIELDS)
@@ -88,7 +116,9 @@ def apply_fixture_bonus(rows):
                 row["analytical_xpts"] = float(row["analytical_xpts"]) - old + new
                 row["fixture_expected_points"] = row["analytical_xpts"]
         diagnostics.append(dict(fixture_id=fixture_id, bonus_sum=awarded,
-                                zero_sum_target=6.0, tie_scale=scale))
+                                raw_expected_bonus=raw_total,
+                                zero_sum_target=MATCH_BONUS_POOL, tie_scale=scale,
+                                method="probability_weighted_expected_bonus"))
     return diagnostics
 
 
