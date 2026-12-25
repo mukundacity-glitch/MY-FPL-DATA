@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "status": "empty_offline_fallback",
+  "note": "Verified external fixtures only. Empty lists mean Premier League rest days are used and no European, cup, or international matches are invented.",
+  "matches": [],
+  "international_breaks": [],
+  "manager_rotation": {}
+}

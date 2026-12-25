@@ -112,6 +112,15 @@ def _read_edition(directory, *, now, season, gameweek, deadline, allow_retain=Fa
                 high = min(sixty * 90 + p_short * 59, 90 * appear)
                 require(low - 1e-8 <= row["expected_minutes"] <= high + 1e-8,
                         "Expected minutes outside coherent support")
+                bins = row.get("minutes_bins")
+                if isinstance(bins, dict):
+                    keys = ("0", "1-59", "60-89", "90")
+                    require(all(k in bins for k in keys), "Minutes bins missing keys")
+                    masses = [finite(bins[k], 0, 1) for k in keys]
+                    equal(math.fsum(masses), 1)
+                    equal(bins["0"], 1 - appear)
+                    equal(bins["1-59"], appear - sixty)
+                    equal(bins["60-89"] + bins["90"], sixty)
         finite(row["fixture_expected_points"], -20, 200)
         equal(row["analytical_xpts"], row["fixture_expected_points"])
         grouped[(pid, row["gameweek"])].append(row)

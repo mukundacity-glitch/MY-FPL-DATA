@@ -62,15 +62,34 @@ def fixture_pmf(row):
     position = row.get("position") or "MID"
     if position == "GKP":
         position = "GK"
-    p_dnp = max(0.0, 1.0 - appear)
-    p_short = max(0.0, appear - p60)
-    p_long = max(0.0, p60)
-    mass = p_dnp + p_short + p_long
-    if mass <= 0:
-        return {0: 1.0}
-    p_dnp, p_short, p_long = p_dnp / mass, p_short / mass, p_long / mass
-    short_minutes = 30.0 if p_short <= 0 else min(59.0, max(1.0, (minutes - p_long * 75.0) / p_short if p_short else 30.0))
-    long_minutes = 75.0 if p_long <= 0 else min(90.0, max(60.0, (minutes - p_short * short_minutes) / p_long if p_long else 75.0))
+    bins = row.get("minutes_bins") if isinstance(row.get("minutes_bins"), dict) else None
+    if bins and all(k in bins for k in ("0", "1-59", "60-89", "90")):
+        p_dnp = max(0.0, float(bins["0"]))
+        p_short = max(0.0, float(bins["1-59"]))
+        p_6089 = max(0.0, float(bins["60-89"]))
+        p_90 = max(0.0, float(bins["90"]))
+        mass = p_dnp + p_short + p_6089 + p_90
+        if mass <= 0:
+            return {0: 1.0}
+        p_dnp, p_short, p_6089, p_90 = p_dnp / mass, p_short / mass, p_6089 / mass, p_90 / mass
+        short_minutes, mid_minutes, full_minutes = 30.0, 75.0, 90.0
+        states = ((0.0, p_dnp, 0.0, 0.0),
+                  (short_minutes, p_short, 1.0, 0.0),
+                  (mid_minutes, p_6089, 2.0, 0.75),
+                  (full_minutes, p_90, 2.0, 1.0))
+    else:
+        p_dnp = max(0.0, 1.0 - appear)
+        p_short = max(0.0, appear - p60)
+        p_long = max(0.0, p60)
+        mass = p_dnp + p_short + p_long
+        if mass <= 0:
+            return {0: 1.0}
+        p_dnp, p_short, p_long = p_dnp / mass, p_short / mass, p_long / mass
+        short_minutes = 30.0 if p_short <= 0 else min(59.0, max(1.0, (minutes - p_long * 75.0) / p_short if p_short else 30.0))
+        long_minutes = 75.0 if p_long <= 0 else min(90.0, max(60.0, (minutes - p_short * short_minutes) / p_long if p_long else 75.0))
+        states = ((0.0, p_dnp, 0.0, 0.0),
+                  (short_minutes, p_short, 1.0, 0.0),
+                  (long_minutes, p_long, 2.0, 1.0))
     xg = _finite(row.get("expected_goals"))
     xa = _finite(row.get("expected_assists"))
     cs = min(1.0, max(0.0, _finite(row.get("clean_sheet_earning_probability",
@@ -81,9 +100,6 @@ def fixture_pmf(row):
              _finite(row.get("bonus_3_probability"))]
     bonus_mass = min(1.0, sum(bonus))
     pmf = defaultdict(float)
-    states = ((0.0, p_dnp, 0.0, 0.0),
-              (short_minutes, p_short, 1.0, 0.0),
-              (long_minutes, p_long, 2.0, 1.0))
     goal_pts = GOAL_POINTS.get(position, 4)
     cs_pts = CLEAN_SHEET_POINTS.get(position, 0)
     for mins, p_state, appearance_pts, long_flag in states:
@@ -95,7 +111,7 @@ def fixture_pmf(row):
             for a, pa in enumerate(assists):
                 base = appearance_pts + g * goal_pts + a * 3
                 attack = p_state * pg * pa
-                cs_hit = cs if long_flag else 0.0
+                cs_hit = cs * float(long_flag)
                 dc_hit = defcon if mins > 0 else 0.0
                 for cs_on, pcs in ((0, 1.0 - cs_hit), (cs_pts, cs_hit)):
                     if pcs <= 0:

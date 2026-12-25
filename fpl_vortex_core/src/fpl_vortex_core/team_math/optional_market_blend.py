@@ -27,7 +27,7 @@ def blend_team_fixture(row, market=None, *, weight=0.0):
         raise ValueError("Missing model team rates")
     result["model_lambda_home"] = (1 - weight) * float(row["model_lambda_home"]) + weight * float(home)
     result["model_lambda_away"] = (1 - weight) * float(row["model_lambda_away"]) + weight * float(away)
-    result["market_odds_status"] = "optional_blend"
+    result["market_odds_status"] = "blended"
     result["market_blend_weight"] = weight
     return result
 
@@ -36,6 +36,6 @@ def maybe_blend_team_table(rows, markets=None, *, weight=0.0):
     markets = markets or {}
     blended = [blend_team_fixture(row, markets.get(row.get("fixture_id")), weight=weight)
                for row in rows]
-    used = any(row["market_odds_status"] == "optional_blend" for row in blended)
-    return blended, dict(market_odds_status="optional_blend" if used else "not_used",
+    used = any(row["market_odds_status"] == "blended" for row in blended)
+    return blended, dict(market_odds_status="blended" if used else "not_used",
                          fixtures=len(blended), weight=weight if used else 0.0)

@@ -15,12 +15,16 @@
   }
  },
  "catalog_note": "Published comparison and evidence files live on the catalog branch, not on main. They are comparison products and are not blended into live xPts.",
- "checked_at": "2026-12-25T13:16:54.530161+00:00",
- "consumer_contract": "no_live_bookmaker_feed_in_this_contract",
- "live_forecast_blend": "not_used",
- "live_forecast_reason": "The live mathematical forecast uses model team lambdas. Bookmaker odds are not an input.",
+ "checked_at": "2026-12-25T13:33:18.354426+00:00",
+ "consumer_contract": "validated_snapshot_or_explicit_unused",
+ "live_forecast_blend": "NO_ODDS_API_KEY",
+ "live_forecast_reason": "No validated odds snapshot and ODDS_API_KEY is missing",
  "live_metrics_present": true,
+ "market_odds_status": "NO_ODDS_API_KEY",
  "observation_receipts_on_this_branch": 0,
+ "odds_api_key_present": false,
  "original_analytics_odds_api": "optional_ODDS_API_KEY_benchmark_only",
- "silent_fallback_allowed": false
+ "silent_fallback_allowed": false,
+ "validated_snapshot_path": null,
+ "validated_snapshot_present": false
 }

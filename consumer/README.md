@@ -63,7 +63,7 @@ Validate downloaded bytes with `python consumer/verify_forecast.py DIRECTORY --s
 
 ### Stable metric names
 
-Each edition includes `metrics/` with xpts, xmins, xg, xa, xgi, starting_probability, appearance and 60-minute probabilities, outcome standard deviation, p10/p50/p90, haul probabilities, defcon (expected FPL defensive-contribution points per fixture), fdr, clean_sheets, team_goals, match_probabilities and player_horizon as JSON/CSV/Parquet. Decision JSON: wildcard, free_hit, lineups, lineup_picks, chip_timing, projected_effective_ownership, rank_aware_captaincy, personal_transfers. These are views of the same forecast, not separate models. The manifest binds every file to its source edition. Observed field EO remains unavailable without a verified sample; personalized transfers still need manager state. No values are fabricated.
+Each edition includes `metrics/` with xpts, xmins, xg, xa, xgi, starting_probability, appearance and 60-minute probabilities, 4-bin minutes probabilities, congestion factor, rest days, outcome standard deviation, p10/p50/p90, haul probabilities, defcon (expected FPL defensive-contribution points per fixture), fdr, clean_sheets, team_goals, match_probabilities and player_horizon as JSON/CSV/Parquet. Decision JSON: wildcard, free_hit, lineups, lineup_picks, chip_timing, projected_effective_ownership, rank_aware_captaincy, personal_transfers. These are views of the same forecast, not separate models. The manifest binds every file to its source edition. Observed field EO remains unavailable without a verified sample; personalized transfers still need manager state. No values are fabricated.
 
 ### One current forecast command
 
