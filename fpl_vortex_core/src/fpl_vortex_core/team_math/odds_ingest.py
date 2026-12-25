@@ -1,8 +1,9 @@
 """Load a validated bookmaker snapshot for the live team-lambda blend.
 
-Odds are never fabricated. A missing snapshot with no ``ODDS_API_KEY`` is
+Odds are never fabricated. A missing snapshot with no Odds API key is
 reported as ``NO_ODDS_API_KEY``. A present key without a validated snapshot
-leaves the blend unused.
+leaves the blend unused. ``ODDS_API_KEY`` is preferred; ``THE_ODDS_API_KEY``
+is accepted as the same credential.
 """
 from math import isfinite
 from pathlib import Path
@@ -14,6 +15,16 @@ SNAPSHOT_CANDIDATES = (
     "exports/market_odds/validated_snapshot.json",
 )
 BLEND_WEIGHT = 0.35
+KEY_ENV_NAMES = ("ODDS_API_KEY", "THE_ODDS_API_KEY")
+
+
+def odds_api_key():
+    """Return the first non-empty Odds API credential, preferring ODDS_API_KEY."""
+    for name in KEY_ENV_NAMES:
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return ""
 
 
 def _finite(value):
@@ -51,12 +62,12 @@ def validate_snapshot(doc):
 
 def load_validated_markets(root):
     path = find_snapshot(root)
-    key_present = bool(os.environ.get("ODDS_API_KEY", "").strip())
+    key_present = bool(odds_api_key())
     if path is None:
         status = "not_used" if key_present else "NO_ODDS_API_KEY"
-        reason = ("ODDS_API_KEY is present but no validated snapshot file is on disk"
+        reason = ("Odds API key is present but no validated snapshot file is on disk"
                   if key_present else
-                  "No validated odds snapshot and ODDS_API_KEY is missing")
+                  "No validated odds snapshot and Odds API key is missing")
         return dict(markets=None, weight=0.0, market_odds_status=status,
                     reason=reason, snapshot_path=None, key_present=key_present)
     try:

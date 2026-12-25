@@ -11,14 +11,29 @@ from fpl_vortex_core.team_math.optional_market_blend import maybe_blend_team_tab
 class OddsIngestTests(unittest.TestCase):
     def test_missing_key_and_snapshot_reports_no_odds_api_key(self):
         with tempfile.TemporaryDirectory() as tmp:
-            old = os.environ.pop("ODDS_API_KEY", None)
+            saved = {name: os.environ.pop(name, None) for name in ("ODDS_API_KEY", "THE_ODDS_API_KEY")}
             try:
                 result = load_validated_markets(tmp)
             finally:
-                if old is not None:
-                    os.environ["ODDS_API_KEY"] = old
+                for name, value in saved.items():
+                    if value is not None:
+                        os.environ[name] = value
             self.assertEqual(result["market_odds_status"], "NO_ODDS_API_KEY")
             self.assertIsNone(result["markets"])
+
+    def test_the_odds_api_key_counts_as_present(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            saved = {name: os.environ.pop(name, None) for name in ("ODDS_API_KEY", "THE_ODDS_API_KEY")}
+            os.environ["THE_ODDS_API_KEY"] = "present"
+            try:
+                result = load_validated_markets(tmp)
+            finally:
+                os.environ.pop("THE_ODDS_API_KEY", None)
+                for name, value in saved.items():
+                    if value is not None:
+                        os.environ[name] = value
+            self.assertEqual(result["market_odds_status"], "not_used")
+            self.assertTrue(result["key_present"])
 
     def test_validated_snapshot_blends_and_invalid_snapshot_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -37,6 +37,12 @@ def stage(source, target):
     payload = dict(version=1, status="provisional", receipt=receipt, settled=history,
                    players=players, fixtures=fixtures)
     (target / "planning.json").write_text(json.dumps(payload, allow_nan=False, separators=(",",":")))
+    scenarios = source / "scenarios.json"
+    if scenarios.is_file():
+        payload_scenarios = json.loads(scenarios.read_bytes())
+        if not isinstance(payload_scenarios, dict) or payload_scenarios.get("schema") != "fpl_data_scenarios_v1":
+            raise ValueError("scenarios.json is present but not a verified FPL Data scenarios edition")
+        (target / "scenarios.json").write_bytes(scenarios.read_bytes())
 
 
 if __name__ == "__main__":

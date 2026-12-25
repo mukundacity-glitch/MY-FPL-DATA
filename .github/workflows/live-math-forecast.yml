@@ -35,6 +35,8 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
       MKL_NUM_THREADS: '1'
+      ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,6 +51,12 @@ jobs:
           ref: main
           path: original-core-data
           persist-credentials: false
+      - name: Fetch live bookmaker odds
+        run: |
+          set -euo pipefail
+          rm -f exports/market_odds/validated_snapshot.json
+          python -m fpl_vortex_core.team_math.fetch_odds_api \
+            --output exports/market_odds/validated_snapshot.json
       - name: Generate one fresh forecast edition from main
         env:
           BUDGET_TENTHS: ${{ inputs.budget_tenths || 1049 }}
@@ -122,6 +130,16 @@ jobs:
         run: python consumer/verify_forecast.py "$RUNNER_TEMP/forecast-edition"
       - name: Export canonical metric views
         run: python consumer/metric_exports.py "$RUNNER_TEMP/forecast-edition"
+      - name: Stage live odds snapshot with the forecast edition
+        run: |
+          set -euo pipefail
+          if [[ -f exports/market_odds/validated_snapshot.json ]]; then
+            cp exports/market_odds/validated_snapshot.json \
+              "$RUNNER_TEMP/forecast-edition/validated_snapshot.json"
+          fi
+          if [[ -f "$RUNNER_TEMP/forecast-edition/scenarios.json" ]]; then
+            echo "scenarios.json is present in the forecast edition"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: vortex-forecast-edition
@@ -137,6 +155,9 @@ jobs:
     permissions:
       contents: write
       actions: read
+    env:
+      ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -148,6 +169,16 @@ jobs:
         with:
           name: vortex-forecast-edition
           path: ${{ runner.temp }}/forecast-edition
+      - name: Restore live odds snapshot from the forecast edition
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/forecast-edition/validated_snapshot.json"
+          if [[ -f "$src" ]]; then
+            mkdir -p exports/market_odds
+            cp "$src" exports/market_odds/validated_snapshot.json
+          else
+            rm -f exports/market_odds/validated_snapshot.json
+          fi
       - name: Stage validated current forecast for Contents-only consumers
         run: |
           python - <<'PY'
@@ -161,6 +192,9 @@ jobs:
           raw = (source / 'current-predictions.json').read_bytes()
           (dest / 'current-predictions.json.gz').write_bytes(gzip.compress(raw, mtime=0))
           shutil.copyfile(source / 'receipt.json', dest / 'receipt.json')
+          scenarios = source / 'scenarios.json'
+          if scenarios.is_file():
+              shutil.copyfile(scenarios, dest / 'scenarios.json')
           PY
       - name: Archive selected forecast and evaluate completed gameweeks
         run: python consumer/evaluate_forecasts.py "$RUNNER_TEMP/forecast-edition"
@@ -180,6 +214,14 @@ jobs:
           done
           git add -- reports/accuracy_ledger.json reports/calibration_availability.json reports/market_odds_status.json
           git add -f -- exports/topic3_current/current-predictions.json.gz exports/topic3_current/receipt.json
+          if [[ -f exports/topic3_current/scenarios.json ]]; then
+            git add -f -- exports/topic3_current/scenarios.json
+          fi
+          if [[ -f exports/market_odds/validated_snapshot.json ]]; then
+            git add -f -- exports/market_odds/validated_snapshot.json
+          elif git ls-files --error-unmatch exports/market_odds/validated_snapshot.json >/dev/null 2>&1; then
+            git rm -f -- exports/market_odds/validated_snapshot.json
+          fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Archive selected FPL forecast and settled evaluation [skip ci]'
           for attempt in 1 2 3; do
@@ -221,6 +263,9 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f -- exports/metrics_current/{planning.json,current-predictions.json.gz,receipt.json}
+          if [[ -f exports/metrics_current/scenarios.json ]]; then
+            git add -f -- exports/metrics_current/scenarios.json
+          fi
           git diff --cached --quiet && exit 0
           git commit -m 'Publish provisional FPL metrics [skip ci]'
           for attempt in 1 2 3; do

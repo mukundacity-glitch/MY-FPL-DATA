@@ -16,3 +16,17 @@ team_statistics/*
 !workbook_views/
 workbook_views/*
 !workbook_views/latest.json.gz
+!market_odds/
+market_odds/*
+!market_odds/validated_snapshot.json
+!metrics_current/
+metrics_current/*
+!metrics_current/planning.json
+!metrics_current/current-predictions.json.gz
+!metrics_current/receipt.json
+!metrics_current/scenarios.json
+!topic3_current/
+topic3_current/*
+!topic3_current/current-predictions.json.gz
+!topic3_current/receipt.json
+!topic3_current/scenarios.json

@@ -14,6 +14,7 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 - Fixture congestion uses official Premier League rest days plus a verified external schedule table. An empty table is an offline fallback and never invents European, cup or international fixtures.
 - Structured set-piece roles, optional mid-season overrides, and central `price_change_signal` are exported for downstream apps.
 - Live odds blend only when a validated snapshot is present. Otherwise status is `not_used` or `NO_ODDS_API_KEY`. Odds are never fabricated.
+- The 6-hour live forecast now fetches The Odds API with `ODDS_API_KEY` or `THE_ODDS_API_KEY`, writes `exports/market_odds/validated_snapshot.json` only after strict official-fixture matching, and publishes `scenarios.json` with the metrics edition.
 - Accuracy ledger scores per-bin Brier and log-loss when archived forecasts contain the 4-bin fields. GW15-16 archives do not, so those weeks stay unavailable rather than reconstructed.
 - Calibration remains off. Only GW15 and GW16 have paired selected live forecasts and settlements.
 - Live team rows now apply Dixon-Coles low-score correlation and keep explicit home/away attack-defence splits.
@@ -32,7 +33,7 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 - `shared_bundle.py` archive hashes: identity pins, not runtime fallbacks.
 - Personalized transfers still need manager state.
 - Observed rank-tier EO needs a supplied sample; otherwise the ownership curve is used.
-- Live bookmaker blending stays off unless `data/market_odds/validated_snapshot.json` or `exports/market_odds/validated_snapshot.json` is present and valid.
+- Live bookmaker blending stays off unless `data/market_odds/validated_snapshot.json` or `exports/market_odds/validated_snapshot.json` is present and valid. A missing key, rate limit or HTTP failure leaves the forecast running without a snapshot.
 - External European/cup/international fixtures stay unused until `configs/external_schedule.json` is filled with verified matches.
 
 ## Forecast review (2026-12-25)
@@ -43,6 +44,7 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 
 ## Market odds
 - Live forecast blends bookmaker odds only from a validated snapshot. Status is `blended`, `not_used`, or `NO_ODDS_API_KEY`.
+- Each 6-hour live run fetches soccer_epl h2h and totals, matches events to official FPL fixtures, and writes implied lambdas only for strictly matched games.
 - Catalog branch has GW16 closing comparison 10/10 and GW17 pre-deadline coverage 10/10, last observed 2026-12-24 15:36 UTC from Football-Data.co.uk.
 - Those files are comparison products. They are not live xPts inputs.
 - Original analytics odds capture is optional and needs `ODDS_API_KEY`. Missing key is reported, not silently replaced.
@@ -54,45 +56,26 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 - Graphics refresh is failing because Google OAuth secrets are missing. That is a credential gap, not a silent odds fallback.
 
 ## Next step
-Update and review PR #50 with the remaining forecast-accuracy upgrades. After merge, the next live forecast run publishes 4-bin minutes, congestion, set-piece, price-change, Dixon-Coles, match BPS, tails and `scenarios.json`. After 6+ scored Gameweeks, trial empirical-Bayes calibration on a hold-out week. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
+Review and merge the live Odds API and `scenarios.json` publishing change. After merge, the next `main` live forecast run should fetch bookmaker odds, blend a validated snapshot when present, and publish `scenarios.json` every 6 hours. Keep calibration diagnostic until 6+ scored Gameweeks. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
 
 ## Auto log
 <!-- AUTO -->
-Updated: 2026-12-25 13:34 UTC on `cursor/forecast-remaining-criteria-c98e`
+Updated: 2026-12-25 13:58 UTC on `cursor/live-odds-scenarios-74be`
 
 Files in this commit:
-- configs/external_schedule.json
-- configs/set_piece_overrides.json
-- consumer/README.md
-- consumer/accuracy_ledger.py
-- consumer/consumer.json
-- consumer/evaluate_forecasts.py
+- .github/workflows/accuracy-ledger.yml
+- .github/workflows/live-math-forecast.yml
 - consumer/market_odds_status.py
-- consumer/metric_exports.py
-- consumer/test_accuracy_ledger.py
-- consumer/test_market_odds_status.py
-- consumer/test_metric_exports.py
-- consumer/verify_forecast.py
-- fpl_vortex_core/src/fpl_vortex_core/contracts/shared_bundle.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/congestion.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/minutes_bins.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/outcome_distribution.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/points_reconcile.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/price_change.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/set_piece_roles.py
-- fpl_vortex_core/src/fpl_vortex_core/publishing/current_predictions.py
-- fpl_vortex_core/src/fpl_vortex_core/publishing/hub_enrichment.py
+- consumer/stage_metrics.py
+- consumer/test_stage_metrics.py
+- exports/.gitignore
+- fpl_vortex_core/src/fpl_vortex_core/team_math/fetch_odds_api.py
 - fpl_vortex_core/src/fpl_vortex_core/team_math/odds_ingest.py
-- fpl_vortex_core/src/fpl_vortex_core/team_math/optional_market_blend.py
-- fpl_vortex_core/tests/test_congestion.py
-- fpl_vortex_core/tests/test_hub_enrichment.py
-- fpl_vortex_core/tests/test_minutes_bins.py
+- fpl_vortex_core/tests/test_fetch_odds_api.py
 - fpl_vortex_core/tests/test_odds_ingest.py
-- fpl_vortex_core/tests/test_optional_market_and_eo.py
-- fpl_vortex_core/tests/test_set_piece_and_price.py
-- reports/accuracy_ledger.json
 
 Previous commits:
+- 69f2444 Add remaining FPL Data forecast criteria and accuracy upgrades (#50)
 - 1f31a9b Upgrade FPL Data hub: coherent minutes, distributions, and live decisions (#49)
 - 218cb27 Refresh verified independent FPL archive [skip ci]
 - 27c00bf Refresh verified independent FPL archive [skip ci]
@@ -100,5 +83,4 @@ Previous commits:
 - d95e0ad Publish provisional FPL metrics [skip ci]
 - 731c8e9 Refresh verified independent FPL archive [skip ci]
 - 9135f6f Refresh verified independent FPL archive [skip ci]
-- b11de5f Archive selected FPL forecast and settled evaluation [skip ci]
 <!-- /AUTO -->
