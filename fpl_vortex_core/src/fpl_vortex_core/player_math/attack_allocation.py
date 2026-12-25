@@ -24,6 +24,9 @@ def _num(value, default=0.0):
 
 
 def official_availability(row):
+    fixture_avail = row.get("availability_probability")
+    if _finite(fixture_avail):
+        return min(1.0, max(0.0, float(fixture_avail)))
     chance = row.get("chance_of_playing_next_round")
     if _finite(chance):
         value = float(chance)

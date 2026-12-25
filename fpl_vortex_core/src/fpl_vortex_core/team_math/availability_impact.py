@@ -36,7 +36,10 @@ def typical_minutes(player, fixture_row=None):
     if minutes > 0:
         return min(90.0, minutes / 8.0)
     if fixture_row and _finite(fixture_row.get("expected_minutes")):
-        avail = official_availability(player if player else fixture_row)
+        source = dict(player or {})
+        if fixture_row:
+            source.update({k: fixture_row[k] for k in fixture_row if fixture_row[k] is not None})
+        avail = official_availability(source if source else player)
         raw = float(fixture_row["expected_minutes"])
         if avail > 1e-9:
             return min(90.0, raw / avail)
@@ -63,7 +66,10 @@ def team_availability_multipliers(players, fixture_by_id=None):
     missing_attack = 0.0
     for player in players:
         fixture_row = fixture_by_id.get(player.get("player_id"))
-        avail = official_availability(player)
+        source = dict(player)
+        if fixture_row:
+            source.update({k: fixture_row[k] for k in fixture_row if fixture_row[k] is not None})
+        avail = official_availability(source)
         position = player.get("position") or (fixture_row or {}).get("position") or "MID"
         replacement = ATTACK_REPLACEMENT.get(position, 0.55)
         a_w = attacking_weight(player, fixture_row)

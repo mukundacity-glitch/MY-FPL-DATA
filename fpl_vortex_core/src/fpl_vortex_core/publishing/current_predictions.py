@@ -85,6 +85,9 @@ def player_observations(src):
             status=p["status"],chance_of_playing_next_round=p["chance_of_playing_next_round"],
             starts=settled_roles[p["id"]]["season_starts"] if settled_roles else p["starts"],
             minutes=settled_roles[p["id"]]["season_minutes"] if settled_roles else p["minutes"],
+            news=p.get("news") or "", yellow_cards=p.get("yellow_cards"),
+            first_name=p.get("first_name"), second_name=p.get("second_name"),
+            web_name=p.get("web_name"), known_name=p.get("known_name"),
             **{k:p.get(k) for k in ("penalties_order","direct_freekicks_order","corners_and_indirect_freekicks_order",
                                     "transfers_in_event","transfers_out_event","price_change_percent",
                                     "cost_change_event","cost_change_start")}))
