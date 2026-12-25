@@ -72,13 +72,18 @@ def freeze(root, edition, *, bootstrap, now):
     end=min(38,gw+9)
     weekly_fields=("player_id","team_id","position","gameweek","coverage","fixture_count",
                    "analytical_xpts","expected_minutes","expected_goals","expected_assists")
+    optional_fields=("minutes_bins","p_min_0","p_min_1_59","p_min_60_89","p_min_90",
+                     "appearance_any_probability","start_any_probability","sixty_any_probability",
+                     "congestion_factor","rest_days","congestion_flags")
     team_fields=("fixture_id","gameweek","home_team_id","away_team_id","model_lambda_home",
                  "model_lambda_away","home_clean_sheet_probability","away_clean_sheet_probability",
                  "home_win_probability","draw_probability","away_win_probability")
     payload=dict(metadata={k:receipt[k] for k in ("season","start_gameweek","target_deadline",
           "calculated_at","forecast_sha256","engine_commit","provider_commit","selected_math","source_sha256",
           "run_id","run_attempt")},end_gameweek=end,
-          players=[{k:r[k] for k in weekly_fields} for r in doc["tables"]["player_gameweek"] if r["gameweek"]<=end],
+          players=[{**{k:r[k] for k in weekly_fields},
+                    **{k:r[k] for k in optional_fields if k in r}}
+                   for r in doc["tables"]["player_gameweek"] if r["gameweek"]<=end],
           fixtures=[{k:r[k] for k in team_fields} for r in doc["tables"]["team_fixture"] if r["gameweek"]<=end])
     path=root/"forecast_archive"/"selected"/season/f"gw{gw:02}.json.gz"
     if path.exists():

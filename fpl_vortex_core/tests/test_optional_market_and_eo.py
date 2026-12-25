@@ -19,7 +19,7 @@ class OptionalMarketAndEoTests(unittest.TestCase):
                                  weight=0.5)
         self.assertAlmostEqual(out["model_lambda_home"], 1.5)
         self.assertAlmostEqual(out["model_lambda_away"], 0.75)
-        self.assertEqual(out["market_odds_status"], "optional_blend")
+        self.assertEqual(out["market_odds_status"], "blended")
 
     def test_rank_tier_sample_overrides_curve_and_offline_falls_back(self):
         roster = [dict(player_id=1, ownership_percent=40.0),

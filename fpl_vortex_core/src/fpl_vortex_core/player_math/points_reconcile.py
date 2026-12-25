@@ -94,6 +94,99 @@ def reconcile_fixture_points(row, original):
     return row
 
 
+CS_POINTS = {"GK": 4, "GKP": 4, "DEF": 4, "MID": 1, "FWD": 0}
+GOAL_POINTS = {"GK": 6, "GKP": 6, "DEF": 6, "MID": 5, "FWD": 4}
+
+
+def _cs_exposure(row):
+    """Full-match CS for 90 minutes; partial on-pitch exposure for 60-89."""
+    from math import exp
+    lam = row.get("opponent_projected_goals")
+    if _finite(lam) and float(lam) >= 0:
+        full = exp(-float(lam))
+        partial = exp(-float(lam) * (75.0 / 90.0))
+        return full, partial
+    team_cs = row.get("team_clean_sheet_probability", row.get("player_clean_sheet_probability"))
+    if _finite(team_cs):
+        full = min(1.0, max(0.0, float(team_cs)))
+        return full, full
+    earning = row.get("clean_sheet_earning_probability")
+    p60 = row.get("sixty_minute_probability")
+    if _finite(earning) and _finite(p60) and float(p60) > 1e-12:
+        full = min(1.0, max(0.0, float(earning) / float(p60)))
+        return full, full
+    return 0.0, 0.0
+
+
+def reconcile_from_minutes_bins(row, original=None):
+    """Rebuild analytical xPts from the 4-bin minutes distribution."""
+    from .minutes_bins import CENTERS, bins_from_flat, expected_minutes_from_bins
+
+    if not row.get("decision_ready"):
+        row["xpts_reconciled"] = False
+        return row
+    bins = bins_from_flat(row)
+    if bins is None:
+        row["xpts_reconciled"] = False
+        return row
+    original = original or row
+    appear = bins["1-59"] + bins["60-89"] + bins["90"]
+    p60 = bins["60-89"] + bins["90"]
+    new_minutes = expected_minutes_from_bins(bins)
+    old_minutes = original.get("expected_minutes")
+    row["appearance_probability"] = appear
+    row["sixty_minute_probability"] = p60
+    row["expected_minutes"] = new_minutes
+    row["appearance_points"] = bins["1-59"] * 1.0 + p60 * 2.0
+    min_scale = minutes_factor(old_minutes, new_minutes)
+    for key in MINUTES_SCALED:
+        if key in original and _finite(original[key]):
+            row[key] = _scale(original[key], min_scale)
+        elif key in row and _finite(row[key]):
+            row[key] = _scale(row[key], min_scale)
+    position = row.get("position") or original.get("position") or "MID"
+    cs_pts = CS_POINTS.get(position, 0)
+    cs_full, cs_partial = _cs_exposure(original if original is not row else row)
+    cs_hit = bins["60-89"] * cs_partial + bins["90"] * cs_full
+    row["clean_sheet_earning_probability"] = cs_hit
+    row["clean_sheet_points"] = cs_hit * cs_pts
+    by_bin = {}
+    for name, mass in bins.items():
+        minutes = CENTERS[name]
+        app_pts = 0.0 if name == "0" else (1.0 if name == "1-59" else 2.0)
+        scale = 0.0 if minutes <= 0 else minutes / 90.0
+        attack = 0.0
+        for key in ("goal_points", "assist_points", "save_points", "penalty_save_points",
+                    "defcon_points", "bonus_points", "negative_event_deductions",
+                    "goals_conceded_deduction"):
+            base = original.get(key, row.get(key))
+            old_m = original.get("expected_minutes")
+            if _finite(base) and _finite(old_m) and float(old_m) > 1e-12:
+                per90 = float(base) / (float(old_m) / 90.0)
+                attack += per90 * scale
+            elif _finite(base) and minutes > 0:
+                attack += float(base) * scale
+        cs = 0.0
+        if name == "90":
+            cs = cs_full * cs_pts
+        elif name == "60-89":
+            cs = cs_partial * cs_pts
+        by_bin[name] = app_pts + attack + cs
+    row["xpts_by_minutes_bin"] = by_bin
+    bin_total = sum(bins[name] * by_bin[name] for name in bins)
+    if all(key in row and _finite(row[key]) for key in COMPONENT_FIELDS):
+        total = sum(float(row[key]) for key in COMPONENT_FIELDS)
+    else:
+        total = bin_total
+    row["fixture_expected_points"] = total
+    row["analytical_xpts"] = total
+    row["xpts_minutes_bin_total"] = bin_total
+    row["xpts_reconciled"] = True
+    row["xpts_from_minutes_bins"] = True
+    row["xpts_minutes_scale"] = min_scale
+    return row
+
+
 def appearance_points_consistent(row, tol=1e-9):
     if not row.get("decision_ready"):
         return row.get("analytical_xpts") is None

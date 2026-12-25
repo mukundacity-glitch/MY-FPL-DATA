@@ -23,6 +23,12 @@ WEEKLY = {
     "p90": ("p90_points", "expected_fpl_points_quantile"),
     "p_10plus": ("p_10plus", "probability_0_to_1"),
     "p_15plus": ("p_15plus", "probability_0_to_1"),
+    "p_min_0": ("p_min_0", "probability_0_to_1"),
+    "p_min_1_59": ("p_min_1_59", "probability_0_to_1"),
+    "p_min_60_89": ("p_min_60_89", "probability_0_to_1"),
+    "p_min_90": ("p_min_90", "probability_0_to_1"),
+    "congestion_factor": ("congestion_factor", "factor_0_to_1"),
+    "rest_days": ("rest_days", "days"),
 }
 
 def ranked_points(weekly, roster, *, differential=False):
@@ -57,6 +63,8 @@ FIXTURE = {
     "availability_probability": ("availability_probability", "probability_0_to_1"),
     "player_clean_sheets": ("clean_sheet_earning_probability", "probability_0_to_1"),
     "bonus_points": ("bonus_points", "expected_fpl_bonus_points_per_fixture"),
+    "p_min_0_fixture": ("p_min_0", "probability_0_to_1"),
+    "p_min_90_fixture": ("p_min_90", "probability_0_to_1"),
 }
 
 def metric_views(doc):
@@ -72,7 +80,7 @@ def metric_views(doc):
     for name,(field,unit) in FIXTURE.items():
         yield name,unit,[
             dict(player_id=r["player_id"],fixture_id=r["fixture_id"],
-                 gameweek=r["gameweek"],value=r[field])
+                 gameweek=r["gameweek"],value=r.get(field))
             for r in tables["player_fixture"]]
     yield "ownership", "official_overall_ownership_percent", [
         dict(player_id=r["player_id"],value=r["ownership_percent"]) for r in doc["roster"]]

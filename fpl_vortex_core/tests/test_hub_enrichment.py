@@ -34,3 +34,6 @@ class HubEnrichmentTests(unittest.TestCase):
         self.assertIn("chip_timing", doc["decisions"])
         self.assertIn("projected_effective_ownership", doc["decisions"])
         self.assertEqual(doc["metadata"]["minutes_coherence"]["blocked_count"], 0)
+        self.assertIsNotNone(fixture["minutes_bins"])
+        self.assertAlmostEqual(sum(fixture["minutes_bins"].values()), 1.0, places=9)
+        self.assertIn("price_change_signal", doc["roster"][0])

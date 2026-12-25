@@ -85,7 +85,9 @@ def player_observations(src):
             status=p["status"],chance_of_playing_next_round=p["chance_of_playing_next_round"],
             starts=settled_roles[p["id"]]["season_starts"] if settled_roles else p["starts"],
             minutes=settled_roles[p["id"]]["season_minutes"] if settled_roles else p["minutes"],
-            **{k:p.get(k) for k in ("penalties_order","direct_freekicks_order","corners_and_indirect_freekicks_order")}))
+            **{k:p.get(k) for k in ("penalties_order","direct_freekicks_order","corners_and_indirect_freekicks_order",
+                                    "transfers_in_event","transfers_out_event","price_change_percent",
+                                    "cost_change_event","cost_change_start")}))
     season=src["day3_bps"]["season"]
     fixtures={f["id"]:f for f in src["official_fixtures"]}
     gws,defcon,review=[],[],[]
@@ -372,7 +374,14 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
             "player_gameweek":weekly,"player_horizon":horizons}
     tables["team_fixture"]=forecasts["team_forecasts"]["team_probabilities"]
     from ..team_math.optional_market_blend import maybe_blend_team_table
-    tables["team_fixture"], market_receipt = maybe_blend_team_table(tables["team_fixture"])
+    from ..team_math.odds_ingest import load_validated_markets
+    odds = load_validated_markets(root)
+    tables["team_fixture"], market_receipt = maybe_blend_team_table(
+        tables["team_fixture"], odds.get("markets"), weight=odds.get("weight") or 0.0)
+    market_receipt = dict(market_receipt, **{k: odds[k] for k in (
+        "reason", "snapshot_path", "key_present") if k in odds})
+    if odds.get("market_odds_status") != "blended":
+        market_receipt["market_odds_status"] = odds.get("market_odds_status") or "not_used"
     for row in tables["team_fixture"]:
         row.update(source_name="MY-FPL-DATA",model_version=PROFILE["team_fdr"],source_timestamp=src["cutoff"])
         for side in ("home","away"):
@@ -396,7 +405,7 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
         review_player_outcomes=review,roster=roster,teams=boot["teams"],
         decisions=decisions,player_history=gws,
         **({"planning_history": planning_history(src)} if context_path is not None else {}))
-    enrich_edition(doc)
+    enrich_edition(doc, root=root)
     if context_path is not None:
         # Metrics-only staging still requires a decision-free capture.
         doc["decisions"] = {}
@@ -428,7 +437,7 @@ def main():
         doc["decisions"]=decide(None,src,weekly,a.budget_tenths)
         doc["decisions"]["generic_wildcard_draft"]=live_wildcard_plan(
             None,src,f,weekly,budget_tenths=a.budget_tenths,horizon=a.wildcard_weeks)
-        enrich_edition(doc)
+        enrich_edition(doc, root=Path("."))
     else:
         doc=run_live_pipeline(a.root,a.core_root,a.target_gw,budget_tenths=a.budget_tenths,
                               wildcard_weeks=a.wildcard_weeks,context_path=a.save_context)

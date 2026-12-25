@@ -54,7 +54,7 @@
     }
   },
   "selected_v3": "not_released_by_this_contract",
-  "market_odds": "no_live_bookmaker_feed_in_this_contract",
+  "market_odds": "validated_snapshot_or_explicit_unused",
   "production_workflows_changed": false,
   "live_forecast": {
     "contract_version": 1,
@@ -109,7 +109,13 @@
       "p50",
       "p90",
       "p_10plus",
-      "p_15plus"
+      "p_15plus",
+      "p_min_0",
+      "p_min_1_59",
+      "p_min_60_89",
+      "p_min_90",
+      "congestion_factor",
+      "rest_days"
     ],
     "decision_names": [
       "wildcard",

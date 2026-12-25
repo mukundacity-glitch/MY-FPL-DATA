@@ -24,6 +24,14 @@
     "predicted": 84.5318
    }
   },
+  "minutes_bins": {
+   "brier": null,
+   "log_loss": null,
+   "per_bin": {},
+   "players": 0,
+   "reason": "No archived 4-bin minutes forecasts for this week",
+   "status": "unavailable"
+  },
   "minutes_mae": 12.7063,
   "players": 679,
   "points_mae": 1.1385,
@@ -59,6 +67,14 @@
     "actual": 83.6887,
     "predicted": 84.9638
    }
+  },
+  "minutes_bins": {
+   "brier": null,
+   "log_loss": null,
+   "per_bin": {},
+   "players": 0,
+   "reason": "No archived 4-bin minutes forecasts for this week",
+   "status": "unavailable"
   },
   "minutes_mae": 11.9158,
   "players": 683,
