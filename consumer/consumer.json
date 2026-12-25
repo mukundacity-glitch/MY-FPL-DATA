@@ -101,13 +101,30 @@
       "clean_sheets",
       "team_goals",
       "match_probabilities",
-      "player_horizon"
+      "player_horizon",
+      "appearance_any_probability",
+      "sixty_any_probability",
+      "points_std",
+      "p10",
+      "p50",
+      "p90",
+      "p_10plus",
+      "p_15plus"
     ],
     "decision_names": [
       "wildcard",
       "free_hit",
       "lineups",
-      "lineup_picks"
-    ]
+      "lineup_picks",
+      "chip_timing",
+      "projected_effective_ownership",
+      "rank_aware_captaincy",
+      "personal_transfers"
+    ],
+    "freshness_policy": {
+      "fresh_max_age_hours": 12,
+      "retain_last_verified_until_deadline": true,
+      "stale_code": "STALE_EDITION"
+    }
   }
 }

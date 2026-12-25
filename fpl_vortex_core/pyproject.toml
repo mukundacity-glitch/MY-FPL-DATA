@@ -17,4 +17,4 @@ consumer = ["requests>=2.32,<3", "CairoSVG>=2.7,<3", "Pillow>=11,<13"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-fpl_vortex_core = ["math_sources/*.py.txt"]
+fpl_vortex_core = ["math_sources/*.py.txt", "media/*.txt"]

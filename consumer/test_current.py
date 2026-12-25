@@ -17,8 +17,10 @@ class CurrentTests(unittest.TestCase):
         self.addCleanup(self.case.doCleanups)
         self.root=self.case.root
         self.case.doc["tables"]["player_gameweek"][0].update(
-            expected_goals=.4,expected_assists=.2,start_any_probability=.9)
+            expected_goals=.4,expected_assists=.2,start_any_probability=.9,expected_minutes=70)
         self.case.doc["tables"]["player_fixture"][0].update({field:.6 for field,_ in FIXTURE.values()})
+        self.case.doc["tables"]["player_fixture"][0].update(
+            appearance_probability=.9, start_probability=.8, sixty_minute_probability=.6, expected_minutes=70)
         for r in self.case.doc["roster"]:
             r["ownership_percent"]=4.2
         self.case.doc["decisions"]["picks"]=[{}]

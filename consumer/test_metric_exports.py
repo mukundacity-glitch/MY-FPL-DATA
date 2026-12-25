@@ -22,7 +22,7 @@ class MetricViewsTests(unittest.TestCase):
         self.assertEqual(views["fdr"][1][0]["overall_fdr"],3)
         self.assertEqual(views["fdr"][1][1]["opponent_id"],1)
         self.assertEqual(views["defcon"][1][0]["value"],.6)
-        self.assertEqual(len(views),22)
+        self.assertEqual(len(views),30)
         self.assertEqual(views["differentials"][1][0]["rank"],1)
         self.assertIsNone(views["captaincy"][1][1]["rank"])
         self.assertEqual(views["defcon_probability"][1][0]["value"],.6)
@@ -43,6 +43,9 @@ class MetricViewsTests(unittest.TestCase):
             row=case.doc["tables"]["player_gameweek"][0]
             row.update(expected_goals=.4,expected_assists=.2,start_any_probability=.9)
             case.doc["tables"]["player_fixture"][0].update({field:.6 for field,_ in FIXTURE.values()})
+            case.doc["tables"]["player_fixture"][0].update(
+                appearance_probability=.9, start_probability=.8, sixty_minute_probability=.6, expected_minutes=70)
+            case.doc["tables"]["player_gameweek"][0]["expected_minutes"]=70
             for player in case.doc["roster"]:
                 player["ownership_percent"]=4.2
             case.doc["decisions"]["picks"]=[{}]
@@ -52,7 +55,7 @@ class MetricViewsTests(unittest.TestCase):
             receipt.update(engine_commit="a"*40,run_id="1",run_attempt="1")
             receipt_path.write_text(json.dumps(receipt))
             hashes=write_views(case.root,now=case.now)
-            self.assertEqual(len(hashes),70)
+            self.assertEqual(len(hashes),98)
             directory=case.root/"metrics"
             manifest=json.loads((directory/"manifest.json").read_bytes())
             self.assertEqual(manifest["sha256"],hashes)

@@ -111,7 +111,9 @@ def verify_metrics(root, receipt):
               "starting_probability","team_goals","match_probabilities","player_horizon"}
     if not {name+"."+ext for name in required for ext in ("json","csv","parquet")} <= set(hashes):
         raise ValueError("Missing required metric export")
-    if not {"wildcard.json","free_hit.json","lineups.json","lineup_picks.json"} <= set(hashes):
+    if not {"wildcard.json","free_hit.json","lineups.json","lineup_picks.json",
+            "chip_timing.json","projected_effective_ownership.json",
+            "rank_aware_captaincy.json","personal_transfers.json"} <= set(hashes):
         raise ValueError("Missing decision export")
     if set(hashes)!={p.name for p in directory.iterdir() if p.name!="manifest.json"}:
         raise ValueError("Metric manifest does not cover every file")
@@ -149,18 +151,21 @@ def fetch_current(output, *, token, now=None, get_json=github_json,
         stage=Path(tmp)/"edition"
         stage.mkdir()
         safe_extract(raw,stage)
-        receipt=validate(stage,now=fixed_now or datetime.now(timezone.utc),season=season,gameweek=gw,deadline=deadline)
+        receipt=validate(stage,now=fixed_now or datetime.now(timezone.utc),season=season,gameweek=gw,
+                         deadline=deadline,allow_retain=True)
         if (receipt["engine_commit"],str(receipt["run_id"]),str(receipt["run_attempt"]))!=(
                 run["head_sha"],str(run["id"]),str(run["run_attempt"])):
             raise ValueError("Forecast receipt does not match selected run")
         verify_metrics(stage,receipt)
         # Download and metric validation may straddle an FPL deadline. Never
         # activate an edition which expired while we were reading it.
-        from verify_forecast import MAX_AGE
+        from freshness import classify
         checked_at = fixed_now or datetime.now(timezone.utc)
         captured = stamp(receipt["calculated_at"])
-        if not captured <= checked_at < deadline or checked_at-captured > MAX_AGE:
+        freshness = classify(captured, checked_at, deadline, allow_retain=True)
+        if not freshness["current"] and not freshness["retained"]:
             raise ValueError("Stale or post-deadline forecast after download")
+        receipt = dict(receipt, freshness=freshness)
         if output.exists() or output.is_symlink():
             raise ValueError("Output appeared during download")
         stage.rename(output)

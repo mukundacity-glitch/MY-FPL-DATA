@@ -51,6 +51,14 @@ FILES = {
     "fixture_episode_renderer": "fpl_vortex_core/src/fpl_vortex_core/media/fixture_episode.py",
     "historical_settlement_export": "fpl_vortex_core/src/fpl_vortex_core/publishing/settlement_bundle.py",
     "forecast_validation": "fpl_vortex_core/src/fpl_vortex_core/contracts/validation.py",
+    "minutes_coherence": "fpl_vortex_core/src/fpl_vortex_core/player_math/minutes_coherence.py",
+    "outcome_distribution": "fpl_vortex_core/src/fpl_vortex_core/player_math/outcome_distribution.py",
+    "transfer_planner": "fpl_vortex_core/src/fpl_vortex_core/decision_engine/transfer_planner.py",
+    "chip_planner": "fpl_vortex_core/src/fpl_vortex_core/decision_engine/chip_planner.py",
+    "live_ownership": "fpl_vortex_core/src/fpl_vortex_core/decision_engine/live_ownership.py",
+    "points_reconcile": "fpl_vortex_core/src/fpl_vortex_core/player_math/points_reconcile.py",
+    "optional_market_blend": "fpl_vortex_core/src/fpl_vortex_core/team_math/optional_market_blend.py",
+    "speech_normalizer": "fpl_vortex_core/src/fpl_vortex_core/media/speech_source.py.txt",
 }
 
 
