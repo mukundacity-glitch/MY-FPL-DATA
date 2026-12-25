@@ -130,12 +130,15 @@ def reconcile_from_minutes_bins(row, original=None):
         row["xpts_reconciled"] = False
         return row
     original = original or row
-    appear = bins["1-59"] + bins["60-89"] + bins["90"]
+    appear = 1.0 - bins["0"]
     p60 = bins["60-89"] + bins["90"]
-    new_minutes = expected_minutes_from_bins(bins)
+    new_minutes = expected_minutes_from_bins(bins, row)
     old_minutes = original.get("expected_minutes")
     row["appearance_probability"] = appear
     row["sixty_minute_probability"] = p60
+    start = row.get("start_probability", row.get("start_any_probability"))
+    if _finite(start):
+        row["start_probability"] = min(appear, max(float(start), p60))
     row["expected_minutes"] = new_minutes
     row["appearance_points"] = bins["1-59"] * 1.0 + p60 * 2.0
     min_scale = minutes_factor(old_minutes, new_minutes)
@@ -185,7 +188,8 @@ def reconcile_from_minutes_bins(row, original=None):
     row["xpts_reconciled"] = True
     row["xpts_from_minutes_bins"] = True
     row["xpts_minutes_scale"] = min_scale
-    return row
+    from .minutes_bins import finalize_minutes_contract
+    return finalize_minutes_contract(row)
 
 
 def appearance_points_consistent(row, tol=1e-9):

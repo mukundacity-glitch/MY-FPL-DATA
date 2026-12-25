@@ -130,6 +130,8 @@
     "freshness_policy": {
       "fresh_max_age_hours": 12,
       "retain_last_verified_until_deadline": true,
+      "retain_last_verified_after_deadline": true,
+      "default_allow_retain": true,
       "stale_code": "STALE_EDITION"
     }
   }

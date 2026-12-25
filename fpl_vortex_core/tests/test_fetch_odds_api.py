@@ -132,6 +132,10 @@ class FetchOddsApiTests(unittest.TestCase):
             self.assertEqual(result["status"], "NO_ODDS_API_KEY")
             self.assertFalse(output.exists())
             self.assertIn("NO_ODDS_API_KEY", missing.getvalue())
+            from fpl_vortex_core.team_math.odds_ingest import load_validated_markets
+            markets = load_validated_markets(Path(tmp))
+            self.assertIsNone(markets["markets"])
+            self.assertEqual(markets["market_odds_status"], "NO_ODDS_API_KEY")
 
             def boom(_key):
                 raise HTTPError("https://api.the-odds-api.com", 429, "rate limited", hdrs=None, fp=None)

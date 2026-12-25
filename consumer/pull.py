@@ -74,7 +74,7 @@ def stamp(value):
     return date
 
 
-def validate_payload(file, contents, policy, season, target_gw, now, age):
+def validate_payload(file, contents, policy, season, target_gw, now, age, *, allow_retain=True):
     product = policy["file"]
     with gzip.GzipFile(fileobj=io.BytesIO(file)) if product.endswith(".gz") else io.BytesIO(file) as stream:
         raw = stream.read(MAX_BODY + 1)
@@ -87,7 +87,9 @@ def validate_payload(file, contents, policy, season, target_gw, now, age):
     if meta["season"] != season or not bundle[policy["root"]]:
         raise ValueError(f"Wrong season or empty payload: {product}")
     generated = stamp(meta["generated_at"])
-    if generated > now + timedelta(minutes=5) or now - generated > age:
+    if generated > now + timedelta(minutes=5):
+        raise ValueError(f"Stale or future-dated snapshot: {product}")
+    if now - generated > age and not allow_retain:
         raise ValueError(f"Stale or future-dated snapshot: {product}")
     receipt = policy.get("receipt")
     if receipt:
@@ -118,7 +120,8 @@ def validate_payload(file, contents, policy, season, target_gw, now, age):
     return meta
 
 
-def pull(get, names, output, season, target_gw=None, allow_research=False, now=None, fixed_sha=None):
+def pull(get, names, output, season, target_gw=None, allow_research=False, now=None, fixed_sha=None,
+         allow_retain=True):
     if not re.fullmatch(r"[0-9]{4}-[0-9]{2}", season):
         raise ValueError("Expected season must be YYYY-YY")
     if target_gw is not None and not 1 <= target_gw <= 38:
@@ -142,8 +145,13 @@ def pull(get, names, output, season, target_gw=None, allow_research=False, now=N
         policy = scope["products"][name]
         paths = [policy[k] for k in ("file","receipt","csv") if k in policy]
         content = {path:file_at(get,sha,path) for path in paths}
-        meta = validate_payload(content[policy["file"]],content,policy,season,target_gw,now,timedelta(hours=scope["maximum_age_hours"]))
+        meta = validate_payload(content[policy["file"]],content,policy,season,target_gw,now,timedelta(hours=scope["maximum_age_hours"]),allow_retain=allow_retain)
         products[name] = {"schema":policy["schema"],"use":policy["use"],"generated_at":meta["generated_at"],"paths":paths}
+        generated = stamp(meta["generated_at"])
+        if now - generated > timedelta(hours=scope["maximum_age_hours"]):
+            products[name]["freshness"] = dict(status="partial", code="STALE_EDITION",
+                                               retained=True, current=False,
+                                               reason="retaining_last_verified_snapshot")
         files.update(content)
     receipt = {"repository":REPOSITORY,"commit":sha,"season":season,"expected_gameweek":target_gw,
                "products":products,"sha256":{p:hashlib.sha256(b).hexdigest() for p,b in files.items()}}

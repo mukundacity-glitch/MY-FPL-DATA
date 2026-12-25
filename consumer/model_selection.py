@@ -40,5 +40,5 @@ def validate_model_edition(directory, *, expected_models, season, gameweek,
     if not season or type(gameweek) is not int or not 1 <= gameweek <= 38 or deadline is None:
         raise ValueError("Explicit season, gameweek and deadline are required")
     receipt = validate(directory, now=now, season=season, gameweek=gameweek,
-                       deadline=deadline)
+                       deadline=deadline, allow_retain=True)
     return require_models(receipt, expected_models)

@@ -58,8 +58,11 @@ class ForecastEditionTests(unittest.TestCase):
     def test_stale(self):
         self.meta["calculated_at"] = (self.now-timedelta(hours=13)).isoformat()
         self.write()
+        receipt = self.check()
+        self.assertTrue(receipt["freshness"]["retained"])
+        self.assertEqual(receipt["freshness"]["code"], "STALE_EDITION")
         with self.assertRaisesRegex(ValueError, "Stale"):
-            self.check()
+            validate(self.root, now=self.now, allow_retain=False)
 
     def test_retain_stale_until_deadline(self):
         self.meta["calculated_at"] = (self.now-timedelta(hours=13)).isoformat()
@@ -67,6 +70,15 @@ class ForecastEditionTests(unittest.TestCase):
         receipt = validate(self.root, now=self.now, allow_retain=True)
         self.assertTrue(receipt["freshness"]["retained"])
         self.assertEqual(receipt["freshness"]["code"], "STALE_EDITION")
+
+    def test_retain_after_deadline_when_newer_edition_missing(self):
+        self.write()
+        receipt = validate(self.root, now=self.now+timedelta(days=2))
+        self.assertTrue(receipt["freshness"]["retained"])
+        self.assertEqual(receipt["freshness"]["reason"],
+                         "post_deadline_retaining_last_verified_edition")
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            validate(self.root, now=self.now+timedelta(days=2), allow_retain=False)
 
     def test_minutes_order_rejected(self):
         self.doc["tables"]["player_fixture"][0]["sixty_minute_probability"] = 0.95

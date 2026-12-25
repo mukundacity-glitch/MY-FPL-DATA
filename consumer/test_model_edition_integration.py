@@ -35,8 +35,9 @@ class ModelEditionIntegrationTests(unittest.TestCase):
             self.read(expected_models={"player_forecast": "portable-v5"})
 
     def test_stale_edition_rejected(self):
-        with self.assertRaisesRegex(ValueError, "Stale"):
-            self.read(now=self.fixture.now + timedelta(hours=13))
+        receipt = self.read(now=self.fixture.now + timedelta(hours=13))
+        self.assertTrue(receipt["freshness"]["retained"])
+        self.assertEqual(receipt["freshness"]["code"], "STALE_EDITION")
 
     def test_wrong_season_gameweek_or_deadline_rejected(self):
         for overrides in ({"season": "2025-26"}, {"gameweek": 37},

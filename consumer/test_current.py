@@ -94,7 +94,7 @@ class CurrentTests(unittest.TestCase):
             return {"workflow_runs":[self.run]} if "/workflows/" in path else {"artifacts":[self.artifact]}
         with patch("current.datetime", wraps=datetime) as clock:
             clock.now.side_effect=[self.case.now, self.case.now, deadline]
-            with self.assertRaisesRegex(ValueError,"Stale or post-deadline forecast after download"):
-                fetch_current(output,token="read-only",get_json=get,download=lambda *_:raw,
+            receipt = fetch_current(output,token="read-only",get_json=get,download=lambda *_:raw,
                     target=lambda _:(self.receipt["season"],self.receipt["start_gameweek"],deadline))
-        self.assertFalse(output.exists())
+        self.assertTrue(output.exists())
+        self.assertTrue(receipt["freshness"]["retained"])

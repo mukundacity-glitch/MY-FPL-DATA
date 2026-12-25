@@ -60,6 +60,16 @@ class Contract(unittest.TestCase):
                 ("2026-27",14,NOW,"requested gameweek"),
                 ("2026-27",15,NOW.replace(day=11),"Stale")]:
                 dst=Path(dir)/"snap"
+                if err == "Stale":
+                    lock=p.pull(fake_get(fixture(),[]),["players"],dst,season,gw,now=when)
+                    self.assertTrue(dst.exists())
+                    self.assertTrue(lock["products"]["players"]["freshness"]["retained"])
+                    dst_strict=Path(dir)/"strict"
+                    with self.assertRaisesRegex(ValueError,"Stale"):
+                        p.pull(fake_get(fixture(),[]),["players"],dst_strict,season,gw,now=when,
+                               allow_retain=False)
+                    self.assertFalse(dst_strict.exists())
+                    continue
                 with self.assertRaisesRegex(ValueError,err):
                     p.pull(fake_get(fixture(),[]),["players"],dst,season,gw,now=when)
                 self.assertFalse(dst.exists())
