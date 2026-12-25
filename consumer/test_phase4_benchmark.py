@@ -4,9 +4,14 @@ from hashlib import sha256
 from pathlib import Path
 import unittest
 
-from evaluate_forecasts import canonical
-from phase4_benchmark import V3, V5, match_predictions, pinned
-from phase4_paired_score import score_pair
+try:
+    from .evaluate_forecasts import canonical
+    from .phase4_benchmark import V3, V5, match_predictions, pinned
+    from .phase4_paired_score import score_pair
+except ImportError:
+    from evaluate_forecasts import canonical
+    from phase4_benchmark import V3, V5, match_predictions, pinned
+    from phase4_paired_score import score_pair
 
 ROOT=Path(__file__).resolve().parents[1]
 

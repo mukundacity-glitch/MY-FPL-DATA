@@ -5,7 +5,10 @@ import json
 from pathlib import Path
 import sys
 
-from verify_forecast import read_metrics
+try:
+    from .verify_forecast import read_metrics
+except ImportError:
+    from verify_forecast import read_metrics
 
 
 def stage(source, target):

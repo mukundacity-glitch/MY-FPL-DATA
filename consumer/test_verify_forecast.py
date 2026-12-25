@@ -4,7 +4,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import tempfile
 import unittest
-from verify_forecast import validate
+try:
+    from .verify_forecast import validate
+    from .estimate_inputs import planning_inputs
+except ImportError:
+    from verify_forecast import validate
+    from estimate_inputs import planning_inputs
 
 
 class ForecastEditionTests(unittest.TestCase):
@@ -125,7 +130,6 @@ class ForecastEditionTests(unittest.TestCase):
 
 class PlanningInputsTests(unittest.TestCase):
     def setUp(self):
-        from estimate_inputs import planning_inputs
         self.case = ForecastEditionTests()
         self.case.setUp()
         self.addCleanup(self.case.doCleanups)

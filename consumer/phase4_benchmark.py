@@ -14,7 +14,10 @@ from pathlib import Path
 import subprocess
 from urllib.request import Request, urlopen
 
-from evaluate_forecasts import unpack, score
+try:
+    from .evaluate_forecasts import unpack, score
+except ImportError:
+    from evaluate_forecasts import unpack, score
 from fpl_vortex_core.adapters import portable_v5
 from fpl_vortex_core.benchmark import openfootball_walkforward
 from fpl_vortex_core.benchmark.player_cycle import _read_forecast, score_player_estimates

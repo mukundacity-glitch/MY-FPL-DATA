@@ -1,6 +1,9 @@
 import unittest
 
-from calibration_report import build_report, inventory
+try:
+    from .calibration_report import build_report, inventory
+except ImportError:
+    from calibration_report import build_report, inventory
 
 
 class CalibrationReportTests(unittest.TestCase):

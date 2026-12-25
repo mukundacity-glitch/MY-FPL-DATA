@@ -6,7 +6,10 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from stage_metrics import stage
+try:
+    from .stage_metrics import stage
+except ImportError:
+    from stage_metrics import stage
 
 
 class MetricPublisherTests(TestCase):

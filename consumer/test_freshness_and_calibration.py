@@ -1,8 +1,12 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from calibration import MIN_SCORED_GAMEWEEKS, calibration_status, propose_corrections
-from freshness import classify
+try:
+    from .calibration import MIN_SCORED_GAMEWEEKS, calibration_status, propose_corrections
+    from .freshness import classify
+except ImportError:
+    from calibration import MIN_SCORED_GAMEWEEKS, calibration_status, propose_corrections
+    from freshness import classify
 
 
 class FreshnessAndCalibrationTests(unittest.TestCase):

@@ -1,6 +1,9 @@
 import unittest
 
-from market_odds_status import build_status
+try:
+    from .market_odds_status import build_status
+except ImportError:
+    from market_odds_status import build_status
 
 
 class MarketOddsStatusTests(unittest.TestCase):

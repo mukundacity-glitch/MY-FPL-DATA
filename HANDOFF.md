@@ -8,6 +8,7 @@ It should refresh every Gameweek, improve from results, and support rank-aware a
 To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 
 ## Status (2026-12-25)
+- Live forecast run 51798743639 produced a verified edition, then evaluation and metrics publishing failed because `consumer.verify_forecast` imported sibling module `freshness` as a top-level name. Consumer modules now import siblings as a package from the repository root and as local modules when run from `consumer/`.
 - Live forecast staging failed after the morning upgrades because congestion plus xPts reconciliation left `start_probability` one ULP above `appearance_probability`. Published rows are now finalized so `0 <= p(60+) <= p(start) <= p(appear) <= 1` and the 4-bin identities hold.
 - Shared readers keep the last verified FPL Data edition by default when it is older than 8/12 hours or the recorded deadline has passed and the next gameweek edition is not published yet. Receipts carry a `STALE_EDITION` diagnostic. Checksum, identity and corrupt files are still rejected.
 - A failed new forecast leaves the last published `exports/metrics_current` edition in place. Missing bookmaker odds never fail the forecast. The workflow still maps `ODDS_API_KEY` and `THE_ODDS_API_KEY`; those names were empty in the failed live run, and no other secret name could be confirmed without listing secret values.
@@ -59,37 +60,39 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 - Graphics refresh is failing because Google OAuth secrets are missing. That is a credential gap, not a silent odds fallback.
 
 ## Next step
-Review and merge the minutes-ordering and retained-edition fix. After merge, the next `main` live forecast run should stage and publish again. If bookmaker odds should blend, confirm the GitHub secret is stored as `ODDS_API_KEY` or `THE_ODDS_API_KEY` on this repository; missing odds still must not fail the forecast. Keep calibration diagnostic until 6+ scored Gameweeks. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
+Review and merge the consumer package-import fix. After merge, re-run the live forecast on `main` and confirm evaluation archives plus provisional metrics publish again. Keep calibration diagnostic until 6+ scored Gameweeks. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
 
 ## Auto log
 <!-- AUTO -->
-Updated: 2026-12-25 14:16 UTC on `cursor/fix-minutes-retain-forecast-651f`
+Updated: 2026-12-25 14:29 UTC on `cursor/fix-consumer-package-imports-dac0`
 
 Files in this commit:
-- .github/workflows/live-math-forecast.yml
-- consumer/README.md
-- consumer/consumer.json
+- consumer/accuracy_ledger.py
+- consumer/calibration_report.py
 - consumer/current.py
-- consumer/freshness.py
-- consumer/model_selection.py
-- consumer/pull.py
+- consumer/estimate_inputs.py
+- consumer/evaluate_forecasts.py
+- consumer/metric_exports.py
+- consumer/phase4_benchmark.py
+- consumer/phase4_paired_score.py
+- consumer/stage_metrics.py
+- consumer/test_accuracy_ledger.py
+- consumer/test_calibration_report.py
 - consumer/test_current.py
+- consumer/test_evaluate_forecasts.py
 - consumer/test_freshness_and_calibration.py
+- consumer/test_market_odds_status.py
+- consumer/test_metric_exports.py
 - consumer/test_model_edition_integration.py
+- consumer/test_package_imports.py
+- consumer/test_phase4_benchmark.py
 - consumer/test_pull.py
+- consumer/test_stage_metrics.py
 - consumer/test_verify_forecast.py
 - consumer/verify_forecast.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/minutes_bins.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/points_reconcile.py
-- fpl_vortex_core/src/fpl_vortex_core/publishing/hub_enrichment.py
-- fpl_vortex_core/tests/test_fetch_odds_api.py
-- fpl_vortex_core/tests/test_minutes_bins.py
-- fpl_vortex_core/tests/test_minutes_coherence.py
-- fpl_vortex_core/tests/test_odds_ingest.py
-- independent_data/edition_pair.py
-- independent_data/test_edition_pair.py
 
 Previous commits:
+- e3af4c2 Fix minutes ordering and retain last verified FPL Data editions (#52)
 - 9ccfa23 Fetch live Odds API snapshots and publish scenarios.json every 6 hours (#51)
 - 69f2444 Add remaining FPL Data forecast criteria and accuracy upgrades (#50)
 - 1f31a9b Upgrade FPL Data hub: coherent minutes, distributions, and live decisions (#49)
@@ -97,5 +100,4 @@ Previous commits:
 - 27c00bf Refresh verified independent FPL archive [skip ci]
 - 2ea670d Archive selected FPL forecast and settled evaluation [skip ci]
 - d95e0ad Publish provisional FPL metrics [skip ci]
-- 731c8e9 Refresh verified independent FPL archive [skip ci]
 <!-- /AUTO -->

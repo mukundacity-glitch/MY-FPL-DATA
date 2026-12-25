@@ -8,8 +8,12 @@ are a different model family and are excluded from live-hub calibration.
 import json
 from pathlib import Path
 
-from accuracy_ledger import load, run
-from calibration import MIN_SCORED_GAMEWEEKS, calibration_status
+try:
+    from .accuracy_ledger import load, run
+    from .calibration import MIN_SCORED_GAMEWEEKS, calibration_status
+except ImportError:
+    from accuracy_ledger import load, run
+    from calibration import MIN_SCORED_GAMEWEEKS, calibration_status
 
 ROOT = Path(__file__).resolve().parents[1]
 

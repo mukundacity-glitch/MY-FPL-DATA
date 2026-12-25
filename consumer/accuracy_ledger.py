@@ -195,9 +195,9 @@ def run(root):
                 saved_payload.get("fixtures") or [], settlement.get("fixtures") or [])
             weeks[f"{season} GW{gw:02d}"] = scored
     try:
-        from calibration import calibration_status
+        from .calibration import calibration_status
     except ImportError:
-        from consumer.calibration import calibration_status
+        from calibration import calibration_status
     weeks["calibration"] = calibration_status({k: v for k, v in weeks.items() if k != "calibration"})
     return weeks
 
