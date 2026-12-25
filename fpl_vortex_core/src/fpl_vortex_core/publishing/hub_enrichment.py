@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ..decision_engine.chip_planner import score_chips
 from ..decision_engine.live_ownership import project_effective_ownership, rank_aware_captaincy
+from ..player_math.attack_allocation import reallocate_team_attack
 from ..player_math.congestion import (
     fixture_congestion_index, load_external_schedule, role_rotation_weight)
 from ..player_math.minutes_bins import (
@@ -12,12 +13,14 @@ from ..player_math.minutes_bins import (
     finalize_minutes_contract)
 from ..player_math.minutes_coherence import apply_to_fixture_row, minutes_ok, ordering_ok
 from ..player_math.outcome_distribution import attach_fixture_distribution, gameweek_distribution
-from ..player_math.points_reconcile import reconcile_from_minutes_bins
+from ..player_math.points_reconcile import reconcile_from_minutes_bins, refresh_component_totals
 from ..player_math.price_change import apply_price_signals
 from ..player_math.set_piece_roles import apply_roles_to_roster, load_overrides, reallocate_penalty_xg
 from ..player_math.match_bps import apply_fixture_bonus
 from ..player_math.shrinkage_calibration import calibration_plan
 from ..player_math.tail_risk import apply_tail_risks
+from ..team_math.availability_impact import (
+    apply_availability_to_team_lambdas, rebuild_defence_from_lambdas)
 from ..team_math.dixon_coles import apply_to_team_table, rescale_player_clean_sheets
 from ..decision_engine.scenarios import build_scenarios
 
@@ -265,12 +268,22 @@ def enrich_edition(doc, *, root=None):
     schedule = load_external_schedule(root=root)
     congestion_index = fixture_congestion_index(doc["tables"].get("team_fixture") or [], schedule)
     blocked = enrich_fixture_rows(fixtures, congestion_index=congestion_index, roster=roster)
+    availability_diag = apply_availability_to_team_lambdas(
+        doc["tables"].get("team_fixture") or [], fixtures, roster)
+    attack_diag = reallocate_team_attack(fixtures, doc["tables"].get("team_fixture") or [])
+    rebuild_defence_from_lambdas(fixtures)
     apply_to_team_table(doc["tables"].get("team_fixture") or [])
     rescale_player_clean_sheets(fixtures, doc["tables"].get("team_fixture") or [])
     bonus_diag = apply_fixture_bonus(fixtures)
     apply_tail_risks(fixtures, roster, doc.get("player_history") or [],
                      season=doc.get("metadata", {}).get("season"),
                      gameweek=doc.get("metadata", {}).get("start_gameweek"))
+    for row in fixtures:
+        if row.get("decision_ready"):
+            refresh_component_totals(row)
+            attach_fixture_distribution(row)
+        else:
+            attach_fixture_distribution(row)
     enrich_weekly_rows(doc["tables"]["player_gameweek"], fixtures)
     assert_published_coherence(fixtures)
     by_player = {p["player_id"]: p for p in roster}
@@ -304,7 +317,12 @@ def enrich_edition(doc, *, root=None):
                                           home_away_splits=True)
     doc["metadata"]["match_bps"] = dict(fixtures=len(bonus_diag),
                                         zero_sum_target=6.0,
+                                        method="probability_weighted_expected_bonus",
                                         diagnostics=bonus_diag[:12])
+    doc["metadata"]["availability_impact"] = dict(
+        fixtures=len(availability_diag), diagnostics=availability_diag[:12])
+    doc["metadata"]["attack_allocation"] = dict(
+        teams=len(attack_diag), diagnostics=attack_diag[:12])
     doc["metadata"]["calibration_plan"] = calibration_plan({})
     try:
         doc["scenarios"] = build_scenarios(doc, pilots=3000, keep=20)
