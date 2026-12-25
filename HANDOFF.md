@@ -9,6 +9,7 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 
 ## Status (2026-12-25)
 - Live forecast staging failed after the morning upgrades because congestion plus xPts reconciliation left `start_probability` one ULP above `appearance_probability`. Published rows are now finalized so `0 <= p(60+) <= p(start) <= p(appear) <= 1` and the 4-bin identities hold.
+- After that staging fix merged, the 14:20 UTC live run generated and staged successfully, then evaluation and publish failed because `consumer.verify_forecast` imported `freshness` as a top-level module. Root-level workflow imports now resolve `consumer.freshness`.
 - Shared readers keep the last verified FPL Data edition by default when it is older than 8/12 hours or the recorded deadline has passed and the next gameweek edition is not published yet. Receipts carry a `STALE_EDITION` diagnostic. Checksum, identity and corrupt files are still rejected.
 - A failed new forecast leaves the last published `exports/metrics_current` edition in place. Missing bookmaker odds never fail the forecast. The workflow still maps `ODDS_API_KEY` and `THE_ODDS_API_KEY`; those names were empty in the failed live run, and no other secret name could be confirmed without listing secret values.
 - Minutes probabilities are repaired centrally so published rows satisfy `0 <= p(60+) <= p(start) <= p(appear) <= 1` and coherent expected-minutes bounds.
@@ -59,7 +60,7 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 - Graphics refresh is failing because Google OAuth secrets are missing. That is a credential gap, not a silent odds fallback.
 
 ## Next step
-Review and merge the minutes-ordering and retained-edition fix. After merge, the next `main` live forecast run should stage and publish again. If bookmaker odds should blend, confirm the GitHub secret is stored as `ODDS_API_KEY` or `THE_ODDS_API_KEY` on this repository; missing odds still must not fail the forecast. Keep calibration diagnostic until 6+ scored Gameweeks. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
+Review and merge the consumer freshness import fix so evaluation and publish can import `consumer.verify_forecast` from the repository root. After that merge, the next `main` live forecast run should publish. If bookmaker odds should blend, confirm the GitHub secret is stored as `ODDS_API_KEY` or `THE_ODDS_API_KEY` on this repository; missing odds still must not fail the forecast. Keep calibration diagnostic until 6+ scored Gameweeks. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
 
 ## Auto log
 <!-- AUTO -->

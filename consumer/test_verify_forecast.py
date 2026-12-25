@@ -55,6 +55,16 @@ class ForecastEditionTests(unittest.TestCase):
         self.write()
         self.assertEqual(self.check()["start_gameweek"], 38)
 
+    def test_root_import_finds_freshness(self):
+        import subprocess
+        import sys
+        root = Path(__file__).resolve().parents[1]
+        completed = subprocess.run(
+            [sys.executable, "-c",
+             "from consumer.verify_forecast import validate"],
+            cwd=root, check=False, capture_output=True, text=True)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+
     def test_stale(self):
         self.meta["calculated_at"] = (self.now-timedelta(hours=13)).isoformat()
         self.write()
