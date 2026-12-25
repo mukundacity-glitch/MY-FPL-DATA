@@ -6,6 +6,7 @@ from pathlib import Path
 from ..decision_engine.chip_planner import score_chips
 from ..decision_engine.live_ownership import project_effective_ownership, rank_aware_captaincy
 from ..player_math.attack_allocation import reallocate_team_attack
+from ..player_math.availability_pipeline import apply_availability_pipeline
 from ..player_math.congestion import (
     fixture_congestion_index, load_external_schedule, role_rotation_weight)
 from ..player_math.minutes_bins import (
@@ -53,7 +54,8 @@ def _write_distribution(row, summary, status):
 def _copy_player_context(row, roster_by_id):
     player = roster_by_id.get(row.get("player_id")) or {}
     for key in ("status", "chance_of_playing_next_round", "position",
-                "set_piece_role", "penalty_order", "corner_fk_order"):
+                "set_piece_role", "penalty_order", "corner_fk_order",
+                "news", "yellow_cards", "first_name", "second_name"):
         if key in player and row.get(key) is None:
             row[key] = player[key]
         elif key in player and key != "position":
@@ -264,6 +266,7 @@ def enrich_edition(doc, *, root=None):
     apply_roles_to_roster(roster, overrides)
     apply_price_signals(roster)
     fixtures = doc["tables"]["player_fixture"]
+    apply_availability_pipeline(doc, collect_news=bool(doc.get("teams")))
     reallocate_penalty_xg(fixtures, roster)
     schedule = load_external_schedule(root=root)
     congestion_index = fixture_congestion_index(doc["tables"].get("team_fixture") or [], schedule)
@@ -291,7 +294,8 @@ def enrich_edition(doc, *, root=None):
         player = by_player.get(row["player_id"]) or {}
         for key in ("price_change_signal", "price_change_band", "price_change_status",
                     "set_piece_role", "penalty_order", "corner_fk_order",
-                    "direct_freekick_order", "net_transfers_event"):
+                    "direct_freekick_order", "net_transfers_event",
+                    "news", "yellow_cards"):
             if key in player:
                 row[key] = player[key]
     _refresh_horizon(doc)

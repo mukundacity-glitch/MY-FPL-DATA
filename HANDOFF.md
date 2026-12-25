@@ -27,6 +27,9 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 - Goal and assist shares are reallocated from per-90 rates, expected minutes, penalty order and set-piece roles after minutes repair, so team xG sums back to the fixture lambda.
 - Team lambdas now discount official attacker absences and raise opponent scoring when defenders or keepers are unavailable, with replacement-level backfill and no named-player rules.
 - Yellow-card cliffs, GK save tails, gated empirical-Bayes calibration, correlated scenarios and walk-forward CRPS / team log-loss are part of the hub contract.
+- Official FPL news is parsed into per-fixture availability using each kickoff. Injured or suspended players stay at 0 until the parsed return date, then ramp back. Doubtful chances decay toward a healthy baseline over later Gameweeks. Yellow-card cliffs discount the following Gameweek without inventing a ban for an officially available player.
+- Same-position teammates are promoted automatically when a regular starter is out or doubtful. Team starter sums stay conserved, set-piece order moves to the next available taker, and `who_benefits` records the replacement.
+- Public team-news RSS is collected with a 6-second timeout. Unreachable sources are skipped. A single weak rumour cannot zero an officially available player.
 
 ## Cleaned up
 - Removed generated `fpl_vortex_core/src/fpl_vortex_core.egg-info/` clutter and ignored `*.egg-info/`.
@@ -63,24 +66,24 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 - Graphics refresh is failing because Google OAuth secrets are missing. That is a credential gap, not a silent odds fallback.
 
 ## Next step
-Review and merge the projection-math repair. After merge, re-run the live forecast on `main` so the published GW17 edition carries expected bonus, reconciled xPts, repaired shares and availability-adjusted lambdas. Keep calibration diagnostic until 6+ scored Gameweeks. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
+Review and merge the automatic availability, role-redistribution and team-news pipeline. After merge, re-run the live forecast on `main` so the published edition restores players after parsed return dates and promotes same-position replacements. Keep calibration diagnostic until 6+ scored Gameweeks. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
 
 ## Auto log
 <!-- AUTO -->
-Updated: 2026-12-25 16:44 UTC on `cursor/fix-projection-math-bugs-9313`
+Updated: 2026-12-25 17:32 UTC on `cursor/availability-phase2-pipeline-ad42`
 
 Files in this commit:
+- fpl_vortex_core/src/fpl_vortex_core/ingestion/team_news.py
 - fpl_vortex_core/src/fpl_vortex_core/player_math/attack_allocation.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/match_bps.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/outcome_distribution.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/points_reconcile.py
+- fpl_vortex_core/src/fpl_vortex_core/player_math/availability_pipeline.py
+- fpl_vortex_core/src/fpl_vortex_core/player_math/return_dates.py
+- fpl_vortex_core/src/fpl_vortex_core/publishing/current_predictions.py
 - fpl_vortex_core/src/fpl_vortex_core/publishing/hub_enrichment.py
 - fpl_vortex_core/src/fpl_vortex_core/team_math/availability_impact.py
-- fpl_vortex_core/tests/test_minutes_coherence.py
-- fpl_vortex_core/tests/test_points_reconcile.py
-- fpl_vortex_core/tests/test_projection_math_fixes.py
+- fpl_vortex_core/tests/test_availability_pipeline.py
 
 Previous commits:
+- a99e715 Fix live xPts bonus, share allocation, and availability lambdas (#56)
 - d4bc81d Archive selected FPL forecast and settled evaluation [skip ci]
 - 5156680 Publish provisional FPL metrics [skip ci]
 - a76a415 Fix consumer package imports for live forecast evaluation (#53)
@@ -88,5 +91,4 @@ Previous commits:
 - 9ccfa23 Fetch live Odds API snapshots and publish scenarios.json every 6 hours (#51)
 - 69f2444 Add remaining FPL Data forecast criteria and accuracy upgrades (#50)
 - 1f31a9b Upgrade FPL Data hub: coherent minutes, distributions, and live decisions (#49)
-- 218cb27 Refresh verified independent FPL archive [skip ci]
 <!-- /AUTO -->
