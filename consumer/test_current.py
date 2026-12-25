@@ -83,6 +83,19 @@ class CurrentTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"Unexpected artifact path"):
                 safe_extract(raw.getvalue(),Path(temp))
 
+    def test_extract_live_edition_sidecar_files(self):
+        (self.root/"scenarios.json").write_text('{"schema":"vortex-scenarios-v1"}')
+        (self.root/"validated_snapshot.json").write_text('{"provider":"the-odds-api:soccer_epl"}')
+        raw=self.archive()
+        with tempfile.TemporaryDirectory() as temp:
+            dest=Path(temp)/"edition"
+            dest.mkdir()
+            safe_extract(raw,dest)
+            self.assertTrue((dest/"scenarios.json").is_file())
+            self.assertTrue((dest/"validated_snapshot.json").is_file())
+            self.assertTrue((dest/"current-predictions.json").is_file())
+            self.assertTrue((dest/"receipt.json").is_file())
+
     def test_reject_metric_tamper(self):
         (self.root/"metrics/xpts.json").write_text("{}")
         with self.assertRaisesRegex(ValueError,"checksum"):
