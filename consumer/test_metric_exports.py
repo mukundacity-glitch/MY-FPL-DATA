@@ -1,5 +1,10 @@
 import unittest
-from metric_exports import metric_views, ranked_points, FIXTURE
+try:
+    from .metric_exports import metric_views, ranked_points, write_views, FIXTURE
+    from . import test_verify_forecast as fixture
+except ImportError:
+    from metric_exports import metric_views, ranked_points, write_views, FIXTURE
+    import test_verify_forecast as fixture
 
 class MetricViewsTests(unittest.TestCase):
     def test_exact_views_and_nulls(self):
@@ -35,8 +40,6 @@ class MetricViewsTests(unittest.TestCase):
         import hashlib
         import json
         import pyarrow.parquet as pq
-        from metric_exports import write_views
-        import test_verify_forecast as fixture
         case=fixture.ForecastEditionTests()
         case.setUp()
         try:

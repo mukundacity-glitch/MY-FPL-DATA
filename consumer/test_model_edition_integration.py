@@ -5,7 +5,10 @@ import unittest
 
 from consumer.model_selection import validate_model_edition
 from consumer.verify_forecast import stamp
-import test_verify_forecast
+try:
+    from . import test_verify_forecast
+except ImportError:
+    import test_verify_forecast
 
 
 class ModelEditionIntegrationTests(unittest.TestCase):

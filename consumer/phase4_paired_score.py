@@ -11,8 +11,12 @@ import json
 from math import fsum, isfinite, sqrt
 from pathlib import Path
 
-from evaluate_forecasts import unpack, stamp, canonical, HORIZONS
-from phase4_benchmark import V3, V5
+try:
+    from .evaluate_forecasts import unpack, stamp, canonical, HORIZONS
+    from .phase4_benchmark import V3, V5
+except ImportError:
+    from evaluate_forecasts import unpack, stamp, canonical, HORIZONS
+    from phase4_benchmark import V3, V5
 
 
 def index(rows, key):

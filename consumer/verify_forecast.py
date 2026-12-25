@@ -7,7 +7,10 @@ import json
 import math
 from pathlib import Path
 
-from freshness import FRESH_MAX_AGE, classify
+try:
+    from .freshness import FRESH_MAX_AGE, classify
+except ImportError:
+    from freshness import FRESH_MAX_AGE, classify
 
 MAX_AGE = FRESH_MAX_AGE
 TABLE_KEYS = {

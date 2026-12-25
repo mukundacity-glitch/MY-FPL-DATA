@@ -11,7 +11,11 @@ from pathlib import Path
 import re
 import tempfile
 from urllib.request import Request, urlopen
-from verify_forecast import validate, stamp
+
+try:
+    from .verify_forecast import validate, stamp
+except ImportError:
+    from verify_forecast import validate, stamp
 
 API="https://fantasy.premierleague.com/api/"
 HORIZONS=(1,3,5,6,8,10)

@@ -2,7 +2,10 @@
 import argparse
 import json
 
-from verify_forecast import finite, read_metrics, require
+try:
+    from .verify_forecast import finite, read_metrics, require
+except ImportError:
+    from verify_forecast import finite, read_metrics, require
 
 
 def planning_inputs(directory, season, gameweek, *, now=None):

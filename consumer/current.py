@@ -14,7 +14,12 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 import zipfile
 
-from verify_forecast import validate, stamp
+try:
+    from .verify_forecast import validate, stamp
+    from .freshness import classify
+except ImportError:
+    from verify_forecast import validate, stamp
+    from freshness import classify
 
 API = "https://api.github.com/repos/mukundacity-glitch/MY-FPL-DATA"
 WORKFLOW = "live-math-forecast.yml"
@@ -157,7 +162,6 @@ def fetch_current(output, *, token, now=None, get_json=github_json,
                 run["head_sha"],str(run["id"]),str(run["run_attempt"])):
             raise ValueError("Forecast receipt does not match selected run")
         verify_metrics(stage,receipt)
-        from freshness import classify
         checked_at = fixed_now or datetime.now(timezone.utc)
         captured = stamp(receipt["calculated_at"])
         edition_deadline = stamp(receipt["target_deadline"])

@@ -4,8 +4,12 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from evaluate_forecasts import freeze, unpack, score, settlement
-import test_verify_forecast as fixture
+try:
+    from .evaluate_forecasts import freeze, unpack, score, settlement
+    from . import test_verify_forecast as fixture
+except ImportError:
+    from evaluate_forecasts import freeze, unpack, score, settlement
+    import test_verify_forecast as fixture
 
 class EvaluationTests(unittest.TestCase):
     def setUp(self):

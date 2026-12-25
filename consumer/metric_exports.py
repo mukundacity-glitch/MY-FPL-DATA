@@ -7,7 +7,10 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
-from verify_forecast import validate
+try:
+    from .verify_forecast import validate
+except ImportError:
+    from verify_forecast import validate
 
 WEEKLY = {
     "xpts": ("analytical_xpts", "expected_fpl_points"),

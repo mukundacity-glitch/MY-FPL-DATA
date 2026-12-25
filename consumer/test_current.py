@@ -6,9 +6,16 @@ import tempfile
 import unittest
 import zipfile
 
-from current import fetch_current, safe_extract, verify_metrics
-from metric_exports import write_views, FIXTURE
-import test_verify_forecast as fixture
+try:
+    from .current import fetch_current, safe_extract, verify_metrics
+    from .metric_exports import write_views, FIXTURE
+    from .verify_forecast import stamp
+    from . import test_verify_forecast as fixture
+except ImportError:
+    from current import fetch_current, safe_extract, verify_metrics
+    from metric_exports import write_views, FIXTURE
+    from verify_forecast import stamp
+    import test_verify_forecast as fixture
 
 class CurrentTests(unittest.TestCase):
     def setUp(self):
@@ -53,7 +60,6 @@ class CurrentTests(unittest.TestCase):
                 self.case.now+timedelta(hours=2))))
 
     def test_current_verified_edition(self):
-        from verify_forecast import stamp
         output=self.root/"downloaded"
         target=lambda _now:(self.receipt["season"],self.receipt["start_gameweek"],
                            stamp(self.receipt["target_deadline"]))
@@ -62,7 +68,6 @@ class CurrentTests(unittest.TestCase):
         self.assertTrue((output/"metrics/xpts.json").is_file())
 
     def test_reject_wrong_run(self):
-        from verify_forecast import stamp
         self.run["head_sha"]="b"*40
         output=self.root/"downloaded"
         with self.assertRaisesRegex(ValueError,"receipt does not match"):
@@ -86,7 +91,6 @@ class CurrentTests(unittest.TestCase):
     def test_live_clock_rechecks_deadline_after_download(self):
         from datetime import datetime
         from unittest.mock import patch
-        from verify_forecast import stamp
         deadline=stamp(self.receipt["target_deadline"])
         raw=self.archive()
         output=self.root/"downloaded"

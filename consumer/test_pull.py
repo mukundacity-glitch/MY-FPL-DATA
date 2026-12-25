@@ -7,7 +7,10 @@ from pathlib import Path
 import tempfile
 import unittest
 
-import pull as p
+try:
+    from . import pull as p
+except ImportError:
+    import pull as p
 
 SHA = "0" * 40
 NOW = datetime(2026, 12, 9, 15, tzinfo=timezone.utc)

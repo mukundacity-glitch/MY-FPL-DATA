@@ -1,6 +1,9 @@
 import unittest
 
-from accuracy_ledger import score, score_crps, score_minutes_bins, score_team_markets
+try:
+    from .accuracy_ledger import score, score_crps, score_minutes_bins, score_team_markets
+except ImportError:
+    from accuracy_ledger import score, score_crps, score_minutes_bins, score_team_markets
 
 
 class LedgerTests(unittest.TestCase):
