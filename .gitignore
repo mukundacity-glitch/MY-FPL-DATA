@@ -1,5 +1,7 @@
 __pycache__/
 *.pyc
+*.egg-info/
+fpl_vortex_core/src/*.egg-info/
 source-data/
 credentials*.json
 token*.json

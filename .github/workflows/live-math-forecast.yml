@@ -164,6 +164,11 @@ jobs:
           PY
       - name: Archive selected forecast and evaluate completed gameweeks
         run: python consumer/evaluate_forecasts.py "$RUNNER_TEMP/forecast-edition"
+      - name: Score settled weeks into the accuracy ledger
+        run: |
+          python consumer/accuracy_ledger.py
+          python consumer/calibration_report.py
+          python consumer/market_odds_status.py
       - name: Commit only forecast evaluation evidence
         shell: bash
         run: |
@@ -173,6 +178,7 @@ jobs:
           for path in forecast_archive/selected forecast_archive/settlements reports/forecast_evaluation; do
             if [[ -d "$path" ]]; then git add -- "$path"; fi
           done
+          git add -- reports/accuracy_ledger.json reports/calibration_availability.json reports/market_odds_status.json
           git add -f -- exports/topic3_current/current-predictions.json.gz exports/topic3_current/receipt.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Archive selected FPL forecast and settled evaluation [skip ci]'

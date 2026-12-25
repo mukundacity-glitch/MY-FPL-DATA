@@ -56,6 +56,8 @@ FILES = {
     "transfer_planner": "fpl_vortex_core/src/fpl_vortex_core/decision_engine/transfer_planner.py",
     "chip_planner": "fpl_vortex_core/src/fpl_vortex_core/decision_engine/chip_planner.py",
     "live_ownership": "fpl_vortex_core/src/fpl_vortex_core/decision_engine/live_ownership.py",
+    "points_reconcile": "fpl_vortex_core/src/fpl_vortex_core/player_math/points_reconcile.py",
+    "optional_market_blend": "fpl_vortex_core/src/fpl_vortex_core/team_math/optional_market_blend.py",
     "speech_normalizer": "fpl_vortex_core/src/fpl_vortex_core/media/speech_source.py.txt",
 }
 

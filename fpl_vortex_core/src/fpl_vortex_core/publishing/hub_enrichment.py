@@ -75,8 +75,41 @@ def enrich_weekly_rows(weekly, fixtures):
         row["sixty_any_probability"] = 1 - prod(1 - float(p["sixty_minute_probability"]) for p in parts)
         row["start_any_probability"] = 1 - prod(1 - float(p["start_probability"]) for p in parts)
         row["expected_minutes"] = sum(float(p["expected_minutes"]) for p in parts)
+        points = [p.get("analytical_xpts", p.get("fixture_expected_points")) for p in parts]
+        if all(v is not None for v in points):
+            row["analytical_xpts"] = sum(float(v) for v in points)
+            row["gameweek_expected_points"] = row["analytical_xpts"]
+            goals = [p.get("expected_goals") for p in parts]
+            assists = [p.get("expected_assists") for p in parts]
+            if all(v is not None for v in goals):
+                row["expected_goals"] = sum(float(v) for v in goals)
+            if all(v is not None for v in assists):
+                row["expected_assists"] = sum(float(v) for v in assists)
         _write_distribution(row, gameweek_distribution(parts), "model_implied_uncalibrated")
     return weekly
+
+
+def _refresh_horizon(doc):
+    start = doc["metadata"]["start_gameweek"]
+    weekly = {(r["player_id"], r["gameweek"]): r for r in doc["tables"]["player_gameweek"]}
+    horizons = doc["tables"].get("player_horizon") or []
+    windows = ((1, "final_gameweek_xpts"), (3, "next_3_xpts"), (5, "next_5_xpts"),
+               (6, "next_6_xpts"), (8, "next_8_xpts"), (10, "next_10_xpts"))
+    for row in horizons:
+        pid = row["player_id"]
+        for n, key in windows:
+            if key not in row:
+                continue
+            values = []
+            complete = True
+            for gw in range(start, min(39, start + n)):
+                item = weekly.get((pid, gw))
+                if item is None or item.get("coverage") == "pending" or item.get("analytical_xpts") is None:
+                    complete = False
+                    break
+                values.append(float(item["analytical_xpts"]))
+            row[key] = sum(values) if complete else None
+    return horizons
 
 
 def hub_decisions(doc):
@@ -95,7 +128,8 @@ def hub_decisions(doc):
         squad = [r["id"] for r in draft["squad"]]
     decisions["chip_timing"] = score_chips(weekly=weekly, start_gameweek=start,
                                            squad=squad, lineups=generic)
-    eo = project_effective_ownership(roster, weekly, start)
+    eo = project_effective_ownership(roster, weekly, start,
+                                     samples=doc.get("rank_tier_sample"))
     decisions["projected_effective_ownership"] = eo
     decisions["rank_aware_captaincy"] = {
         "climb": rank_aware_captaincy(eo, mode="climb"),
@@ -115,6 +149,7 @@ def enrich_edition(doc):
     fixtures = doc["tables"]["player_fixture"]
     blocked = enrich_fixture_rows(fixtures)
     enrich_weekly_rows(doc["tables"]["player_gameweek"], fixtures)
+    _refresh_horizon(doc)
     hub_decisions(doc)
     doc.setdefault("metadata", {})["minutes_coherence"] = dict(
         contract="0 <= p60 <= p_start <= p_appear <= 1",

@@ -1,0 +1,26 @@
+{
+ "catalog_branch": "master-engine/phase-1-scaffold",
+ "catalog_files_on_this_branch": {
+  "market_comparison": {
+   "path": null,
+   "present": false
+  },
+  "market_evidence": {
+   "path": null,
+   "present": false
+  },
+  "season_market_comparison": {
+   "path": null,
+   "present": false
+  }
+ },
+ "catalog_note": "Published comparison and evidence files live on the catalog branch, not on main. They are comparison products and are not blended into live xPts.",
+ "checked_at": "2026-12-25T13:16:54.530161+00:00",
+ "consumer_contract": "no_live_bookmaker_feed_in_this_contract",
+ "live_forecast_blend": "not_used",
+ "live_forecast_reason": "The live mathematical forecast uses model team lambdas. Bookmaker odds are not an input.",
+ "live_metrics_present": true,
+ "observation_receipts_on_this_branch": 0,
+ "original_analytics_odds_api": "optional_ODDS_API_KEY_benchmark_only",
+ "silent_fallback_allowed": false
+}

@@ -14,8 +14,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python consumer/accuracy_ledger.py
+      - run: python consumer/calibration_report.py
+      - run: python consumer/market_odds_status.py
       - run: |
-          git add reports/accuracy_ledger.json
+          git add reports/accuracy_ledger.json reports/calibration_availability.json reports/market_odds_status.json
           git diff --cached --quiet && exit 0
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com

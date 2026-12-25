@@ -84,6 +84,12 @@ def coherent_row(p_appear, p_start, p60, expected_minutes):
 
 def apply_to_fixture_row(row):
     """Repair one published player-fixture mapping in place and return it."""
+    from .points_reconcile import reconcile_fixture_points
+
+    original = {key: row.get(key) for key in (
+        "appearance_probability", "start_probability", "sixty_minute_probability",
+        "expected_minutes", "appearance_points", "fixture_expected_points",
+        "analytical_xpts")}
     result = coherent_row(row.get("appearance_probability"), row.get("start_probability"),
                           row.get("sixty_minute_probability"), row.get("expected_minutes"))
     row["appearance_probability"] = result["appearance_probability"]
@@ -99,6 +105,13 @@ def apply_to_fixture_row(row):
         row["start_probability"] = None
         row["sixty_minute_probability"] = None
         row["expected_minutes"] = None
+    if result["minutes_reconciled"] or not result["decision_ready"]:
+        reconcile_fixture_points(row, original)
+    elif row.get("decision_ready") and "appearance_probability" in row:
+        # Keep appearance points aligned even when no numeric repair was required.
+        if "appearance_points" in row:
+            row["appearance_points"] = (float(row["appearance_probability"])
+                                        + float(row["sixty_minute_probability"]))
     return row
 
 
