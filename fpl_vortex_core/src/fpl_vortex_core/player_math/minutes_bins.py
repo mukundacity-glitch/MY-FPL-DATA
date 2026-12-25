@@ -15,6 +15,7 @@ from math import isfinite
 
 BINS = ("0", "1-59", "60-89", "90")
 CENTERS = {"0": 0.0, "1-59": 30.0, "60-89": 75.0, "90": 90.0}
+POSITION_60_89_CENTER = {"GK": 82.0, "GKP": 82.0, "DEF": 78.0, "MID": 72.0, "FWD": 70.0}
 EPS = 1e-12
 
 # Prior P(90 | 60+) by FPL position. Role, minutes and knocks adjust this.
@@ -73,8 +74,16 @@ def bins_coherent(bins, p_appear, p60, tol=1e-9):
     return True
 
 
-def expected_minutes_from_bins(bins):
-    return sum(bins[k] * CENTERS[k] for k in BINS)
+def centers_for(row=None):
+    centers = dict(CENTERS)
+    if row:
+        centers["60-89"] = POSITION_60_89_CENTER.get(row.get("position") or "MID", 72.0)
+    return centers
+
+
+def expected_minutes_from_bins(bins, row=None):
+    centers = centers_for(row)
+    return sum(bins[k] * centers[k] for k in BINS)
 
 
 def _knock_factor(row):
@@ -102,8 +111,8 @@ def p90_given_sixty(row, p_appear, p60, expected_minutes):
     implied = None
     if _finite(expected_minutes):
         long_minutes = (float(expected_minutes) - p_short * CENTERS["1-59"]) / p60
-        implied = _clip01((long_minutes - CENTERS["60-89"]) /
-                          (CENTERS["90"] - CENTERS["60-89"]))
+        mid = centers_for(row)["60-89"]
+        implied = _clip01((long_minutes - mid) / (CENTERS["90"] - mid))
     blended = prior if implied is None else 0.55 * prior + 0.45 * implied
     # High recent minutes / nailed starters stay closer to 90.
     start = row.get("start_probability")
@@ -177,7 +186,7 @@ def attach_minutes_bins(row):
     row["sixty_minute_probability"] = bins["60-89"] + bins["90"]
     row["start_probability"] = min(row["appearance_probability"],
                                    max(start, row["sixty_minute_probability"]))
-    row["expected_minutes"] = expected_minutes_from_bins(bins)
+    row["expected_minutes"] = expected_minutes_from_bins(bins, row)
     row["p_appear"] = row["appearance_probability"]
     row["p_start"] = row["start_probability"]
     row["p_60+"] = row["sixty_minute_probability"]
@@ -217,7 +226,7 @@ def apply_congestion_shift(row, congestion):
     row["appearance_probability"] = appear
     row["start_probability"] = min(appear, max(start, p60))
     row["sixty_minute_probability"] = p60
-    row["expected_minutes"] = expected_minutes_from_bins(bins)
+    row["expected_minutes"] = expected_minutes_from_bins(bins, row)
     row["p_appear"] = appear
     row["p_start"] = row["start_probability"]
     row["p_60+"] = p60

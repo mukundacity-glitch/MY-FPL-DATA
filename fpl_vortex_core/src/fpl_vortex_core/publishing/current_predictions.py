@@ -443,6 +443,8 @@ def main():
                               wildcard_weeks=a.wildcard_weeks,context_path=a.save_context)
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_bytes(canonical(doc))
+    if doc.get("scenarios"):
+        a.output.with_name("scenarios.json").write_bytes(canonical(doc["scenarios"]))
     print(f"Calculated GW{doc['metadata']['start_gameweek']}–38: {len(doc['tables']['player_fixture'])} player fixtures and {len(doc['tables']['team_fixture'])} team fixtures.")
     if a.save_context:
         return

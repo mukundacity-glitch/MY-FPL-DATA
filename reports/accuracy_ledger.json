@@ -2,6 +2,12 @@
  "2026-27 GW15": {
   "baseline_points_mae": 1.2259,
   "baseline_top20_actual": 3.8,
+  "crps": {
+   "crps": null,
+   "players": 0,
+   "reason": "No archived point distributions for this week",
+   "status": "unavailable"
+  },
   "minute_buckets": {
    "0-1": {
     "actual": 0.2429,
@@ -41,11 +47,23 @@
    "GK": 0.1104,
    "MID": -0.1932
   },
+  "team_markets": {
+   "clean_sheet_log_loss": 0.5726,
+   "fixtures": 10,
+   "goal_log_loss": 3.3671,
+   "status": "scored"
+  },
   "top20_actual": 4.4
  },
  "2026-27 GW16": {
   "baseline_points_mae": 1.1564,
   "baseline_top20_actual": 5.75,
+  "crps": {
+   "crps": null,
+   "players": 0,
+   "reason": "No archived point distributions for this week",
+   "status": "unavailable"
+  },
   "minute_buckets": {
    "0-1": {
     "actual": 0.2386,
@@ -84,6 +102,12 @@
    "FWD": 0.4726,
    "GK": 0.7481,
    "MID": -0.2185
+  },
+  "team_markets": {
+   "clean_sheet_log_loss": 0.4027,
+   "fixtures": 10,
+   "goal_log_loss": 2.9464,
+   "status": "scored"
   },
   "top20_actual": 6.1
  },

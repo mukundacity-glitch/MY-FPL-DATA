@@ -120,7 +120,7 @@ def _cs_exposure(row):
 
 def reconcile_from_minutes_bins(row, original=None):
     """Rebuild analytical xPts from the 4-bin minutes distribution."""
-    from .minutes_bins import CENTERS, bins_from_flat, expected_minutes_from_bins
+    from .minutes_bins import bins_from_flat, centers_for, expected_minutes_from_bins
 
     if not row.get("decision_ready"):
         row["xpts_reconciled"] = False
@@ -151,8 +151,9 @@ def reconcile_from_minutes_bins(row, original=None):
     row["clean_sheet_earning_probability"] = cs_hit
     row["clean_sheet_points"] = cs_hit * cs_pts
     by_bin = {}
+    centers = centers_for(row)
     for name, mass in bins.items():
-        minutes = CENTERS[name]
+        minutes = centers[name]
         app_pts = 0.0 if name == "0" else (1.0 if name == "1-59" else 2.0)
         scale = 0.0 if minutes <= 0 else minutes / 90.0
         attack = 0.0

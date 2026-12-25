@@ -1,6 +1,6 @@
 import unittest
 
-from accuracy_ledger import score, score_minutes_bins
+from accuracy_ledger import score, score_crps, score_minutes_bins, score_team_markets
 
 
 class LedgerTests(unittest.TestCase):
@@ -22,6 +22,20 @@ class LedgerTests(unittest.TestCase):
         missing = score_minutes_bins([])
         self.assertEqual(missing["status"], "unavailable")
         self.assertIsNone(missing["brier"])
+
+    def test_crps_and_team_log_loss(self):
+        crps = score_crps([(5.0, 2.0, 5.0), (2.0, 1.0, 2.0)])
+        self.assertEqual(crps["status"], "scored")
+        self.assertGreaterEqual(crps["crps"], 0.0)
+        missing = score_crps([])
+        self.assertEqual(missing["status"], "unavailable")
+        teams = score_team_markets(
+            [dict(fixture_id=1, model_lambda_home=1.4, model_lambda_away=1.1,
+                  home_clean_sheet_probability=0.3, away_clean_sheet_probability=0.25)],
+            [dict(id=1, team_h_score=1, team_a_score=0)])
+        self.assertEqual(teams["status"], "scored")
+        self.assertGreater(teams["goal_log_loss"], 0.0)
+        self.assertGreater(teams["clean_sheet_log_loss"], 0.0)
 
 
 if __name__ == "__main__":

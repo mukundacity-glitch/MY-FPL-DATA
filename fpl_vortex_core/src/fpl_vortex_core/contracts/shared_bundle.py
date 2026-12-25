@@ -63,6 +63,11 @@ FILES = {
     "set_piece_roles": "fpl_vortex_core/src/fpl_vortex_core/player_math/set_piece_roles.py",
     "price_change": "fpl_vortex_core/src/fpl_vortex_core/player_math/price_change.py",
     "odds_ingest": "fpl_vortex_core/src/fpl_vortex_core/team_math/odds_ingest.py",
+    "dixon_coles": "fpl_vortex_core/src/fpl_vortex_core/team_math/dixon_coles.py",
+    "match_bps": "fpl_vortex_core/src/fpl_vortex_core/player_math/match_bps.py",
+    "tail_risk": "fpl_vortex_core/src/fpl_vortex_core/player_math/tail_risk.py",
+    "shrinkage_calibration": "fpl_vortex_core/src/fpl_vortex_core/player_math/shrinkage_calibration.py",
+    "scenarios": "fpl_vortex_core/src/fpl_vortex_core/decision_engine/scenarios.py",
     "speech_normalizer": "fpl_vortex_core/src/fpl_vortex_core/media/speech_source.py.txt",
 }
 

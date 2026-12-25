@@ -74,6 +74,67 @@ def score_minutes_bins(pairs):
     )
 
 
+def crps_normal(mean_points, std_points, actual):
+    """CRPS of a Normal forecast; used when a full PMF is not archived."""
+    if std_points is None or std_points <= 1e-9:
+        return abs(float(mean_points) - float(actual))
+    z = (float(actual) - float(mean_points)) / float(std_points)
+    # Closed form for N(mu, sigma^2).
+    phi = math.exp(-0.5 * z * z) / math.sqrt(2 * math.pi)
+    cdf = 0.5 * (1.0 + math.erf(z / math.sqrt(2)))
+    return float(std_points) * (z * (2 * cdf - 1) + 2 * phi - 1 / math.sqrt(math.pi))
+
+
+def score_crps(pairs):
+    """pairs: (mean, std, actual_points)."""
+    if not pairs:
+        return dict(status="unavailable", reason="No archived point distributions for this week",
+                    players=0, crps=None)
+    values = [crps_normal(mu, sd, actual) for mu, sd, actual in pairs]
+    return dict(status="scored", players=len(values), crps=mean(values),
+                method="normal_approx_from_archived_mean_std")
+
+
+def score_team_markets(forecast_fixtures, actual_fixtures):
+    if not forecast_fixtures or not actual_fixtures:
+        return dict(status="unavailable", reason="Missing archived team forecasts or settled scores",
+                    fixtures=0, goal_log_loss=None, clean_sheet_log_loss=None)
+    actual = {row.get("id", row.get("fixture_id")): row for row in actual_fixtures}
+    goal_ll = []
+    cs_ll = []
+    for row in forecast_fixtures:
+        fid = row.get("fixture_id")
+        obs = actual.get(fid)
+        if not obs:
+            continue
+        hg, ag = obs.get("team_h_score"), obs.get("team_a_score")
+        if type(hg) is not int or type(ag) is not int:
+            continue
+        lam_h = row.get("model_lambda_home")
+        lam_a = row.get("model_lambda_away")
+        if type(lam_h) in (int, float) and type(lam_a) in (int, float) and lam_h > 0 and lam_a > 0:
+            # Independent Poisson log-loss on the settled scoreline.
+            def pois(k, lam):
+                return math.exp(-lam) * lam ** k / math.factorial(k)
+            p = max(LOG_EPS, pois(hg, lam_h) * pois(ag, lam_a))
+            goal_ll.append(-math.log(p))
+        home_cs = row.get("home_clean_sheet_probability")
+        away_cs = row.get("away_clean_sheet_probability")
+        if type(home_cs) in (int, float):
+            y = 1.0 if ag == 0 else 0.0
+            p = min(1 - LOG_EPS, max(LOG_EPS, float(home_cs)))
+            cs_ll.append(-(y * math.log(p) + (1 - y) * math.log(1 - p)))
+        if type(away_cs) in (int, float):
+            y = 1.0 if hg == 0 else 0.0
+            p = min(1 - LOG_EPS, max(LOG_EPS, float(away_cs)))
+            cs_ll.append(-(y * math.log(p) + (1 - y) * math.log(1 - p)))
+    if not goal_ll and not cs_ll:
+        return dict(status="unavailable", reason="Archived team rows lack lambdas or clean-sheet probabilities",
+                    fixtures=0, goal_log_loss=None, clean_sheet_log_loss=None)
+    return dict(status="scored", fixtures=len(goal_ll),
+                goal_log_loss=mean(goal_ll), clean_sheet_log_loss=mean(cs_ll))
+
+
 def score(rows):
     """rows: (position, predicted_points, predicted_minutes, baseline_points, points, minutes)."""
     top = lambda i: mean(r[4] for r in sorted(rows, key=lambda r: -r[i])[:20])
@@ -105,10 +166,13 @@ def run(root):
         saved = root / "forecast_archive/selected" / season / path.name
         if not saved.exists():
             continue
-        actual = {p["player_id"]: p for p in load(path)["payload"]["players"]}
+        settlement = load(path)["payload"]
+        actual = {p["player_id"]: p for p in settlement["players"]}
+        saved_payload = load(saved)["payload"]
         rows = []
         bin_pairs = []
-        for r in load(saved)["payload"]["players"]:
+        crps_pairs = []
+        for r in saved_payload["players"]:
             pid = r["player_id"]
             if r["gameweek"] != gw or pid not in actual or pid not in code or r["analytical_xpts"] is None:
                 continue
@@ -119,9 +183,16 @@ def run(root):
             bins = predicted_bins(r)
             if bins is not None:
                 bin_pairs.append((bins, actual[pid]["minutes"]))
+            mu = r.get("points_mean", r.get("analytical_xpts"))
+            sd = r.get("points_std")
+            if type(mu) in (int, float) and type(sd) in (int, float):
+                crps_pairs.append((mu, sd, actual[pid]["total_points"]))
         if rows:
             scored = score(rows)
             scored["minutes_bins"] = score_minutes_bins(bin_pairs)
+            scored["crps"] = score_crps(crps_pairs)
+            scored["team_markets"] = score_team_markets(
+                saved_payload.get("fixtures") or [], settlement.get("fixtures") or [])
             weeks[f"{season} GW{gw:02d}"] = scored
     try:
         from calibration import calibration_status

@@ -16,6 +16,9 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 - Live odds blend only when a validated snapshot is present. Otherwise status is `not_used` or `NO_ODDS_API_KEY`. Odds are never fabricated.
 - Accuracy ledger scores per-bin Brier and log-loss when archived forecasts contain the 4-bin fields. GW15-16 archives do not, so those weeks stay unavailable rather than reconstructed.
 - Calibration remains off. Only GW15 and GW16 have paired selected live forecasts and settlements.
+- Live team rows now apply Dixon-Coles low-score correlation and keep explicit home/away attack-defence splits.
+- Bonus points are re-awarded as a match-relative BPS contest with official tie handling.
+- Yellow-card cliffs, GK save tails, gated empirical-Bayes calibration, correlated scenarios and walk-forward CRPS / team log-loss are part of the hub contract.
 
 ## Cleaned up
 - Removed generated `fpl_vortex_core/src/fpl_vortex_core.egg-info/` clutter and ignored `*.egg-info/`.
@@ -51,7 +54,7 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 - Graphics refresh is failing because Google OAuth secrets are missing. That is a credential gap, not a silent odds fallback.
 
 ## Next step
-Open and review the remaining-forecast-criteria PR. After merge, the next live forecast run publishes 4-bin minutes, congestion, set-piece and price-change fields. After 6+ scored Gameweeks, trial calibration on a hold-out week. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
+Update and review PR #50 with the remaining forecast-accuracy upgrades. After merge, the next live forecast run publishes 4-bin minutes, congestion, set-piece, price-change, Dixon-Coles, match BPS, tails and `scenarios.json`. After 6+ scored Gameweeks, trial empirical-Bayes calibration on a hold-out week. Ask the owner for team ID, selling prices, bank and chips before running a personalized transfer plan. Restore Google OAuth secrets if graphics publishing should resume. Fill `configs/external_schedule.json` only with verified European, cup and international fixtures.
 
 ## Auto log
 <!-- AUTO -->

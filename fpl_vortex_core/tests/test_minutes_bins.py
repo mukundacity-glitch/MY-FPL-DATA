@@ -42,7 +42,7 @@ class MinutesBinsTests(unittest.TestCase):
         bins = bins_from_flat(row)
         self.assertTrue(bins_coherent(bins, row["appearance_probability"],
                                       row["sixty_minute_probability"]))
-        self.assertAlmostEqual(row["expected_minutes"], expected_minutes_from_bins(bins), places=9)
+        self.assertAlmostEqual(row["expected_minutes"], expected_minutes_from_bins(bins, row), places=9)
 
     def test_xpts_reconcile_from_bins(self):
         row = dict(position="MID", appearance_probability=0.9, start_probability=0.85,

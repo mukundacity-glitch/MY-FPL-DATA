@@ -14,6 +14,11 @@ from ..player_math.outcome_distribution import attach_fixture_distribution, game
 from ..player_math.points_reconcile import reconcile_from_minutes_bins
 from ..player_math.price_change import apply_price_signals
 from ..player_math.set_piece_roles import apply_roles_to_roster, load_overrides, reallocate_penalty_xg
+from ..player_math.match_bps import apply_fixture_bonus
+from ..player_math.shrinkage_calibration import calibration_plan
+from ..player_math.tail_risk import apply_tail_risks
+from ..team_math.dixon_coles import apply_to_team_table, rescale_player_clean_sheets
+from ..decision_engine.scenarios import build_scenarios
 
 DIST_FIELDS = ("points_mean", "points_variance", "points_std", "p10_points", "p25_points",
                "p50_points", "p75_points", "p90_points", "p_10plus", "p_15plus")
@@ -258,6 +263,12 @@ def enrich_edition(doc, *, root=None):
     schedule = load_external_schedule(root=root)
     congestion_index = fixture_congestion_index(doc["tables"].get("team_fixture") or [], schedule)
     blocked = enrich_fixture_rows(fixtures, congestion_index=congestion_index, roster=roster)
+    apply_to_team_table(doc["tables"].get("team_fixture") or [])
+    rescale_player_clean_sheets(fixtures, doc["tables"].get("team_fixture") or [])
+    bonus_diag = apply_fixture_bonus(fixtures)
+    apply_tail_risks(fixtures, roster, doc.get("player_history") or [],
+                     season=doc.get("metadata", {}).get("season"),
+                     gameweek=doc.get("metadata", {}).get("start_gameweek"))
     enrich_weekly_rows(doc["tables"]["player_gameweek"], fixtures)
     by_player = {p["player_id"]: p for p in roster}
     for row in doc["tables"]["player_gameweek"]:
@@ -285,6 +296,21 @@ def enrich_edition(doc, *, root=None):
     doc["metadata"]["freshness_policy"] = dict(
         fresh_max_age_hours=12, retain_last_verified_until_deadline=True,
         stale_code="STALE_EDITION")
+    doc["metadata"]["dixon_coles"] = dict(applied=True, rho=-0.08,
+                                          home_away_splits=True)
+    doc["metadata"]["match_bps"] = dict(fixtures=len(bonus_diag),
+                                        zero_sum_target=6.0,
+                                        diagnostics=bonus_diag[:12])
+    doc["metadata"]["calibration_plan"] = calibration_plan({})
+    try:
+        doc["scenarios"] = build_scenarios(doc, pilots=3000, keep=20)
+    except Exception as exc:
+        doc["scenarios"] = dict(schema="fpl_data_scenarios_v1", status="unavailable",
+                                reason=str(exc))
+        doc["metadata"]["scenarios_status"] = "unavailable"
+    else:
+        doc["metadata"]["scenarios_status"] = "ready"
+        doc["metadata"]["scenarios_quality"] = doc["scenarios"].get("quality")
     return doc
 
 

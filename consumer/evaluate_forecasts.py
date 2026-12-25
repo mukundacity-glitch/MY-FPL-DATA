@@ -74,7 +74,8 @@ def freeze(root, edition, *, bootstrap, now):
                    "analytical_xpts","expected_minutes","expected_goals","expected_assists")
     optional_fields=("minutes_bins","p_min_0","p_min_1_59","p_min_60_89","p_min_90",
                      "appearance_any_probability","start_any_probability","sixty_any_probability",
-                     "congestion_factor","rest_days","congestion_flags")
+                     "congestion_factor","rest_days","congestion_flags",
+                     "points_mean","points_std","p10_points","p50_points","p90_points")
     team_fields=("fixture_id","gameweek","home_team_id","away_team_id","model_lambda_home",
                  "model_lambda_away","home_clean_sheet_probability","away_clean_sheet_probability",
                  "home_win_probability","draw_probability","away_win_probability")
