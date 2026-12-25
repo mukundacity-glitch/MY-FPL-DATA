@@ -1,13 +1,13 @@
 """Report market-odds availability without fabricating a live feed."""
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "fpl_vortex_core" / "src"))
-from fpl_vortex_core.team_math.odds_ingest import find_snapshot, load_validated_markets  # noqa: E402
+from fpl_vortex_core.team_math.odds_ingest import (  # noqa: E402
+    find_snapshot, load_validated_markets, odds_api_key)
 
 
 def build_status(root=ROOT, *, now=None):
@@ -39,7 +39,7 @@ def build_status(root=ROOT, *, now=None):
         catalog_note=("Published comparison and evidence files live on the catalog branch, not on main. "
                       "They are comparison products and are not blended into live xPts."),
         original_analytics_odds_api="optional_ODDS_API_KEY_benchmark_only",
-        odds_api_key_present=bool(os.environ.get("ODDS_API_KEY", "").strip()),
+        odds_api_key_present=bool(odds_api_key()),
         validated_snapshot_present=snapshot is not None,
         validated_snapshot_path=None if snapshot is None else str(snapshot.relative_to(root)),
         silent_fallback_allowed=False,
