@@ -15,7 +15,7 @@
   }
  },
  "catalog_note": "Published comparison and evidence files live on the catalog branch, not on main. They are comparison products and are not blended into live xPts.",
- "checked_at": "2026-12-26T06:07:38.979570+00:00",
+ "checked_at": "2026-12-26T11:54:46.477410+00:00",
  "consumer_contract": "validated_snapshot_or_explicit_unused",
  "live_forecast_blend": "NO_ODDS_API_KEY",
  "live_forecast_reason": "No validated odds snapshot and Odds API key is missing",
