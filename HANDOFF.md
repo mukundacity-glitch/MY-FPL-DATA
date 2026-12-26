@@ -78,17 +78,17 @@ Review and merge the automatic availability, role-redistribution and team-news p
 
 ## Auto log
 <!-- AUTO -->
-Updated: 2026-12-26 19:41 UTC on `codex/fixture-and-accuracy`
+Updated: 2026-12-26 19:58 UTC on `codex/fixture-and-accuracy`
 
 Files in this commit:
-- .github/workflows/external-schedule.yml
-- configs/external_schedule.json
-- consumer/accuracy_ledger.py
-- consumer/refresh_external_schedule.py
-- consumer/test_accuracy_ledger.py
-- consumer/test_external_schedule.py
+- fpl_vortex_core/tests/fixtures/published_gw17.json.gz
+- fpl_vortex_core/tests/fixtures/published_gw17.json.source.json
+- fpl_vortex_core/tests/test_minutes_coherence.py
+- fpl_vortex_core/tests/test_points_reconcile.py
+- fpl_vortex_core/tests/test_projection_math_fixes.py
 
 Previous commits:
+- 2741a96 Refresh confirmed cup fixtures and track minutes error by fixture load
 - afebf87 Archive selected FPL forecast and settled evaluation [skip ci]
 - 10fb877 Publish provisional FPL metrics [skip ci]
 - 30460fe Update accuracy ledger [skip ci]

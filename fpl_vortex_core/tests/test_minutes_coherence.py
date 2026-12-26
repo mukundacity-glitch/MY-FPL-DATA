@@ -46,7 +46,7 @@ class MinutesCoherenceTests(unittest.TestCase):
             require_decision_ready(row)
 
     def test_published_gw17_export_becomes_coherent(self):
-        path = ROOT / "exports/metrics_current/current-predictions.json.gz"
+        path = Path(__file__).parent / "fixtures/published_gw17.json.gz"
         doc = json.loads(gzip.decompress(path.read_bytes()))
         rows = [r for r in doc["tables"]["player_fixture"] if r["gameweek"] == 17]
         before = sum(1 for r in rows if r["sixty_minute_probability"] > r["start_probability"] + 1e-12)
@@ -61,7 +61,7 @@ class MinutesCoherenceTests(unittest.TestCase):
         self.assertLessEqual(fatawu["sixty_minute_probability"], fatawu["start_probability"] + 1e-12)
 
     def test_full_enrichment_keeps_published_ordering(self):
-        path = ROOT / "exports/metrics_current/current-predictions.json.gz"
+        path = Path(__file__).parent / "fixtures/published_gw17.json.gz"
         doc = json.loads(gzip.decompress(path.read_bytes()))
         from fpl_vortex_core.publishing.hub_enrichment import enrich_edition
         enrich_edition(doc)

@@ -49,7 +49,7 @@ class PointsReconcileTests(unittest.TestCase):
 
     def test_gw17_repaired_rows_keep_component_identity(self):
         doc = json.loads(gzip.decompress(
-            (ROOT / "exports/metrics_current/current-predictions.json.gz").read_bytes()))
+            (Path(__file__).parent / "fixtures/published_gw17.json.gz").read_bytes()))
         rows = [r for r in doc["tables"]["player_fixture"] if r["gameweek"] == 17]
         enrich_fixture_rows(rows)
         repaired = [r for r in rows if r.get("minutes_reconciled")]
