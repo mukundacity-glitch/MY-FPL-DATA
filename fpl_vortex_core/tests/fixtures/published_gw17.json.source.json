@@ -1,0 +1,7 @@
+{
+  "source_commit": "7a9e8cf2d612ee1e84b8cec9dc70c713bfc6453d",
+  "source_file": "exports/metrics_current/current-predictions.json.gz",
+  "source_gzip_sha256": "dbfb90ba5b967086aab7f51f59af7c72e0e95a8d1cdae031a3ee42d0626296df",
+  "fixture_sha256": "926fa64f5336b3d38d2be050fe80d029c2410b00a47bbf7632163726a4079760",
+  "selection": "Metadata, roster, teams, player_history and GW17 table rows only"
+}

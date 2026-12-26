@@ -74,13 +74,17 @@ Review and merge the automatic availability, role-redistribution and team-news p
 
 ## Auto log
 <!-- AUTO -->
-Updated: 2026-12-26 19:54 UTC on `codex/forecast-artifact-reader`
+Updated: 2026-12-26 19:58 UTC on `codex/forecast-artifact-reader`
 
 Files in this commit:
-- consumer/current.py
-- consumer/test_current.py
+- fpl_vortex_core/tests/fixtures/published_gw17.json.gz
+- fpl_vortex_core/tests/fixtures/published_gw17.json.source.json
+- fpl_vortex_core/tests/test_minutes_coherence.py
+- fpl_vortex_core/tests/test_points_reconcile.py
+- fpl_vortex_core/tests/test_projection_math_fixes.py
 
 Previous commits:
+- 5434191 Accept known forecast sidecars in the archive reader
 - afebf87 Archive selected FPL forecast and settled evaluation [skip ci]
 - 10fb877 Publish provisional FPL metrics [skip ci]
 - 30460fe Update accuracy ledger [skip ci]

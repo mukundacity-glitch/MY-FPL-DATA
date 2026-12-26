@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _load_published():
     return json.loads(gzip.decompress(
-        (ROOT / "exports/metrics_current/current-predictions.json.gz").read_bytes()))
+        (Path(__file__).parent / "fixtures/published_gw17.json.gz").read_bytes()))
 
 
 class ProjectionMathFixTests(unittest.TestCase):
