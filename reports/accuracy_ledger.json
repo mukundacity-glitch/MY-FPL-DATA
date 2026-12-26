@@ -47,6 +47,13 @@
    "GK": 0.1104,
    "MID": -0.1932
   },
+  "rotation_minutes": {
+   "unknown_schedule": {
+    "bias": 0.3707,
+    "mae": 12.7063,
+    "players": 679
+   }
+  },
   "team_markets": {
    "clean_sheet_log_loss": 0.5726,
    "fixtures": 10,
@@ -102,6 +109,13 @@
    "FWD": 0.4726,
    "GK": 0.7481,
    "MID": -0.2185
+  },
+  "rotation_minutes": {
+   "unknown_schedule": {
+    "bias": 0.5185,
+    "mae": 11.9158,
+    "players": 683
+   }
   },
   "team_markets": {
    "clean_sheet_log_loss": 0.4027,
