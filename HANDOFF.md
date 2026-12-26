@@ -1,3 +1,7 @@
+# Forecast artifact compatibility · 2026-12-26
+
+The current forecast includes scenarios.json and optional validated_snapshot.json. Allow these exact sidecar paths while retaining existing size, traversal and symlink checks. The independent archive job was failing on those files. Release authorized by the owner.
+
 # Handoff: read first, keep current
 
 ## Goal (owner's words, summarised)
@@ -70,25 +74,15 @@ Review and merge the automatic availability, role-redistribution and team-news p
 
 ## Auto log
 <!-- AUTO -->
-Updated: 2026-12-25 17:32 UTC on `cursor/availability-phase2-pipeline-ad42`
+Updated: 2026-12-26 19:54 UTC on `codex/forecast-artifact-reader`
 
 Files in this commit:
-- fpl_vortex_core/src/fpl_vortex_core/ingestion/team_news.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/attack_allocation.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/availability_pipeline.py
-- fpl_vortex_core/src/fpl_vortex_core/player_math/return_dates.py
-- fpl_vortex_core/src/fpl_vortex_core/publishing/current_predictions.py
-- fpl_vortex_core/src/fpl_vortex_core/publishing/hub_enrichment.py
-- fpl_vortex_core/src/fpl_vortex_core/team_math/availability_impact.py
-- fpl_vortex_core/tests/test_availability_pipeline.py
+- consumer/current.py
+- consumer/test_current.py
 
 Previous commits:
-- a99e715 Fix live xPts bonus, share allocation, and availability lambdas (#56)
-- d4bc81d Archive selected FPL forecast and settled evaluation [skip ci]
-- 5156680 Publish provisional FPL metrics [skip ci]
-- a76a415 Fix consumer package imports for live forecast evaluation (#53)
-- e3af4c2 Fix minutes ordering and retain last verified FPL Data editions (#52)
-- 9ccfa23 Fetch live Odds API snapshots and publish scenarios.json every 6 hours (#51)
-- 69f2444 Add remaining FPL Data forecast criteria and accuracy upgrades (#50)
-- 1f31a9b Upgrade FPL Data hub: coherent minutes, distributions, and live decisions (#49)
+- afebf87 Archive selected FPL forecast and settled evaluation [skip ci]
+- 10fb877 Publish provisional FPL metrics [skip ci]
+- 30460fe Update accuracy ledger [skip ci]
+- 7a9e8cf Archive selected FPL forecast and settled evaluation [skip ci]
 <!-- /AUTO -->
