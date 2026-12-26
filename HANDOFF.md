@@ -1,6 +1,14 @@
 # Forecast artifact compatibility · 2026-12-26
 
-The current forecast includes scenarios.json and optional validated_snapshot.json. Allow these exact sidecar paths while retaining existing size, traversal and symlink checks. The independent archive job was failing on those files. Release authorized by the owner.
+The archive reader accepts the two known forecast sidecar files. Six reader tests passed. Release is authorized. The schedule and workload diagnostics from PR 58 are merged.
+
+# Schedule and accuracy release · 2026-12-26
+
+Local only on codex/fixture-and-accuracy from afebf87. The owner requested a check-in before any new push while another editor is active. No remote changes or manual workflows have been triggered for this release.
+
+The ESPN schedule refresh loaded 39 matches and 51 team entries across 20 Premier League clubs into the existing minutes model. The daily job retains manual rows and international breaks. Failure before validation leaves the prior file in place. Minutes errors are now grouped by fixture load in the ledger. Two settled weeks are available, so the rotation coefficients stay unchanged.
+
+Validation passed for 75 consumer tests and four congestion tests. After approval, refresh the schedule against current club identities, check upstream changes and open a separate PR targeting main. Check a fresh forecast and its flags after merge. The site compares the archived Vortex forecasts with FPL on the same players.
 
 # Handoff: read first, keep current
 
@@ -74,16 +82,18 @@ Review and merge the automatic availability, role-redistribution and team-news p
 
 ## Auto log
 <!-- AUTO -->
-Updated: 2026-12-26 19:58 UTC on `codex/forecast-artifact-reader`
+Updated: 2026-12-26 20:04 UTC on `codex/forecast-artifact-reader`
 
 Files in this commit:
-- fpl_vortex_core/tests/fixtures/published_gw17.json.gz
-- fpl_vortex_core/tests/fixtures/published_gw17.json.source.json
-- fpl_vortex_core/tests/test_minutes_coherence.py
-- fpl_vortex_core/tests/test_points_reconcile.py
-- fpl_vortex_core/tests/test_projection_math_fixes.py
+- .github/workflows/external-schedule.yml
+- configs/external_schedule.json
+- consumer/accuracy_ledger.py
+- consumer/refresh_external_schedule.py
+- consumer/test_accuracy_ledger.py
+- consumer/test_external_schedule.py
 
 Previous commits:
+- fbd8275 Pin gameweek 17 regression tests to an immutable published fixture
 - 5434191 Accept known forecast sidecars in the archive reader
 - afebf87 Archive selected FPL forecast and settled evaluation [skip ci]
 - 10fb877 Publish provisional FPL metrics [skip ci]

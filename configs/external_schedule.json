@@ -1,8 +1,468 @@
 {
   "schema": 1,
-  "status": "empty_offline_fallback",
-  "note": "Verified external fixtures only. Empty lists mean Premier League rest days are used and no European, cup, or international matches are invented.",
-  "matches": [],
+  "status": "verified_schedule",
+  "note": "ESPN scoreboards, confirmed kickoff times only. Manual entries and international breaks are retained.",
+  "matches": [
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401939126",
+      "team_id": 1,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-08T19:45:00+00:00",
+      "venue": "away",
+      "opponent": "Bradford City"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915275",
+      "team_id": 1,
+      "competition": "UCL",
+      "kickoff_time": "2027-01-20T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Real Betis"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915346",
+      "team_id": 1,
+      "competition": "UCL",
+      "kickoff_time": "2027-01-27T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Sabah FK"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401938976",
+      "team_id": 2,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-09T17:45:00+00:00",
+      "venue": "home",
+      "opponent": "Bristol City"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915279",
+      "team_id": 2,
+      "competition": "UCL",
+      "kickoff_time": "2027-01-19T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Borussia Dortmund"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915351",
+      "team_id": 2,
+      "competition": "UCL",
+      "kickoff_time": "2027-01-27T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Slavia Prague"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401932187",
+      "team_id": 3,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2026-12-16T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Liverpool"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401939113",
+      "team_id": 3,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-09T15:00:00+00:00",
+      "venue": "away",
+      "opponent": "Ipswich Town"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915478",
+      "team_id": 3,
+      "competition": "UEL",
+      "kickoff_time": "2027-01-21T17:45:00+00:00",
+      "venue": "away",
+      "opponent": "Lillestrom"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915465",
+      "team_id": 3,
+      "competition": "UEL",
+      "kickoff_time": "2027-01-28T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Hapoel Be'er"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401938984",
+      "team_id": 4,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-10T14:30:00+00:00",
+      "venue": "home",
+      "opponent": "Hull City"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401938987",
+      "team_id": 5,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-09T15:00:00+00:00",
+      "venue": "away",
+      "opponent": "Fulham"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915616",
+      "team_id": 5,
+      "competition": "UECL",
+      "kickoff_time": "2026-12-17T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Panathinaikos"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401938986",
+      "team_id": 6,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-10T16:30:00+00:00",
+      "venue": "home",
+      "opponent": "Manchester United"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401938983",
+      "team_id": 7,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-10T12:00:00+00:00",
+      "venue": "home",
+      "opponent": "Barrow"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401932163",
+      "team_id": 8,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2026-12-16T19:30:00+00:00",
+      "venue": "home",
+      "opponent": "Sunderland"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401945378",
+      "team_id": 8,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2027-01-13T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Liverpool"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401945376",
+      "team_id": 8,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2027-02-03T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Liverpool"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401939111",
+      "team_id": 8,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-09T17:45:00+00:00",
+      "venue": "away",
+      "opponent": "Leeds United"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915472",
+      "team_id": 8,
+      "competition": "UEL",
+      "kickoff_time": "2027-01-21T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Sparta Prague"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915466",
+      "team_id": 8,
+      "competition": "UEL",
+      "kickoff_time": "2027-01-28T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "RB Salzburg"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401932186",
+      "team_id": 9,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2026-12-17T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Fleetwood Town"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401945365",
+      "team_id": 9,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2027-01-12T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Manchester City"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401945377",
+      "team_id": 9,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2027-02-04T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Manchester City"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401939110",
+      "team_id": 9,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-08T19:30:00+00:00",
+      "venue": "away",
+      "opponent": "Wolverhampton Wanderers"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401938987",
+      "team_id": 10,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-09T15:00:00+00:00",
+      "venue": "home",
+      "opponent": "Brighton & Hove Albion"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401938984",
+      "team_id": 11,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-10T14:30:00+00:00",
+      "venue": "away",
+      "opponent": "Brentford"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401939113",
+      "team_id": 12,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-09T15:00:00+00:00",
+      "venue": "home",
+      "opponent": "AFC Bournemouth"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401939111",
+      "team_id": 13,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-09T17:45:00+00:00",
+      "venue": "home",
+      "opponent": "Crystal Palace"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401932187",
+      "team_id": 14,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2026-12-16T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "AFC Bournemouth"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401945378",
+      "team_id": 14,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2027-01-13T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Crystal Palace"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401945376",
+      "team_id": 14,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2027-02-03T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Crystal Palace"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401939112",
+      "team_id": 14,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-09T17:15:00+00:00",
+      "venue": "away",
+      "opponent": "Nottingham Forest"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915360",
+      "team_id": 14,
+      "competition": "UCL",
+      "kickoff_time": "2027-01-19T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Internazionale"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915353",
+      "team_id": 14,
+      "competition": "UCL",
+      "kickoff_time": "2027-01-27T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Lens"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401932185",
+      "team_id": 15,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2026-12-15T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Bradford City"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401945365",
+      "team_id": 15,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2027-01-12T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Everton"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401945377",
+      "team_id": 15,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2027-02-04T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Everton"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401938981",
+      "team_id": 15,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-09T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Exeter City"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915274",
+      "team_id": 15,
+      "competition": "UCL",
+      "kickoff_time": "2027-01-20T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Lens"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915352",
+      "team_id": 15,
+      "competition": "UCL",
+      "kickoff_time": "2027-01-27T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Sporting CP"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401938986",
+      "team_id": 16,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-10T16:30:00+00:00",
+      "venue": "away",
+      "opponent": "Chelsea"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915357",
+      "team_id": 16,
+      "competition": "UCL",
+      "kickoff_time": "2027-01-20T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Bayern Munich"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915349",
+      "team_id": 16,
+      "competition": "UCL",
+      "kickoff_time": "2027-01-27T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Villarreal"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401939118",
+      "team_id": 17,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-11T19:30:00+00:00",
+      "venue": "away",
+      "opponent": "Blackburn Rovers"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401939112",
+      "team_id": 18,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-09T17:15:00+00:00",
+      "venue": "home",
+      "opponent": "Liverpool"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401938982",
+      "team_id": 19,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-10T13:30:00+00:00",
+      "venue": "away",
+      "opponent": "Mansfield Town"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401932163",
+      "team_id": 20,
+      "competition": "EFL_CUP",
+      "kickoff_time": "2026-12-16T19:30:00+00:00",
+      "venue": "away",
+      "opponent": "Crystal Palace"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401939115",
+      "team_id": 20,
+      "competition": "FA_CUP",
+      "kickoff_time": "2027-01-09T12:15:00+00:00",
+      "venue": "home",
+      "opponent": "Middlesbrough"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915432",
+      "team_id": 20,
+      "competition": "UEL",
+      "kickoff_time": "2027-01-21T20:00:00+00:00",
+      "venue": "away",
+      "opponent": "Anderlecht"
+    },
+    {
+      "source": "espn-scoreboard",
+      "event_id": "401915461",
+      "team_id": 20,
+      "competition": "UEL",
+      "kickoff_time": "2027-01-28T20:00:00+00:00",
+      "venue": "home",
+      "opponent": "Levski Sofia"
+    }
+  ],
   "international_breaks": [],
   "manager_rotation": {}
 }

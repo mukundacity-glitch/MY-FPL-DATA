@@ -1,0 +1,41 @@
+name: Refresh verified club fixtures
+on:
+  schedule:
+    - cron: '12 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: club-schedule
+  cancel-in-progress: false
+jobs:
+  schedule:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s consumer -p test_external_schedule.py
+      - run: python consumer/refresh_external_schedule.py
+      - name: Check schedule against the minutes model
+        run: |
+          PYTHONPATH=fpl_vortex_core/src python - <<'PY'
+          from fpl_vortex_core.player_math.congestion import load_external_schedule
+          import json
+          from pathlib import Path
+          doc = json.loads(Path('configs/external_schedule.json').read_text())
+          data = load_external_schedule(root=Path.cwd())
+          assert data['matches'] and len(data['matches']) == len(doc['matches'])
+          PY
+      - name: Publish only changed fixtures
+        run: |
+          git add configs/external_schedule.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh confirmed external club fixtures'
+          git pull --rebase origin main
+          git push origin HEAD:main

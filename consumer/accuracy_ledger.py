@@ -153,6 +153,27 @@ def score(rows):
     }
 
 
+def rotation_errors(pairs):
+    """Report expected-minute errors by pre-match workload without changing forecasts."""
+    result = {}
+    for row, actual in pairs:
+        minutes = row.get("expected_minutes")
+        if not all(type(x) in (int, float) and math.isfinite(x) for x in (minutes, actual)):
+            continue
+        flags = set(row.get("congestion_flags") or [])
+        if flags.intersection({"ucl_midweek", "europa_midweek", "conference_midweek", "fa_cup", "efl_cup"}):
+            group = "cup_or_europe"
+        elif flags.intersection({"short_rest", "tight_rest"}):
+            group = "short_rest"
+        elif not flags or flags.intersection({"external_schedule_empty", "external_schedule_unavailable"}):
+            group = "unknown_schedule"
+        else:
+            group = "other"
+        result.setdefault(group, []).append(minutes - actual)
+    return {key: dict(players=len(errors), mae=mean(abs(x) for x in errors), bias=mean(errors))
+            for key, errors in result.items()}
+
+
 def run(root):
     root = Path(root)
     current = load(root / "exports/metrics_current/current-predictions.json.gz")
@@ -171,6 +192,7 @@ def run(root):
         saved_payload = load(saved)["payload"]
         rows = []
         bin_pairs = []
+        rotation_pairs = []
         crps_pairs = []
         for r in saved_payload["players"]:
             pid = r["player_id"]
@@ -180,6 +202,7 @@ def run(root):
             past = [x["total_points"] for x in history.get((season, code[pid]), []) if x["gameweek"] < gw]
             rows.append((r["position"], r["analytical_xpts"], r["expected_minutes"], mean(past) or 0.0,
                          actual[pid]["total_points"], actual[pid]["minutes"]))
+            rotation_pairs.append((r, actual[pid]["minutes"]))
             bins = predicted_bins(r)
             if bins is not None:
                 bin_pairs.append((bins, actual[pid]["minutes"]))
@@ -190,6 +213,7 @@ def run(root):
         if rows:
             scored = score(rows)
             scored["minutes_bins"] = score_minutes_bins(bin_pairs)
+            scored["rotation_minutes"] = rotation_errors(rotation_pairs)
             scored["crps"] = score_crps(crps_pairs)
             scored["team_markets"] = score_team_markets(
                 saved_payload.get("fixtures") or [], settlement.get("fixtures") or [])
