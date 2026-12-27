@@ -1,7 +1,7 @@
 {
-  "calculated_at": "2026-12-27T05:52:37.346691+00:00",
-  "engine_commit": "f3cfc176aa49c6b5825413907934d733715fe561",
-  "forecast_sha256": "3cbab658880881643870242e8568abfb3ec17ace8070dab24825caae1896d3bc",
+  "calculated_at": "2026-12-27T13:26:21.174012+00:00",
+  "engine_commit": "21dcea622010237f480e78fb9e40bdce04448ccd",
+  "forecast_sha256": "b238c5f5b7d14144beab6c15388cd470116a90891c139c46409b39eed9efcda5",
   "planning_history": true,
   "provider_commit": "5421f61e5937d98b006d17b0e73bc5f37c2c754f",
   "rows": {
@@ -11,7 +11,7 @@
     "team_fixture": 210
   },
   "run_attempt": "1",
-  "run_id": "52065207433",
+  "run_id": "52115318665",
   "schema_version": 1,
   "scope": "verified_live_draft_no_consumer_activation",
   "season": "2026-27",
@@ -25,7 +25,7 @@
     "version": "vortex-master-shadow-v1"
   },
   "source_sha256": {
-    "bootstrap-static/": "51fb35ec9e683a7b9ba21a7e842189511dfb3c7a7786f3a10f7e859d4aa2467e",
+    "bootstrap-static/": "da12786f50d9c4d9a6178381b1686b846cb4f55cf6e0c4f24da4a46ef741b895",
     "event/1/live/": "d261ad0ed92dd6a473b661b3861fde6d629d0ea1adc7026b035f285039acaecd",
     "event/10/live/": "339c7619297458851ed58549f889b19ae5bdc9c6d9d0e41b16131ee687a799d0",
     "event/11/live/": "4e334d7c8bc54ff345f6a294453c890d87d6315edcf191d341dcb4263369a207",
