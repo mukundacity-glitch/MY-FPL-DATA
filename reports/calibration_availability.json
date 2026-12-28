@@ -6,10 +6,11 @@
   "minimum_required": 6,
   "ready": false,
   "reason": "Need 6+ scored Gameweeks and a hold-out week before any position or minutes correction.",
-  "scored_count": 2,
+  "scored_count": 3,
   "scored_gameweeks": [
    "2026-27 GW15",
-   "2026-27 GW16"
+   "2026-27 GW16",
+   "2026-27 GW17"
   ]
  },
  "conclusion": "Only two selected live Gameweeks are paired with settlements. That is not enough to calibrate minutes buckets, position bias or distribution spread. GW15/GW16 can be used as a diagnostic hold-out only.",
@@ -17,10 +18,10 @@
  "holdout": {
   "fit_points_mae": 1.1385,
   "fit_week": "2026-27 GW15",
-  "holdout_baseline_points_mae": 1.1564,
-  "holdout_minutes_mae": 11.9158,
-  "holdout_points_mae": 1.0617,
-  "holdout_week": "2026-27 GW16",
+  "holdout_baseline_points_mae": 1.1844,
+  "holdout_minutes_mae": 13.1513,
+  "holdout_points_mae": 1.0771,
+  "holdout_week": "2026-27 GW17",
   "note": "Hold-out scores are reported only. No correction is applied.",
   "status": "diagnostic_only_not_applied"
  },
@@ -32,7 +33,8 @@
   "official_history_receipt": "historical_evidence/phase1_validation/settlement_gw1_14_receipt.json",
   "paired_selected_weeks": [
    "2026-27 GW15",
-   "2026-27 GW16"
+   "2026-27 GW16",
+   "2026-27 GW17"
   ],
   "selected_forecasts": [
    "2026-27 GW15",
@@ -42,7 +44,8 @@
   ],
   "settlements": [
    "2026-27 GW15",
-   "2026-27 GW16"
+   "2026-27 GW16",
+   "2026-27 GW17"
   ],
   "website_research_weeks": [
    "GW10",
@@ -53,9 +56,10 @@
   ]
  },
  "minimum_required_to_apply": 6,
- "scored_count": 2,
+ "scored_count": 3,
  "scored_selected_weeks": [
   "2026-27 GW15",
-  "2026-27 GW16"
+  "2026-27 GW16",
+  "2026-27 GW17"
  ]
 }
