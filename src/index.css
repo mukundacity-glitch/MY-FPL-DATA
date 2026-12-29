@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+:root {
+  --vx-gold: #F5C542;
+  --vx-cyan: #22D3EE;
+  --vx-navy: #070D1F;
+  --vx-navy-end: #0B1B3A;
+  --vx-surface: #101F32;
+  --vx-surface-alt: #0D182B;
+  --vx-text: #F1F5F9;
+  --vx-muted: #CBD5E1;
+  --vx-green: #22C55E;
+  --vx-yellow: #FACC15;
+  --vx-red: #EF4444;
+}
+
+body {
+  background: linear-gradient(180deg, var(--vx-navy) 0%, var(--vx-navy-end) 100%);
+  color: var(--vx-text);
+  min-height: 100vh;
+}
+
+.vx-numeric {
+  font-variant-numeric: tabular-nums;
+}
