@@ -1,0 +1,5 @@
+{
+  "name": "Vortex FPL Data",
+  "description": "Independent Fantasy Premier League mathematical data hub featuring player expected points, 4-bin minutes distributions, fixture difficulty ratings, correlated scenarios, and forecast accuracy tracking.",
+  "requestFramePermissions": []
+}

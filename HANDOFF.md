@@ -1,7 +1,3 @@
-# Forecast artifact compatibility · 2026-12-26
-
-The archive reader accepts the two known forecast sidecar files. Six reader tests passed. Release is authorized. The schedule and workload diagnostics from PR 58 are merged.
-
 # Schedule and accuracy release · 2026-12-26
 
 Local only on codex/fixture-and-accuracy from afebf87. The owner requested a check-in before any new push while another editor is active. No remote changes or manual workflows have been triggered for this release.
@@ -82,19 +78,17 @@ Review and merge the automatic availability, role-redistribution and team-news p
 
 ## Auto log
 <!-- AUTO -->
-Updated: 2026-12-26 20:04 UTC on `codex/forecast-artifact-reader`
+Updated: 2026-12-26 19:58 UTC on `codex/fixture-and-accuracy`
 
 Files in this commit:
-- .github/workflows/external-schedule.yml
-- configs/external_schedule.json
-- consumer/accuracy_ledger.py
-- consumer/refresh_external_schedule.py
-- consumer/test_accuracy_ledger.py
-- consumer/test_external_schedule.py
+- fpl_vortex_core/tests/fixtures/published_gw17.json.gz
+- fpl_vortex_core/tests/fixtures/published_gw17.json.source.json
+- fpl_vortex_core/tests/test_minutes_coherence.py
+- fpl_vortex_core/tests/test_points_reconcile.py
+- fpl_vortex_core/tests/test_projection_math_fixes.py
 
 Previous commits:
-- fbd8275 Pin gameweek 17 regression tests to an immutable published fixture
-- 5434191 Accept known forecast sidecars in the archive reader
+- 2741a96 Refresh confirmed cup fixtures and track minutes error by fixture load
 - afebf87 Archive selected FPL forecast and settled evaluation [skip ci]
 - 10fb877 Publish provisional FPL metrics [skip ci]
 - 30460fe Update accuracy ledger [skip ci]
