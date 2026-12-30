@@ -1,9 +1,9 @@
 """Inventory settled weeks and write an out-of-sample calibration availability report.
 
-Selected live forecast/settlement pairs currently exist only for GW15 and GW16.
-That is enough for a one-week hold-out diagnostic and not enough to apply
-position or minutes corrections. Website research forecasts from earlier weeks
-are a different model family and are excluded from live-hub calibration.
+Count selected live forecast/settlement pairs from the archive each run.
+Report a diagnostic hold-out when enough scoreable weeks exist. Corrections
+are never applied here. Website research forecasts are a different model
+family and are excluded from live-hub calibration.
 """
 import json
 from pathlib import Path
@@ -65,24 +65,38 @@ def build_report(root=ROOT):
     ledger = run(root)
     scored = {k: v for k, v in ledger.items() if k != "calibration"}
     status = calibration_status(scored)
+    holdout = holdout_diagnostic(ledger)
+    count = len(scored)
+    if count < MIN_SCORED_GAMEWEEKS:
+        conclusion = (
+            f"{count} selected live Gameweeks have scoreable settlements. "
+            "That is not enough to calibrate minutes buckets, position bias or "
+            f"distribution spread (minimum {MIN_SCORED_GAMEWEEKS}). "
+        )
+        if holdout["status"] == "diagnostic_only_not_applied":
+            conclusion += (
+                f'{holdout["fit_week"]} / {holdout["holdout_week"]} '
+                "can be used as a diagnostic hold-out only."
+            )
+        else:
+            conclusion += "Too few scored weeks for a hold-out diagnostic."
+    else:
+        conclusion = (
+            f"{count} scored Gameweeks: enough paired weeks exist to trial a hold-out "
+            "correction; do not apply automatically."
+        )
     report = dict(
         inventory=inventory(root),
         scored_selected_weeks=sorted(scored),
-        scored_count=len(scored),
+        scored_count=count,
         minimum_required_to_apply=MIN_SCORED_GAMEWEEKS,
         calibration=status,
-        holdout=holdout_diagnostic(ledger),
+        holdout=holdout,
         apply_corrections=False,
         distribution_spread_validation=(
             "unavailable_until_published_distributions_have_settled_outcomes"
         ),
-        conclusion=(
-            "Only two selected live Gameweeks are paired with settlements. "
-            "That is not enough to calibrate minutes buckets, position bias or "
-            "distribution spread. GW15/GW16 can be used as a diagnostic hold-out only."
-            if len(scored) < MIN_SCORED_GAMEWEEKS else
-            "Enough paired weeks exist to trial a hold-out correction; do not apply automatically."
-        ),
+        conclusion=conclusion,
     )
     return report
 

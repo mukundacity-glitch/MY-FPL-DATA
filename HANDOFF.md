@@ -70,7 +70,7 @@ To the owner, call it "FPL Data". Never talk about V1, V2 ... V6.
 ## Auto-update loop
 - Live forecast last succeeded 2026-12-25 06:09 UTC. The 12:17 UTC schedule had not appeared by 13:16 UTC.
 - After each live forecast, settled weeks are archived and scored. The evaluation job now also refreshes the accuracy ledger and calibration report.
-- Calibration stays diagnostic until 6+ scored Gameweeks, with GW15 fit / GW16 hold-out only.
+- Calibration stays diagnostic until 6+ scored Gameweeks. The report now counts scoreable archived pairs and identifies the earliest and latest scored weeks automatically; confirmations still require official finished and data_checked flags and final fixture outcomes. The draft reader repair and calibration regression passed 19 focused tests locally; complete CI and live forecast verification remain pending.
 - Graphics refresh is failing because Google OAuth secrets are missing. That is a credential gap, not a silent odds fallback.
 
 ## Next step
