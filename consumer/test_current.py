@@ -63,7 +63,7 @@ class CurrentTests(unittest.TestCase):
                     z.write(p,p.relative_to(self.root).as_posix())
         return out.getvalue()
 
-    def download(self,output,target=None):
+    def download(self,output,target=None,**options):
         def get(path,token):
             self.assertEqual(token,"read-only")
             return {"workflow_runs":[self.run]} if "/workflows/" in path else {"artifacts":[self.artifact]}
@@ -71,7 +71,7 @@ class CurrentTests(unittest.TestCase):
         return fetch_current(output,token="read-only",now=self.case.now,get_json=get,
            download=lambda _id,_token:raw,
            target=target or (lambda _now:(self.receipt["season"],self.receipt["start_gameweek"],
-                self.case.now+timedelta(hours=2))))
+                self.case.now+timedelta(hours=2))), **options)
 
     def test_current_verified_edition(self):
         output=self.root/"downloaded"
@@ -80,6 +80,64 @@ class CurrentTests(unittest.TestCase):
         r=self.download(output,target)
         self.assertEqual(r["forecast_sha256"],self.receipt["forecast_sha256"])
         self.assertTrue((output/"metrics/xpts.json").is_file())
+
+    def test_strict_reader_accepts_only_current_official_target(self):
+        output=self.root/"downloaded"
+        target=lambda _now:(self.receipt["season"],self.receipt["start_gameweek"],
+                           stamp(self.receipt["target_deadline"]))
+        receipt=self.download(output,target,require_fresh=True)
+        self.assertTrue(receipt["freshness"]["current"])
+        self.assertFalse(receipt["freshness"]["retained"])
+
+    def test_strict_reader_rejects_wrong_gameweek_or_deadline(self):
+        for gw,deadline in ((37,stamp(self.receipt["target_deadline"])),
+                            (38,stamp(self.receipt["target_deadline"])+timedelta(hours=1))):
+            output=self.root/"downloaded"
+            target=lambda _now:(self.receipt["season"],gw,deadline)
+            with self.subTest(gw=gw,deadline=deadline):
+                with self.assertRaisesRegex(ValueError,"official target"):
+                    self.download(output,target,require_fresh=True)
+                self.assertFalse(output.exists())
+
+    def test_strict_reader_rechecks_official_target_after_download(self):
+        output=self.root/"downloaded"
+        deadline=stamp(self.receipt["target_deadline"])
+        targets=iter([(self.receipt["season"],38,deadline),
+                      (self.receipt["season"],38,deadline+timedelta(hours=1))])
+        with self.assertRaisesRegex(ValueError,"official target"):
+            self.download(output,lambda _:next(targets),require_fresh=True)
+        self.assertFalse(output.exists())
+
+    def test_strict_reader_rejects_stale_edition_before_deadline(self):
+        from datetime import datetime
+        from unittest.mock import patch
+        deadline=stamp(self.receipt["target_deadline"])
+        late=self.case.now+timedelta(hours=13)
+        raw=self.archive()
+        output=self.root/"downloaded"
+        def get(path,token):
+            return {"workflow_runs":[self.run]} if "/workflows/" in path else {"artifacts":[self.artifact]}
+        with patch("current.datetime",wraps=datetime) as clock:
+            clock.now.side_effect=[late,late,late]
+            with self.assertRaisesRegex(ValueError,"Stale"):
+                fetch_current(output,token="read-only",get_json=get,download=lambda *_:raw,
+                    target=lambda _:(self.receipt["season"],38,deadline),require_fresh=True)
+        self.assertFalse(output.exists())
+
+    def test_strict_reader_rechecks_deadline_after_download(self):
+        from datetime import datetime
+        from unittest.mock import patch
+        deadline=stamp(self.receipt["target_deadline"])
+        raw=self.archive()
+        output=self.root/"downloaded"
+        def get(path,token):
+            return {"workflow_runs":[self.run]} if "/workflows/" in path else {"artifacts":[self.artifact]}
+        with patch("current.datetime",wraps=datetime) as clock:
+            clock.now.side_effect=[self.case.now,self.case.now,deadline]
+            with self.assertRaisesRegex(ValueError,"Stale"):
+                fetch_current(output,token="read-only",get_json=get,download=lambda *_:raw,
+                    target=lambda _:(self.receipt["season"],38,deadline),require_fresh=True)
+        self.assertFalse(output.exists())
 
     def test_reject_wrong_run(self):
         self.run["head_sha"]="b"*40
