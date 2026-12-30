@@ -95,7 +95,7 @@ def safe_extract(raw, directory):
                 if name!="metrics/":
                     raise ValueError("Unexpected artifact directory")
                 continue
-            if name not in ("current-predictions.json","receipt.json") and not METRIC.fullmatch(name):
+            if name not in ("current-predictions.json","receipt.json","scenarios.json","validated_snapshot.json") and not METRIC.fullmatch(name):
                 raise ValueError("Unexpected artifact path")
             if i.file_size>MAX_FILE or (i.external_attr>>16)&0o170000==0o120000:
                 raise ValueError("Oversized or symbolic-link artifact member")

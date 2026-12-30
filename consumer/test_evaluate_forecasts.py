@@ -82,6 +82,28 @@ class EvaluationTests(unittest.TestCase):
             settlement(self.repo,self.meta["season"],event,[],"a"*64,
                        lambda _route:None,self.now)
 
+    def test_official_settlement_requires_finished_and_data_checked(self):
+        # API flags, not hard-coded dates or match counts, determine settlement.
+        after_deadline=self.now+timedelta(days=2)
+        for finished, checked in ((False,False),(True,False),(False,True)):
+            event=dict(id=self.gw,finished=finished,data_checked=checked,
+                       deadline_time=self.meta["target_deadline"])
+            with self.subTest(finished=finished,checked=checked):
+                with self.assertRaisesRegex(ValueError,"unsettled"):
+                    settlement(self.repo,self.meta["season"],event,[],"a"*64,
+                               lambda _route: self.fail("Must not query unsettled outcomes"),
+                               after_deadline)
+
+    def test_provisional_fixture_cannot_be_settled(self):
+        event=dict(id=self.gw,finished=True,data_checked=True,
+                   deadline_time=self.meta["target_deadline"])
+        fixtures=[dict(id=1,event=self.gw,finished=False,finished_provisional=True,
+                       team_h=1,team_a=2,team_h_score=2,team_a_score=0)]
+        with self.assertRaisesRegex(ValueError,"Unsettled or incomplete"):
+            settlement(self.repo,self.meta["season"],event,fixtures,"a"*64,
+                       lambda _route: self.fail("Must not fetch provisional points"),
+                       self.now+timedelta(days=2))
+
     def test_archive_checksum(self):
         import gzip
         path=self.capture()

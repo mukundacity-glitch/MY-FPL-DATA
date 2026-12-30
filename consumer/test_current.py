@@ -18,6 +18,20 @@ except ImportError:
     import test_verify_forecast as fixture
 
 class CurrentTests(unittest.TestCase):
+    def test_known_forecast_sidecars(self):
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, 'w') as archive:
+            archive.writestr('scenarios.json', '{}')
+            archive.writestr('validated_snapshot.json', '{}')
+        with tempfile.TemporaryDirectory() as directory:
+            safe_extract(raw.getvalue(), Path(directory))
+            self.assertTrue((Path(directory) / 'scenarios.json').is_file())
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, 'w') as archive:
+            archive.writestr('../scenarios.json', '{}')
+        with tempfile.TemporaryDirectory() as directory, self.assertRaises(ValueError):
+            safe_extract(raw.getvalue(), Path(directory))
+
     def setUp(self):
         self.case=fixture.ForecastEditionTests()
         self.case.setUp()
