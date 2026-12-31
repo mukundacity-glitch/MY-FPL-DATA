@@ -21,6 +21,7 @@ import tempfile
 from ..adapters.day3_player_rates import player_rates
 from ..benchmark.fdr_cycle import canonical
 from ..ingestion.point_in_time import instant
+from ..ingestion.provider_history import require_ledger
 from . import v3_input_bundle
 
 PIN = "4436a0e074901c5fa0fa663c03da85f541afeb47"
@@ -166,13 +167,14 @@ def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks, inclu
 
         # The original kernel normalizes sparse numerical cells to zero.
         # Preserve its existing semantics, but require match and shot coverage.
-        match_rows, shot_rows = defaultdict(int), defaultdict(int)
+        match_rows, shot_rows, raw_match_rows = defaultdict(int), defaultdict(int), defaultdict(int)
         match_stats = read(folder+"/playermatchstats.csv", ("match_id","player_id","minutes_played","xg","xa","saves",
                            "penalties_scored","penalties_missed"))
         for row in match_stats:
             mid = row["match_id"]
             if mid not in dates:
                 continue
+            raw_match_rows[mid] += 1
             pid = integer(row["player_id"])
             if pid not in id_map:
                 excluded_player_rows += 1
@@ -205,8 +207,7 @@ def compute(root, *, players, fixtures, season, cutoff, settled_gameweeks, inclu
             all_shots.append(dict(season_label=season, match_id=mid, player_code=id_map[pid][0],
                 shot_index=integer(row["shot_index"]), situation=row["situation"], xg=float(row["xg"] or 0)))
         for mid in dates:
-            if not match_rows[mid] or not shot_rows[mid]:
-                raise ValueError(f"Missing match or shot ledger: {mid}")
+            require_ledger(gw, mid, raw_match_rows[mid], match_rows[mid], shot_rows[mid])
             coverage.add((season,mid))
 
     if used != set(expected) or not expected:
@@ -268,3 +269,4 @@ if __name__ == "__main__":
         cli.add_argument("--"+flag, required=True, type=Path)
     a = cli.parse_args()
     generate(a.core_root, a.bundle, a.output)
+

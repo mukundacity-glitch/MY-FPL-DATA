@@ -9,7 +9,7 @@ MAX_BYTES = 256 * 1024 * 1024
 EXCLUDED = frozenset({"decisions", "planning_history"})
 RECEIPT_FIELDS = ("run_id", "run_attempt", "engine_commit", "provider_commit", "season",
                   "start_gameweek", "through_gameweek", "calculated_at", "target_deadline",
-                  "selected_math", "source_sha256", "rows", "scope")
+                  "selected_math", "source_sha256", "rows", "scope", "provider_history_pending")
 
 
 def _read(directory):

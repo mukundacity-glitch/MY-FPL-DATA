@@ -12,6 +12,7 @@ import math
 import json
 from .official_team_feed import fetch, checked_response, coherent_schedule, MAX_PAIR_SKEW,MAX_SOURCE_AGE
 from .settled_player_lines import fixture_lines
+from .provider_history import pending_history
 API_ROOT="https://fantasy.premierleague.com/api"
 OFFICIAL_DIFFICULTY_FIELDS={"team_h_difficulty","team_a_difficulty"}
 VERSION="DAY3-LIVE-EVIDENCE-V3-SCOPED"
@@ -182,7 +183,8 @@ def _pending_prior_gameweeks(fixtures, next_gw, score_locked):
 
 def build_evidence(bootstrap: dict[str, Any], fixtures: list[dict[str, Any]],
                    live_events: dict[int, dict[str, Any]], cutoff: str, *,
-                   pending_live_events: dict[int, dict[str, Any]] | None = None) -> dict[str, Any]:
+                   pending_live_events: dict[int, dict[str, Any]] | None = None,
+                   provider_pending_gameweek: int | None = None) -> dict[str, Any]:
     # The notebook uses model-only FDR. Keep official fixture identity and
     # results, but leave the official difficulty fields out of model state.
     fixtures = [{key: value for key, value in row.items() if key not in OFFICIAL_DIFFICULTY_FIELDS}
@@ -203,13 +205,16 @@ def build_evidence(bootstrap: dict[str, Any], fixtures: list[dict[str, Any]],
     # forecast caller explicitly supplies separately captured pending events.
     pending_gws = set()
     if pending_live_events is None:
+        if provider_pending_gameweek is not None:
+            raise ValueError("Provider deferral requires captured pending event totals")
         if unfinished:
             raise RuntimeError(
                 "An earlier Gameweek fixture is not verified final: "
                 + _describe_fixtures(unfinished, bootstrap)
             )
     else:
-        pending_gws = _pending_prior_gameweeks(fixtures, next_gw, score_locked)
+        pending_gws = pending_history({int(row["event"]) for row in completed},
+            _pending_prior_gameweeks(fixtures, next_gw, score_locked), next_gw, provider_pending_gameweek)
         if set(pending_live_events) != pending_gws:
             raise RuntimeError("Pending event history does not cover excluded gameweeks")
         completed = [row for row in completed if int(row["event"]) not in pending_gws]
@@ -358,7 +363,7 @@ def fetch_uncached(route):
     return fetch(route, timeout=25, cache_bust=True)
 
 
-def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False, include_bps_history=False, include_phase10_availability=False, include_raw_observations=False, allow_pending_history=False):
+def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezone.utc), include_recent_minutes=False, include_bps_history=False, include_phase10_availability=False, include_raw_observations=False, allow_pending_history=False, provider_pending_gameweek=None):
     """Brackets complete settled official history with two rounds of fresh reads.
     Return only role/availability/DEFCON evidence. These are not final forecast
     features: rates and BPS, prior/context and phase-10 adjustments remain separate.
@@ -377,8 +382,13 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
     rounds,target=coherent_schedule(boot,fix,observed=start)
     if target is None:raise ValueError('no future GW')
     locked=_score_locked_gameweeks(boot)
-    pending=_pending_prior_gameweeks(fix,target,locked) if allow_pending_history else set()
-    history=sorted({x['event'] for x in _completed_prior_fixtures(fix,target,locked)}-pending)
+    completed={x['event'] for x in _completed_prior_fixtures(fix,target,locked)}
+    if provider_pending_gameweek is not None and not allow_pending_history:
+        raise ValueError("Provider deferral requires pending history capture")
+    pending=pending_history(completed,
+        _pending_prior_gameweeks(fix,target,locked) if allow_pending_history else set(),
+        target, provider_pending_gameweek)
+    history=sorted(completed-pending)
     routes=[f'event/{gw}/live/' for gw in history]
     pending_routes={gw:f'event/{gw}/live/' for gw in sorted(pending)}
     before.update(gather(routes+list(pending_routes.values())))
@@ -399,7 +409,8 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
     if max(all_times)-min(all_times)>MAX_PAIR_SKEW or now-min(all_times)>MAX_SOURCE_AGE:
         raise ValueError('incoherent source windows')
     snapshot=build_evidence(boot,fix,{g:before[k][0] for g,k in zip(history,routes)},now.isoformat(),
-        pending_live_events={g:before[k][0] for g,k in pending_routes.items()} if allow_pending_history else None)
+        pending_live_events={g:before[k][0] for g,k in pending_routes.items()} if allow_pending_history else None,
+        provider_pending_gameweek=provider_pending_gameweek)
     model_availability = {}
     if include_phase10_availability:
         from ..adapters.day3_phase10_availability import inputs as availability_inputs
@@ -468,3 +479,4 @@ def capture_role_inputs(*, load=fetch_uncached, clock=lambda:datetime.now(timezo
         'excluded_history_fixture_ids':snapshot['excluded_history_fixture_ids'],
         'stage':'OFFICIAL_DAY3_ROLE_INPUTS_ONLY',
         'unknown_role_count':sum(r['role'] is None for r in rows),'rows':rows, **fixture_feature_input}
+

@@ -80,6 +80,17 @@ def _read_edition(directory, *, now, season, gameweek, deadline, allow_retain=Tr
     require(m["official_source_sha256"] == receipt["source_sha256"], "Source identity mismatch")
     start_gw = m["start_gameweek"]
     require(type(start_gw) is int and 1 <= start_gw <= 38 and m["through_gameweek"] == 38, "Wrong horizon")
+    pending = m.get("provider_history_pending")
+    require(pending == receipt.get("provider_history_pending"), "Provider history provenance mismatch")
+    if pending is not None:
+        require(isinstance(pending, dict) and pending.get("policy") == "defer_single_latest_gameweek"
+                and type(pending.get("gameweek")) is int and pending["gameweek"] == start_gw - 1
+                and start_gw >= 3 and m.get("settled_history_gameweeks") == list(range(1, start_gw - 1))
+                and m.get("excluded_history_gameweeks") == [start_gw - 1]
+                and isinstance(pending.get("match_id"), str) and bool(pending["match_id"])
+                and isinstance(pending.get("missing"), list) and bool(pending["missing"])
+                and all(x in ("player_match", "shots") for x in pending["missing"]),
+                "Invalid provider history deferral")
     captured, target = stamp(m["calculated_at"]), stamp(m["target_deadline"])
     freshness = classify(captured, now, target, allow_retain=allow_retain)
     require(freshness["current"] or freshness["retained"], "Stale or post-deadline forecast")

@@ -22,6 +22,7 @@ from ..master import calculate_predictions, PROFILE
 from .selected_rate_inputs import compute, stamp, integer
 from .hub_enrichment import enrich_edition, hub_decisions
 from .finalize_decisions import finalize_generic_decisions
+from .provider_recovery import collect_training_inputs
 from ..benchmark.fdr_cycle import canonical
 
 
@@ -315,11 +316,8 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
     source_commit=subprocess.check_output(["git","-C",str(core_root),"rev-parse","HEAD"],text=True).strip()
     if subprocess.check_output(["git","-C",str(core_root),"status","--porcelain"],text=True).strip():
         raise ValueError("Provider checkout is modified")
-    src=capture_role_inputs(include_recent_minutes=True,include_bps_history=True,
-        include_phase10_availability=True,include_raw_observations=True,
-        allow_pending_history=True)
-    if not src["history_gws"]:
-        raise ValueError("No verified settled history available for the selected model")
+    src,obs=collect_training_inputs(core_root,capture=capture_role_inputs,compute=compute,
+                                    expected_target=target_gw)
     if src["excluded_history_gameweeks"]:
         print("Pending history excluded from model training:", src["excluded_history_gameweeks"], flush=True)
     boot,fixtures=src["bootstrap"],src["official_fixtures"]
@@ -327,8 +325,6 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
     if target_gw is not None and target_gw!=gw:
         raise ValueError("Requested target does not match the upcoming official gameweek")
     season=src["day3_bps"]["season"]
-    _,obs=compute(core_root,players=src["rows"],fixtures=src["settled_fixtures"],
-        season=season,cutoff=src["cutoff"],settled_gameweeks=src["history_gws"],include_observations=True)
     matches,prior,previous,excluded=team_observations(core_root,boot,obs["team_matches"],season)
     roster,gws,dc,review=player_observations(src)
     team_codes={t["id"]:t["code"] for t in boot["teams"]}
@@ -395,6 +391,7 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
         settled_history_gameweeks=src["history_gws"],
         excluded_history_gameweeks=src["excluded_history_gameweeks"],
         excluded_history_fixture_ids=src["excluded_history_fixture_ids"],
+        **({"provider_history_pending":src["provider_history_pending"]} if "provider_history_pending" in src else {}),
         selected_math=PROFILE,provider_commit=source_commit,official_source_sha256=src["source_sha256"],
         excluded_red_card_matches=excluded,scope="fresh_draft_forecast_no_model_promotion",
         market_odds=market_receipt,

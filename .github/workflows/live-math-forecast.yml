@@ -59,6 +59,8 @@ jobs:
           rm -f exports/market_odds/validated_snapshot.json
           python -m fpl_vortex_core.team_math.fetch_odds_api \
             --output exports/market_odds/validated_snapshot.json
+      - name: Test bounded provider-delay recovery
+        run: PYTHONPATH=fpl_vortex_core/src python -m unittest discover -s fpl_vortex_core/tests -p test_provider_recovery.py
       - name: Generate one fresh forecast edition from main
         env:
           BUDGET_TENTHS: ${{ inputs.budget_tenths || 1049 }}
@@ -100,6 +102,9 @@ jobs:
                          source_sha256=m["official_source_sha256"], selected_math=m["selected_math"],
                          rows={k:len(v) for k,v in t.items()},
                          scope="verified_live_draft_no_consumer_activation")
+          if "provider_history_pending" in m:
+              receipt["provider_history_pending"] = m["provider_history_pending"]
+              print("Provider history explicitly deferred:", m["provider_history_pending"])
           (root / "receipt.json").write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
           print("Forecast edition:",digest)
           print("Forecast table counts:",receipt["rows"])
