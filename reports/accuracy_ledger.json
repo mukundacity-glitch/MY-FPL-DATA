@@ -213,17 +213,106 @@
   },
   "top20_actual": 3.4
  },
+ "2026-27 GW18": {
+  "baseline_points_mae": 1.2284,
+  "baseline_top20_actual": 4.6,
+  "crps": {
+   "crps": 0.8223,
+   "method": "normal_approx_from_archived_mean_std",
+   "players": 691,
+   "status": "scored"
+  },
+  "minute_buckets": {
+   "0-1": {
+    "actual": 0.5053,
+    "predicted": 0.0029
+   },
+   "1-30": {
+    "actual": 15.9907,
+    "predicted": 15.8003
+   },
+   "30-60": {
+    "actual": 39.6107,
+    "predicted": 45.125
+   },
+   "60-75": {
+    "actual": 60.873,
+    "predicted": 67.638
+   },
+   "75-91": {
+    "actual": 81.2897,
+    "predicted": 82.6702
+   }
+  },
+  "minutes_bins": {
+   "brier": 0.369,
+   "log_loss": 1.597,
+   "per_bin": {
+    "0": {
+     "actual_rate": 0.5557,
+     "brier": 0.0898,
+     "mean_predicted": 0.5374
+    },
+    "1-59": {
+     "actual_rate": 0.1404,
+     "brier": 0.118,
+     "mean_predicted": 0.1657
+    },
+    "60-89": {
+     "actual_rate": 0.1085,
+     "brier": 0.0778,
+     "mean_predicted": 0.105
+    },
+    "90": {
+     "actual_rate": 0.1954,
+     "brier": 0.0835,
+     "mean_predicted": 0.1918
+    }
+   },
+   "players": 691,
+   "status": "scored"
+  },
+  "minutes_mae": 13.6641,
+  "players": 691,
+  "points_mae": 1.124,
+  "position_bias": {
+   "DEF": 0.1149,
+   "FWD": 0.3183,
+   "GK": 0.1662,
+   "MID": -0.3296
+  },
+  "rotation_minutes": {
+   "short_rest": {
+    "bias": 1.4082,
+    "mae": 20.937,
+    "players": 259
+   },
+   "unknown_schedule": {
+    "bias": 1.7801,
+    "mae": 9.3037,
+    "players": 432
+   }
+  },
+  "team_markets": {
+   "clean_sheet_log_loss": 0.5414,
+   "fixtures": 10,
+   "goal_log_loss": 3.2166,
+   "status": "scored"
+  },
+  "top20_actual": 6.3
+ },
  "calibration": {
   "apply_corrections": false,
   "holdout_policy": "fit_on_earlier_weeks_score_on_later_unseen_week",
   "minimum_required": 6,
   "ready": false,
   "reason": "Need 6+ scored Gameweeks and a hold-out week before any position or minutes correction.",
-  "scored_count": 3,
+  "scored_count": 4,
   "scored_gameweeks": [
    "2026-27 GW15",
    "2026-27 GW16",
-   "2026-27 GW17"
+   "2026-27 GW17",
+   "2026-27 GW18"
   ]
  }
 }
