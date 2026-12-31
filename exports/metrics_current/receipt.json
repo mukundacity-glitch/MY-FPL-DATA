@@ -1,17 +1,17 @@
 {
-  "calculated_at": "2026-12-30T19:38:03.617843+00:00",
-  "engine_commit": "00e7942d1bdd7740263a7748b7da319f3a1cac9e",
-  "forecast_sha256": "26a2a47de80c4b2f41f8bc38411657725a12fe87f7dc17bf2c7149350ca3410e",
+  "calculated_at": "2026-12-31T06:31:59.371294+00:00",
+  "engine_commit": "1be18998cd005ff84b22ae2b57ca4d16e10b1722",
+  "forecast_sha256": "f29473c73910eeaf1ca103afedeae6946a3a6ca3a442f91bbe5efc0314e8d437",
   "planning_history": true,
-  "provider_commit": "b10ee30f36b2cad1ccb1d69d10c03c97240f082b",
+  "provider_commit": "72e8cd01998012ad14293152afdec76eed6a430e",
   "rows": {
-    "player_fixture": 13840,
-    "player_gameweek": 13840,
-    "player_horizon": 692,
+    "player_fixture": 13900,
+    "player_gameweek": 13900,
+    "player_horizon": 695,
     "team_fixture": 200
   },
   "run_attempt": "1",
-  "run_id": "52825100507",
+  "run_id": "52916374944",
   "schema_version": 1,
   "scope": "verified_live_draft_no_consumer_activation",
   "season": "2026-27",
@@ -25,7 +25,7 @@
     "version": "vortex-master-shadow-v1"
   },
   "source_sha256": {
-    "bootstrap-static/": "73a0a9aaab7a5233e89e0d0270db23d3ff31c391e449a309b51527e0963c673c",
+    "bootstrap-static/": "149a745f76a0ba89e95979864e25cabb08bf1067f8316e7f11d7c73ecb21c81f",
     "event/1/live/": "d261ad0ed92dd6a473b661b3861fde6d629d0ea1adc7026b035f285039acaecd",
     "event/10/live/": "339c7619297458851ed58549f889b19ae5bdc9c6d9d0e41b16131ee687a799d0",
     "event/11/live/": "4e334d7c8bc54ff345f6a294453c890d87d6315edcf191d341dcb4263369a207",
@@ -35,7 +35,7 @@
     "event/15/live/": "00e7589fbbc6288a2c4de2e4e7a9b394bd14e64a1990bf143a39b23891e6c429",
     "event/16/live/": "5fc46c52ef239da052ada469feeb217ef16cf561ac5f1e4c12c846136117c44c",
     "event/17/live/": "b0a6e6e3f86035b5b2ebfe70bbe36ece3a7aef718ac972dbcbbc86d351ac4c99",
-    "event/18/live/": "e6907219aa9d7e72704ea6d8300c0268e2605cd0baa0226ea6674da80e26c9ea",
+    "event/18/live/": "234990ada58276cf28882e8b3cc9a0b27f37c023e67871e49f15a77035940e9d",
     "event/2/live/": "a7850ee17641ddd2cc87b493000c182f99f620db11d694049b9f2d6fd059e7c1",
     "event/3/live/": "71695e689cb814c3c80c24b83adb0dcc1a92aae9f55b5c4bd5c712b5fdf90ab5",
     "event/4/live/": "1696dabf8386861da2b0a9d53e3536ce48d6b7e788008c007288faf476aef7a3",
@@ -44,7 +44,7 @@
     "event/7/live/": "12a434cab5aa83deb8642562e54ddd1b1573dab5f238f7adf9b6644f47888c1b",
     "event/8/live/": "a92196bf9e6dc6b3005c00f622bcc02ea1754a9055f13f56afdd213a8ecb4d01",
     "event/9/live/": "7ca83bd3d917fb507ab78bffe502db17679455bd31be58b95d62586cc3f694b3",
-    "fixtures/": "1f01f5108c219972ce344dbc261985a801e6e946147487fbbf9f20b947d675d6"
+    "fixtures/": "c84457b30fdd5fb015b94b33e998a8340fc53c19909894f8980bd5731aa573a8"
   },
   "start_gameweek": 19,
   "target_deadline": "2027-01-01T18:30:00Z",
