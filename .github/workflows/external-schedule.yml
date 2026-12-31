@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install declared player-math dependencies
+        run: python -m pip install -e './fpl_vortex_core[incumbent]'
       - run: python -m unittest discover -s consumer -p test_external_schedule.py
       - run: python consumer/refresh_external_schedule.py
       - name: Check schedule against the minutes model

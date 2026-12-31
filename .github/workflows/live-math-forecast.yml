@@ -17,6 +17,8 @@ on:
       - 'consumer/verify_forecast.py'
       - 'consumer/current.py'
       - 'consumer/stage_metrics.py'
+      - 'consumer/verify_edition_parity.py'
+      - 'consumer/test_verify_edition_parity.py'
       - 'independent_data/vortex_forecast.py'
       - 'consumer/metric_exports.py'
       - 'consumer/evaluate_forecasts.py'
@@ -128,6 +130,11 @@ jobs:
           PYCODE
       - name: Validate complete forecast tables and generic decision coverage
         run: python consumer/verify_forecast.py "$RUNNER_TEMP/forecast-edition"
+      - name: Ensure generic decisions did not modify any frozen forecast fields
+        run: |
+          python -m unittest discover -s consumer -p test_verify_edition_parity.py
+          PYTHONPATH=fpl_vortex_core/src python -m unittest discover -s fpl_vortex_core/tests -p test_finalize_decisions.py
+          python consumer/verify_edition_parity.py "$RUNNER_TEMP/metrics" "$RUNNER_TEMP/forecast-edition"
       - name: Export canonical metric views
         run: python consumer/metric_exports.py "$RUNNER_TEMP/forecast-edition"
       - name: Stage live odds snapshot with the forecast edition

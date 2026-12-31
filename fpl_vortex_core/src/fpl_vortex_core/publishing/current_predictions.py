@@ -20,7 +20,8 @@ from ..ingestion.original_day3_feature_evidence import capture_role_inputs
 from ..ingestion.settled_player_lines import fixture_lines
 from ..master import calculate_predictions, PROFILE
 from .selected_rate_inputs import compute, stamp, integer
-from .hub_enrichment import enrich_edition
+from .hub_enrichment import enrich_edition, hub_decisions
+from .finalize_decisions import finalize_generic_decisions
 from ..benchmark.fdr_cycle import canonical
 
 
@@ -361,16 +362,13 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
         raise ValueError("Forecast crossed the target deadline")
     # JSON sanitizes optional absent metadata to null; required numeric values
     # were checked explicitly above.
+    # Forecast math is enriched once. Generate decisions from the frozen
+    # enriched values, not the pre-enrichment table.
     weekly,horizons,decisions=presentation_math(None,src,f,budget_tenths=budget_tenths,
-                                                metrics_only=context_path is not None)
-    if context_path is None:
-        decisions['generic_wildcard_draft'] = live_wildcard_plan(None,src,f,weekly,
-            budget_tenths=budget_tenths,horizon=wildcard_weeks)
-    else:
+                                                metrics_only=True)
+    if context_path is not None:
         context = {k:src[k] for k in ("bootstrap","official_fixtures","history_gws","target_gw","cutoff")}
         context_path.write_bytes(canonical(context))
-        f[["gameweek","fixture_id","player_id","start_probability","expected_minutes"]].to_parquet(
-            context_path.with_suffix(".parquet"),index=False)
     if datetime.now(timezone.utc)>=stamp(src['deadline']):
         raise ValueError('Decision calculation crossed the target deadline')
     tables={"player_fixture":json.loads(f.to_json(orient="records",double_precision=15)),
@@ -412,6 +410,15 @@ def run_live_pipeline(root, core_root, target_gw=None, *, budget_tenths=1000, wi
     if context_path is not None:
         # Metrics-only staging still requires a decision-free capture.
         doc["decisions"] = {}
+        cols = ["gameweek","fixture_id","player_id","start_probability","expected_minutes"]
+        pd.DataFrame.from_records([{k:r[k] for k in cols} for r in doc["tables"]["player_fixture"]]).to_parquet(
+            context_path.with_suffix(".parquet"),index=False)
+    else:
+        finalize_generic_decisions(doc, src, budget_tenths=budget_tenths,
+            wildcard_weeks=wildcard_weeks, decide=decide, wildcard=live_wildcard_plan,
+            summarize=hub_decisions, root=root)
+    if datetime.now(timezone.utc)>=stamp(src['deadline']):
+        raise ValueError('Decision calculation crossed the target deadline')
     return doc
 
 
@@ -435,12 +442,13 @@ def main():
         if (src["cutoff"]!=m["calculated_at"] or src["target_gw"]!=m["start_gameweek"]
                 or datetime.now(timezone.utc)>=stamp(m["target_deadline"])):
             raise ValueError("Mismatched or expired planning context")
-        weekly=doc["tables"]["player_gameweek"]
-        f=pd.read_parquet(a.resume_context.with_suffix(".parquet"))
-        doc["decisions"]=decide(None,src,weekly,a.budget_tenths)
-        doc["decisions"]["generic_wildcard_draft"]=live_wildcard_plan(
-            None,src,f,weekly,budget_tenths=a.budget_tenths,horizon=a.wildcard_weeks)
-        enrich_edition(doc, root=Path("."))
+        # Re-enrichment changes xPts and is not idempotent. Finalize only
+        # decisions from the verified already-enriched forecast.
+        finalize_generic_decisions(doc, src, budget_tenths=a.budget_tenths,
+            wildcard_weeks=a.wildcard_weeks, decide=decide, wildcard=live_wildcard_plan,
+            summarize=hub_decisions)
+        if datetime.now(timezone.utc)>=stamp(m["target_deadline"]):
+            raise ValueError("Decision calculation crossed the target deadline")
     else:
         doc=run_live_pipeline(a.root,a.core_root,a.target_gw,budget_tenths=a.budget_tenths,
                               wildcard_weeks=a.wildcard_weeks,context_path=a.save_context)
