@@ -59,15 +59,6 @@
     },
     {
       "source": "espn-scoreboard",
-      "event_id": "401932187",
-      "team_id": 3,
-      "competition": "EFL_CUP",
-      "kickoff_time": "2026-12-16T20:00:00+00:00",
-      "venue": "away",
-      "opponent": "Liverpool"
-    },
-    {
-      "source": "espn-scoreboard",
       "event_id": "401939113",
       "team_id": 3,
       "competition": "FA_CUP",
@@ -113,15 +104,6 @@
     },
     {
       "source": "espn-scoreboard",
-      "event_id": "401915616",
-      "team_id": 5,
-      "competition": "UECL",
-      "kickoff_time": "2026-12-17T20:00:00+00:00",
-      "venue": "away",
-      "opponent": "Panathinaikos"
-    },
-    {
-      "source": "espn-scoreboard",
       "event_id": "401938986",
       "team_id": 6,
       "competition": "FA_CUP",
@@ -137,15 +119,6 @@
       "kickoff_time": "2027-01-10T12:00:00+00:00",
       "venue": "home",
       "opponent": "Barrow"
-    },
-    {
-      "source": "espn-scoreboard",
-      "event_id": "401932163",
-      "team_id": 8,
-      "competition": "EFL_CUP",
-      "kickoff_time": "2026-12-16T19:30:00+00:00",
-      "venue": "home",
-      "opponent": "Sunderland"
     },
     {
       "source": "espn-scoreboard",
@@ -191,15 +164,6 @@
       "kickoff_time": "2027-01-28T20:00:00+00:00",
       "venue": "away",
       "opponent": "RB Salzburg"
-    },
-    {
-      "source": "espn-scoreboard",
-      "event_id": "401932186",
-      "team_id": 9,
-      "competition": "EFL_CUP",
-      "kickoff_time": "2026-12-17T20:00:00+00:00",
-      "venue": "away",
-      "opponent": "Fleetwood Town"
     },
     {
       "source": "espn-scoreboard",
@@ -266,15 +230,6 @@
     },
     {
       "source": "espn-scoreboard",
-      "event_id": "401932187",
-      "team_id": 14,
-      "competition": "EFL_CUP",
-      "kickoff_time": "2026-12-16T20:00:00+00:00",
-      "venue": "home",
-      "opponent": "AFC Bournemouth"
-    },
-    {
-      "source": "espn-scoreboard",
       "event_id": "401945378",
       "team_id": 14,
       "competition": "EFL_CUP",
@@ -317,15 +272,6 @@
       "kickoff_time": "2027-01-27T20:00:00+00:00",
       "venue": "home",
       "opponent": "Lens"
-    },
-    {
-      "source": "espn-scoreboard",
-      "event_id": "401932185",
-      "team_id": 15,
-      "competition": "EFL_CUP",
-      "kickoff_time": "2026-12-15T20:00:00+00:00",
-      "venue": "home",
-      "opponent": "Bradford City"
     },
     {
       "source": "espn-scoreboard",
@@ -425,15 +371,6 @@
       "kickoff_time": "2027-01-10T13:30:00+00:00",
       "venue": "away",
       "opponent": "Mansfield Town"
-    },
-    {
-      "source": "espn-scoreboard",
-      "event_id": "401932163",
-      "team_id": 20,
-      "competition": "EFL_CUP",
-      "kickoff_time": "2026-12-16T19:30:00+00:00",
-      "venue": "away",
-      "opponent": "Crystal Palace"
     },
     {
       "source": "espn-scoreboard",
