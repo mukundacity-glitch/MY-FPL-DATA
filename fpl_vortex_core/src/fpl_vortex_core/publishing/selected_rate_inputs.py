@@ -74,7 +74,8 @@ def reconcile_penalty_ids(shots, match_stats, id_map):
             value = row["outcome"].lower()
             if value == "goal":
                 return "goal"
-            if value in {"post", "miss", "saved", "blocked", "attemptsaved", "missed"}:
+            # The provider emits both "save" and "saved" for missed penalties.
+            if value in {"post", "miss", "save", "saved", "blocked", "attemptsaved", "missed"}:
                 return "miss"
             raise ValueError(f"Unrecognized penalty outcome: {mid} {value}")
 
