@@ -2,6 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from fpl_vortex_core.publishing.selected_rate_inputs import compute, reconcile_penalty_ids
+from fpl_vortex_core.ingestion.provider_history import ProviderLedgerPending
 
 
 class SelectedRateInputs(unittest.TestCase):
@@ -29,8 +30,11 @@ class SelectedRateInputs(unittest.TestCase):
 
     def test_missing_penalty_ledger(self):
         (self.week/"shots.csv").write_text("match_id,player_id,shot_index,situation,xg,outcome\n")
-        with self.assertRaisesRegex(ValueError,"Missing match or shot"):
+        with self.assertRaises(ProviderLedgerPending) as caught:
             compute(self.root, **self.opts)
+        self.assertEqual(caught.exception.gameweek, 1)
+        self.assertEqual(caught.exception.match_id, "a-prem-b")
+        self.assertEqual(caught.exception.missing, ("shots",))
 
     def test_conflicting_fixture_and_player_identity(self):
         self.opts["fixtures"][0]["home_score"] = 2
@@ -64,3 +68,47 @@ class SelectedRateInputs(unittest.TestCase):
                  for pid in (1, 2)]
         with self.assertRaisesRegex(ValueError, "Ambiguous"):
             reconcile_penalty_ids(shots, stats, {1: 101, 2: 102})
+
+    def test_provider_save_alias_matches_saved_rates_and_receipt(self):
+        (self.week/"playermatchstats.csv").write_text(
+            "match_id,player_id,minutes_played,xg,xa,saves,penalties_scored,penalties_missed\n"
+            "a-prem-b,1,90,1.2,0.2,0,0,1\n")
+        def run(outcome):
+            (self.week/"shots.csv").write_text(
+                "match_id,player_id,shot_index,situation,xg,outcome\n"
+                f"a-prem-b,,1,Penalty,0.7,{outcome}\n")
+            rates, receipt = compute(self.root, **self.opts)
+            return rates, receipt["recovered_penalty_ids"]
+
+        expected, recovered = run("saved")
+        self.assertAlmostEqual(expected[101]["npxg_per90"], .5)
+        self.assertAlmostEqual(expected[101]["penalty_xg_per90"], .7)
+        self.assertEqual(recovered[0]["player_id"], 1)
+        for alias in ("save", "SAVE"):
+            with self.subTest(alias=alias):
+                self.assertEqual(run(alias), (expected, recovered))
+
+    def test_save_consumes_identified_misses_before_blank_recovery(self):
+        shots = [dict(match_id="m-prem-x", player_id="1", shot_index="1", situation="penalty", outcome="save"),
+                 dict(match_id="m-prem-x", player_id="", shot_index="2", situation="penalty", outcome="saved")]
+        stats = [dict(match_id="m-prem-x", player_id=str(pid), penalties_scored="0", penalties_missed="1")
+                 for pid in (1, 2)]
+        self.assertEqual(reconcile_penalty_ids(shots, stats, {1: 101, 2: 102})[0]["player_id"], 2)
+        self.assertEqual(shots[1]["player_id"], "2")
+
+    def test_save_requires_a_unique_matching_missed_penalty_count(self):
+        for counts in ((0, 0), (1, 1)):
+            with self.subTest(counts=counts):
+                shots = [dict(match_id="m-prem-x", player_id="", shot_index="1", situation="penalty", outcome="save")]
+                stats = [dict(match_id="m-prem-x", player_id=str(pid), penalties_scored="0", penalties_missed=str(count))
+                         for pid, count in enumerate(counts, 1)]
+                with self.assertRaisesRegex(ValueError, "Ambiguous or inconsistent"):
+                    reconcile_penalty_ids(shots, stats, {1: 101, 2: 102})
+                self.assertEqual(shots[0]["player_id"], "")
+
+    def test_unknown_penalty_outcome_still_fails_closed(self):
+        shots = [dict(match_id="m-prem-x", player_id="", shot_index="1", situation="penalty", outcome="unknown")]
+        stats = [dict(match_id="m-prem-x", player_id="1", penalties_scored="0", penalties_missed="1")]
+        with self.assertRaisesRegex(ValueError, "Unrecognized penalty outcome"):
+            reconcile_penalty_ids(shots, stats, {1: 101})
+        self.assertEqual(shots[0]["player_id"], "")

@@ -1,3 +1,11 @@
+# Canonical forecast incident · 2026-12-31 (US Eastern)
+
+The owner approved a targeted forecast repair before Solver Phase 6. The last verified edition was retained while the producer failed; website refresh run 53067347722 correctly rejected the stale edition. Producer run 53028873563 failed in selected-rate ingestion on the pinned provider checkout 27095e781cb637e1b60fac1f37f9017307032f1e: a GW18 penalty shot had outcome `save` and a blank player ID. The corresponding player-match ledger uniquely recorded one missed penalty. The reconciliation previously accepted `saved` but not `save`.
+
+The repair accepts this observed provider alias as a miss without changing scoring, rates, freshness thresholds, unknown-outcome rejection or identity/count constraints. Regression tests cover alias parity, identity recovery, known-shot counts, ambiguity and unknown outcomes. One pre-existing test expected obsolete missing-ledger wording; it now asserts the existing typed ProviderLedgerPending and its exact fields. Local replay of all GW18 penalty shots reproduced the failure before the fix and recovered both missing IDs from their matching ledgers after it. Selected-rate and provider-recovery tests passed locally (15 tests). Rollback: `rollback/canonical-penalty-save-20261231` at 7ab3ac02d8c8211b5ce601922ec16c44c6ca1b68.
+
+Release gate: verify the consolidated-engine PR checks, then verify a fresh production edition and downstream website ingestion. Do not treat a green workflow alone as evidence of fresh canonical data. Phase 6 remains on hold pending verified recovery. No change to other repos or Solver code is needed for this ingestion fix.
+
 # Schedule and accuracy release · 2026-12-26
 
 Local only on codex/fixture-and-accuracy from afebf87. The owner requested a check-in before any new push while another editor is active. No remote changes or manual workflows have been triggered for this release.
