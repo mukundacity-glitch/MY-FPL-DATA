@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import sys
 import tempfile
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -132,7 +133,7 @@ def verify_metrics(root, receipt):
     return manifest
 
 def fetch_current(output, *, token, now=None, get_json=github_json,
-                  download=artifact_zip, target=official_target):
+                  download=artifact_zip, target=official_target, require_fresh=False):
     output=Path(output)
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new output directory")
@@ -157,16 +158,20 @@ def fetch_current(output, *, token, now=None, get_json=github_json,
         stage.mkdir()
         safe_extract(raw,stage)
         receipt=validate(stage,now=fixed_now or datetime.now(timezone.utc),season=season,
-                         allow_retain=True)
+                         allow_retain=not require_fresh)
         if (receipt["engine_commit"],str(receipt["run_id"]),str(receipt["run_attempt"]))!=(
                 run["head_sha"],str(run["id"]),str(run["run_attempt"])):
             raise ValueError("Forecast receipt does not match selected run")
         verify_metrics(stage,receipt)
         checked_at = fixed_now or datetime.now(timezone.utc)
+        if require_fresh and target(checked_at) != (season,gw,deadline):
+            raise ValueError("Forecast edition does not match official target after download")
         captured = stamp(receipt["calculated_at"])
         edition_deadline = stamp(receipt["target_deadline"])
-        freshness = classify(captured, checked_at, edition_deadline, allow_retain=True)
+        freshness = classify(captured, checked_at, edition_deadline, allow_retain=not require_fresh)
         if receipt["start_gameweek"] != gw or edition_deadline != deadline:
+            if require_fresh:
+                raise ValueError("Forecast edition does not match official target gameweek or deadline")
             freshness = dict(freshness, status="partial", code="STALE_EDITION",
                              current=False, retained=True,
                              reason="newer_gameweek_edition_not_published")
@@ -181,13 +186,18 @@ def fetch_current(output, *, token, now=None, get_json=github_json,
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--require-fresh",action="store_true",
+        help="Require a fresh verified edition for the official next deadline; never retain older forecasts")
     args=p.parse_args()
     token=os.environ.get("FPL_DATA_READ_TOKEN")
     if not token:
         p.error("Set FPL_DATA_READ_TOKEN with MY-FPL-DATA Actions: Read access")
     try:
-        receipt=fetch_current(args.output,token=token)
+        receipt=fetch_current(args.output,token=token,require_fresh=args.require_fresh)
     except (ValueError,KeyError,OSError,zipfile.BadZipFile) as exc:
         p.error(str(exc))
-    print("Current verified edition:",receipt["season"],"GW",receipt["start_gameweek"],
+    if receipt["freshness"]["retained"]:
+        print("STALE_EDITION: retained historical edition, not a current forecast",
+              file=sys.stderr)
+    print("Current verified edition:" if receipt["freshness"]["current"] else "Retained verified edition:",receipt["season"],"GW",receipt["start_gameweek"],
           receipt["forecast_sha256"])

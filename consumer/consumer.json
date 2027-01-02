@@ -132,6 +132,8 @@
       "retain_last_verified_until_deadline": true,
       "retain_last_verified_after_deadline": true,
       "default_allow_retain": true,
+      "strict_current_reader_argument": "--require-fresh",
+      "strict_current_for_new_or_migrated_consumers": true,
       "stale_code": "STALE_EDITION"
     }
   }
