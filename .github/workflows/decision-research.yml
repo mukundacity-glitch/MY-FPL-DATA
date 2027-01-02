@@ -1,0 +1,48 @@
+name: VORTEX decision research
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["VORTEX live mathematical forecast"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'consumer/decision_research.py'
+      - 'consumer/test_decision_research.py'
+      - '.github/workflows/decision-research.yml'
+permissions:
+  contents: write
+concurrency:
+  group: vortex-decision-research
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s consumer -p 'test_decision_research.py' -v
+      - run: python consumer/decision_research.py
+      - name: Commit only independent research outputs
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- forecast_archive/decision_research reports/decision_research exports/decision_research
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive pre-deadline decision research [skip ci]'
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main --depth=50
+            git rebase origin/main
+            sleep "$((attempt * 2))"
+          done
+          exit 1
