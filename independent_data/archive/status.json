@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T06:35:07.838919+00:00",
+  "generated_at": "2027-01-02T10:16:01.361495+00:00",
   "through_gameweek": 19,
   "next_gameweek": 20,
   "verified_fixtures": 181,
   "expected_fixtures": 181,
   "source_commit": "1b3d103a150f4937f17a6058a2b70b02e20e478a",
-  "sha256": "c987d00ce547ad5cc7b873bec977dee6a34a5e46c1b7cb73aed7ff83528d6e30",
+  "sha256": "e481578f488d738e68e047fbedf7115a58bc8e283fd4da7adb8f8d81c71650e3",
   "provider_counts": {
     "FPL-Core-Insights": 180,
     "ESPN": 1
